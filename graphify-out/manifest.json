@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/ui/TransferFlowTest.kt": {
-    "mtime": 1796649031.7527914,
-    "seen": 1796649574.3802052,
-    "ast_hash": "da577369bcb40dad32d654ffd4a0bc41",
+    "mtime": 1796649939.9059205,
+    "seen": 1796650025.2407584,
+    "ast_hash": "36eb8f8b8061fff86609a1ecbbeb0d54",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/update/ChangelogTest.kt": {
@@ -855,6 +855,30 @@
     "mtime": 1796648999.5161119,
     "seen": 1796649574.3802128,
     "ast_hash": "a1a928c797fa4f6756db8c00c66dd7e3",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/transfer/PwaTransferE2ETest.kt": {
+    "mtime": 1796650004.0484023,
+    "seen": 1796650025.2407556,
+    "ast_hash": "6c135fa50e41f0380f1790275ac12a81",
+    "semantic_hash": ""
+  },
+  "app/src/test/resources/fixtures/pwa_transfer_file.json": {
+    "mtime": 1796650013.0401971,
+    "seen": 1796650025.2407658,
+    "ast_hash": "b4721b0e4db310c63bffbb9b3c2cfe31",
+    "semantic_hash": ""
+  },
+  "tools/e2e_transfer.mjs": {
+    "mtime": 1796649898.1687393,
+    "seen": 1796650025.2407744,
+    "ast_hash": "9e6fa64c2485720aaebd51483fdb5b5b",
+    "semantic_hash": ""
+  },
+  "app/src/test/resources/fixtures/pwa_transfer_link.txt": {
+    "mtime": 1796650013.0401971,
+    "seen": 1796650025.2407851,
+    "ast_hash": "7a7faa62276c2a2e8a726846056bb646",
     "semantic_hash": ""
   }
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.karelisio.kalisto.KalistoApp
+import com.karelisio.kalisto.widget.KalistoWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +14,8 @@ import kotlinx.coroutines.launch
 /**
  * Rappels : déclenchement de l'alarme ([ACTION_FIRE], récepteur non exporté) et
  * reprogrammation après redémarrage, mise à jour de l'appli ou changement d'heure / de fuseau
- * ([ReminderBootReceiver], qui ne reçoit que ces diffusions système protégées).
+ * ([ReminderBootReceiver], qui ne reçoit que ces diffusions système protégées), avec
+ * rafraîchissement du widget (jour courant).
  */
 open class ReminderReceiver : BroadcastReceiver() {
 
@@ -25,7 +27,13 @@ open class ReminderReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                if (fire) reminders.fire() else reminders.reschedule()
+                if (fire) {
+                    reminders.fire()
+                } else {
+                    reminders.reschedule()
+                    // Heure ou fuseau changés : le jour courant (série) peut avoir changé.
+                    KalistoWidgets.refresh(context.applicationContext)
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "rappel : ${intent.action}", e)
             } finally {

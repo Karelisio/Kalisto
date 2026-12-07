@@ -9,6 +9,9 @@ Toutes les versions notables de Kalisto. Le workflow de release publie la sectio
 - Progression suggérée dans le bilan : « +1 rep » ou « +5 s » sur un exercice réussi deux fois de suite, appliquée seulement si tu l'acceptes.
 - Rappels d'entraînement : jours et heure au choix, notification avec « Démarrer » la prochaine séance, reprogrammés après un redémarrage ou un changement d'heure.
 - Health Connect (optionnel, désactivé par défaut) : chaque séance enregistrée y est ajoutée ; nouvelle page dans la présentation et l'écran Autorisations.
+- Widget d'écran d'accueil redimensionnable : jours d'affilée et prochaine séance, à démarrer en un tap ; couleurs de ton fond d'écran.
+- Confettis à la fin de chaque séance dans le bilan, anneau du minuteur plus fluide, apparition en cascade de l'historique.
+- Finitions : textes, accessibilité et respect du réglage « Supprimer les animations » partout.
 
 ## 0.2.0
 

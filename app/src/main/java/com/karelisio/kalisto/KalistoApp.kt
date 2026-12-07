@@ -21,6 +21,7 @@ class KalistoApp : Application() {
         container = AppContainer(this, applicationScope)
         // Séances par défaut au premier lancement (une seule fois).
         applicationScope.launch { container.repository.ensureInitialized() }
+        container.syncWidgets()
         // Rappels : reprogrammés à chaque lancement (filet si une alarme a été perdue, ex. arrêt forcé).
         applicationScope.launch {
             runCatching { container.reminders.reschedule() }.onFailure { Log.w("KalistoReminders", "reprogrammation", it) }

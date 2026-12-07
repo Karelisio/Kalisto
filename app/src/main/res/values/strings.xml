@@ -472,4 +472,23 @@
     <string name="health_rationale_privacy">Tout reste sur ton téléphone : Kalisto n’a ni compte ni serveur et n’envoie tes données nulle part.</string>
     <string name="health_rationale_revoke">Tu peux retirer l’autorisation à tout moment dans Health Connect, ou couper l’option dans les Réglages de Kalisto.</string>
     <string name="health_rationale_ok">J’ai compris</string>
+
+    <!-- Widget d’écran d’accueil -->
+    <string name="widget_name">Kalisto</string>
+    <string name="widget_description">Tes jours d’affilée et ta prochaine séance, à lancer en un geste</string>
+    <string name="widget_streak_zero">Lance ta série aujourd’hui</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">jour d’affilée</item>
+        <item quantity="many">jours d’affilée</item>
+        <item quantity="other">jours d’affilée</item>
+    </plurals>
+    <string name="widget_next">Prochaine séance</string>
+    <string name="widget_start_session">Démarrer %1$s</string>
+    <plurals name="widget_session_details">
+        <item quantity="one">%1$d exercice · %2$d min</item>
+        <item quantity="many">%1$d exercices · %2$d min</item>
+        <item quantity="other">%1$d exercices · %2$d min</item>
+    </plurals>
+    <string name="widget_preview_streak">12</string>
+    <string name="widget_preview_session">💪 Haut du corps</string>
 </resources>

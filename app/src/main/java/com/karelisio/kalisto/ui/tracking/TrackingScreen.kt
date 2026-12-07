@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -55,9 +55,11 @@ import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Log
 import com.karelisio.kalisto.domain.LogExo
+import com.karelisio.kalisto.ui.components.CascadeItem
 import com.karelisio.kalisto.ui.components.EmptyState
 import com.karelisio.kalisto.ui.components.Pill
 import com.karelisio.kalisto.ui.components.ResIcon
+import com.karelisio.kalisto.ui.components.rememberCascadeTracker
 import com.karelisio.kalisto.ui.theme.KalistoTheme
 
 /** Onglet Suivi (`renderTracking`) : séances enregistrées, prévu / réel par exercice. */
@@ -101,6 +103,7 @@ private fun TrackingContent(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
+    val tracker = rememberCascadeTracker()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -141,7 +144,10 @@ private fun TrackingContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                var position = 0
                 state.groups.forEach { group ->
+                    val first = position
+                    position += group.entries.size + 1
                     item(key = "month-${group.key}", contentType = "month") {
                         Text(
                             group.title ?: stringResource(R.string.tracking_unknown_date),
@@ -150,8 +156,10 @@ private fun TrackingContent(
                             modifier = Modifier.padding(top = 12.dp, start = 4.dp),
                         )
                     }
-                    items(group.entries, key = { "log-${it.index}" }, contentType = { "log" }) { entry ->
-                        LogCard(entry = entry, onDelete = { onDelete(entry) })
+                    itemsIndexed(group.entries, key = { _, it -> "log-${it.index}" }, contentType = { _, _ -> "log" }) { i, entry ->
+                        CascadeItem(key = "log-${entry.index}", index = first + 1 + i, tracker = tracker, modifier = Modifier.animateItem()) {
+                            LogCard(entry = entry, onDelete = { onDelete(entry) })
+                        }
                     }
                 }
             }

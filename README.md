@@ -4,6 +4,23 @@ Application Android de calisthénie à la maison : séances, suivi, statistiques
 Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 « Calisthénie Maison ». Tout reste sur le téléphone : pas de compte, pas de serveur.
 
+## Fonctionnalités
+
+- **Séances** : 6 séances par défaut, création et édition (glisser pour réordonner), durée
+  estimée et muscles travaillés ; bibliothèque de 38 exercices avec fiches conseils, exercices
+  perso, équipement qui filtre la bibliothèque.
+- **Lecteur** lisible de loin : anneau qui se vide en continu et pulse sur les 3 dernières
+  secondes, forme et couleur qui basculent entre travail et repos, bips, vibrations, annonces
+  vocales ; continue écran verrouillé (notification de contrôle).
+- **Bilan** avec confettis et compteurs animés, progression suggérée (« +1 rep », « +5 s »).
+- **Suivi** (historique groupé par mois, suppression annulable) et **Stats** (jours d'affilée,
+  calendrier, séances par semaine, volume par muscle, records).
+- **Widget** d'écran d'accueil : jours d'affilée et prochaine séance, à démarrer en un tap.
+- **Rappels** d'entraînement, **Health Connect** (facultatif), transfert depuis la version web,
+  import / export, mises à jour dans l'appli.
+- Couleurs dynamiques (Android 12+), mode sombre, animations désactivées si « Supprimer les
+  animations » est activé dans l'accessibilité d'Android.
+
 ## Installation (proches)
 
 1. Sur le téléphone, ouvrir la page **Releases** du dépôt (github.com/Karelisio/Kalisto/releases)
@@ -36,9 +53,16 @@ des séances, les séances par semaine, le volume par muscle et les records. **R
 d'entraînement** programme une notification aux jours et à l'heure choisis (bouton « Démarrer »).
 **Réglages → Health Connect** (désactivé par défaut) ajoute chaque séance enregistrée à Health Connect.
 
+**Widget** : appui long sur l'écran d'accueil → Widgets → Kalisto, puis le poser et
+l'agrandir à volonté. Petit : les jours d'affilée ; plus grand : aussi la prochaine séance, que
+l'on démarre d'un tap (toucher ailleurs ouvre l'appli). Il se met à jour après chaque séance
+enregistrée, import ou suppression, et chaque heure pour le changement de jour.
+
 **Téléphones Honor / Huawei (MagicOS)** : pour que le minuteur continue écran éteint, ouvrir
 Paramètres → Batterie → Lancement des applis → Kalisto, passer en gestion **manuelle** et laisser
-« Exécution en arrière-plan » activée ; autoriser aussi les notifications de Kalisto.
+« Exécution en arrière-plan » activée (« Lancement automatique » et « Lancement secondaire »
+aussi, pour les rappels et le widget) ; autoriser aussi les notifications de Kalisto. Dans
+**Réglages → Autorisations**, accepter l'exclusion de l'optimisation de la batterie.
 
 ## Étapes manuelles
 
@@ -136,3 +160,18 @@ pousser sur `main`.
   `clientRecordId` = id de l'entrée du suivi pour ne jamais créer de doublon), « enregistrée
   activement ». Un échec est journalisé sans jamais bloquer l'enregistrement local. Accorder
   l'autorisation depuis l'appli active l'option.
+- **Widget** (Jetpack Glance 1.2, `glance-material3`) : `WidgetData` (calcul pur et testé) reprend
+  la série des Stats et la séance proposée par « Démarrer » des rappels. Trois tailles
+  (`SizeMode.Responsive`), couleurs dynamiques (`GlanceTheme`, repli orange/corail avant
+  Android 12), coins arrondis du système (`Scaffold` Glance). Toucher la séance ouvre le lecteur
+  par la même voie que la notification de rappel. Rafraîchi par l'appli quand les séances ou le
+  suivi changent (seulement si l'affichage change), au changement d'heure ou de fuseau et par
+  `updatePeriodMillis` (1 h, changement de jour) ; pas de WorkManager à programmer soi-même
+  (Glance l'utilise en interne, aligné sur la dernière version stable).
+- **Animations** : toutes passent par `LocalReduceMotion` (réglage système « Supprimer les
+  animations »). Les états qui changent à chaque image (anneau du minuteur, morphing, confettis)
+  sont lus dans la phase de dessin (`drawWithCache`, `graphicsLayer {}`) : pas de recomposition ni
+  d'allocation par image. Confettis : formes `MaterialShapes` préparées une fois, trajectoires en
+  forme fermée (gravité, rotation, balancement) calculées à l'instant t, ~2 s, une fois par bilan.
+  Transition partagée carte de séance → éditeur / lecteur, listes en cascade sur ressort, retour
+  prédictif (Android 13+), haptique discrète sur le lecteur, la série faite et le réordonnancement.

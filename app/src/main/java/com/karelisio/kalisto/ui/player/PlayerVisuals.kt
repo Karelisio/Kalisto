@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -129,19 +128,27 @@ fun TimerRing(
                 .semantics { if (description != null) contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val stroke = size.minDimension * RING_STROKE
-                val inset = stroke / 2
-                val arcSize = Size(size.width - stroke, size.height - stroke)
-                drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-                val fraction = cd?.fractionAt(now.longValue) ?: 1f
-                if (fraction > 0f) {
-                    drawArc(
-                        colors.accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize,
-                        style = Stroke(stroke, cap = StrokeCap.Round),
-                    )
-                }
-            }
+            // Géométrie et traits préparés une fois par taille ; l'horloge n'est lue qu'au
+            // dessin : aucune recomposition ni allocation par image.
+            val accent = colors.accent
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val stroke = size.minDimension * RING_STROKE
+                        val topLeft = Offset(stroke / 2, stroke / 2)
+                        val arcSize = Size(size.width - stroke, size.height - stroke)
+                        val trackStroke = Stroke(stroke)
+                        val progressStroke = Stroke(stroke, cap = StrokeCap.Round)
+                        onDrawBehind {
+                            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = trackStroke)
+                            val fraction = cd?.fractionAt(now.longValue) ?: 1f
+                            if (fraction > 0f) {
+                                drawArc(accent, -90f, 360f * fraction, false, topLeft, arcSize, style = progressStroke)
+                            }
+                        }
+                    },
+            )
             val inner = diameter * 0.66f
             if (countdown != null) {
                 BigDigits(timeText, Modifier.size(width = inner, height = inner * 0.5f))

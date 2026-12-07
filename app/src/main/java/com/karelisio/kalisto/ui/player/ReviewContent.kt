@@ -76,7 +76,7 @@ import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.setsByValue
 
 /**
- * Bilan de fin de séance (`renderReviewExo`) : compteurs animés, puis par exercice « Réussi »
+ * Bilan de fin de séance (`renderReviewExo`) : confettis ([Celebration]), compteurs animés, puis par exercice « Réussi »
  * ou séries / valeur réelles ; « Enregistrer dans le suivi » ou « Ne pas enregistrer ».
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -156,7 +156,7 @@ fun ReviewContent(
                 }
             }
         }
-        CelebrationSlot(review)
+        Celebration(key = "review-${session.id}")
     }
 }
 
@@ -326,11 +326,6 @@ private fun ProgressionCard(suggestion: ProgressionSuggestion, applied: Boolean,
         }
     }
 }
-
-/** Emplacement de la célébration confettis par-dessus le bilan (jalon 8) : rien pour l'instant. */
-@Suppress("UNUSED_PARAMETER")
-@Composable
-private fun CelebrationSlot(review: PlayerUi.Review) = Unit
 
 private const val COUNTER_MS = 900
 private const val PROGRESSION_FADE_MS = 300

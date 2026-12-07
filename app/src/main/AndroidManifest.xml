@@ -120,6 +120,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- Widget d'écran d'accueil (Glance) : jours d'affilée et prochaine séance. -->
+        <receiver
+            android:name=".widget.KalistoWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kalisto_widget_info" />
+        </receiver>
+
         <!-- Health Connect : explication de l'usage des données (lien de la demande d'autorisation). -->
         <activity
             android:name=".health.HealthPermissionsRationaleActivity"

@@ -24,16 +24,16 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs  # goldens cleanDa
 - `domain/` pur (`stats/` Stats, `progression/` par `sessionName`, `LogDates`) ; `library/` ; `exchange/`
   format PWA (`Clean` = port exact) ; `data/` `KalistoRepository` (suivi désigné par position + entrée).
 - `reminders/` : `ReminderSchedule` pur → `ReminderScheduler` (setAlarmClock / repli) → `ReminderReceiver`
-  (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager`.
+  (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager` ;
+  `widget/` : `WidgetData` pur → `KalistoWidget` Glance (rafraîchi par `AppContainer.syncWidgets`).
 - `player/engine/` moteur pur ; `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`.
 - `transfer/` : `ImportIntents.parse` (pur : lien `kalisto://import` + extra `payload`, VIEW/SEND
   fichier ou texte) → `ImportInbox` → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`, `PWA_URL`.
 - `update/` : `ReleaseParser`, `UpdatePolicy`, `Changelog` purs ; `UpdateManager` → PackageInstaller.
-- `permissions/AppPermission` : liste (dont Health Connect), lue par l'onboarding et l'écran
-  Autorisations ; statut relu à ON_RESUME (+ `refresh` asynchrone). `ui/<ecran>/` écran +
-  ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
-- Tests JVM purs + Robolectric (`ui/AppSmokeTest` onboarding marqué fait, `ui/TransferFlowTest`
-  lien → import → onboarding) ; nœuds par `testTag`. Animations infinies : `withInfiniteAnimationFrameNanos`.
+- `permissions/AppPermission` : liste lue par l'onboarding et l'écran Autorisations (relue à ON_RESUME,
+  + `refresh`). `ui/<ecran>/` écran + ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
+- Tests JVM purs + Robolectric (`ui/AppSmokeTest`, `ui/TransferFlowTest`) ; nœuds par `testTag`.
+  Animations : états lus au dessin (`drawWithCache`, `graphicsLayer {}`), infinies via `withInfiniteAnimationFrameNanos`.
 ## Format d'échange avec la PWA
 - Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms),
   sessions, customExos, settings:{sound,vibrate}, equipment, logs}`, clés dans cet ordre.

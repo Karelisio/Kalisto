@@ -35,10 +35,16 @@ import com.karelisio.kalisto.update.AppVersion
 import com.karelisio.kalisto.update.UpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.karelisio.kalisto.widget.KalistoWidgets
+import com.karelisio.kalisto.widget.WidgetData
 import java.io.File
+import java.time.ZonedDateTime
 
 /**
  * Conteneur de dépendances manuel, unique pour toute l'application.
@@ -82,6 +88,20 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
 
     /** Health Connect (optionnel) : envoi des séances enregistrées. */
     val health: HealthConnectManager by lazy { HealthConnectManager(appContext, preferences) }
+
+    /**
+     * Widget d'écran d'accueil : rafraîchi dès que ce qu'il affiche change (séance enregistrée,
+     * import, annulation, suppression de suivi, séance modifiée). Le premier état, déjà
+     * affiché, est ignoré ; le changement de jour passe par la mise à jour périodique du widget.
+     */
+    fun syncWidgets() {
+        scope.launch {
+            combine(repository.sessions, repository.logs) { sessions, logs -> WidgetData.compute(sessions, logs, ZonedDateTime.now()) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { KalistoWidgets.refresh(appContext) }
+        }
+    }
 
     /** Autorisation Health Connect accordée depuis l'appli : l'option des Réglages s'active. */
     fun enableHealthConnect() {

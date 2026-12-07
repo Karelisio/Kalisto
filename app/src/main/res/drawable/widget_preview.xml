@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aperçu statique du widget (avant Android 12) : carte arrondie, flamme et bouton lecture. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <path
+        android:fillColor="#FFFFF8F6"
+        android:pathData="M24,0h112a24,24 0,0 1,24 24v112a24,24 0,0 1,-24 24h-112a24,24 0,0 1,-24 -24v-112a24,24 0,0 1,24 -24z" />
+    <path
+        android:fillColor="#FFFF7A45"
+        android:pathData="M80,18c4,16 22,24 22,44a22,22 0,0 1,-44 0c0,-12 8,-18 10,-28c4,8 6,12 10,14c2,-10 0,-20 2,-30z" />
+    <path
+        android:fillColor="#FFFFDBCF"
+        android:pathData="M20,104h120a12,12 0,0 1,12 12v20a12,12 0,0 1,-12 12h-120a12,12 0,0 1,-12 -12v-20a12,12 0,0 1,12 -12z" />
+    <path
+        android:fillColor="#FFA33A12"
+        android:pathData="M120,126m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M116,119v14l10,-7z" />
+</vector>

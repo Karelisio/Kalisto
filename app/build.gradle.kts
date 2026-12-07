@@ -138,6 +138,9 @@ dependencies {
     implementation(libs.reorderable)
     implementation(libs.vico.compose.m3)
     implementation(libs.androidx.health.connect.client)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.work.runtime)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     // Activité hôte des tests Compose (manifeste de debug seulement).

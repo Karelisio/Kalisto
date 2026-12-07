@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Écran de démarrage (sombre) : fond sombre chaud, icône orange. -->
+    <color name="splash_background">#FF1A110E</color>
+    <color name="splash_icon">#FFFF7A45</color>
+    <color name="splash_bar">#FFFFDBCF</color>
+
+    <color name="window_background">#FF1A110E</color>
+</resources>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône animée de l'écran de démarrage : la silhouette se hisse à la barre.
+     Sous Android 12, seule la première image est affichée (rétroportage statique). -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:name="bar"
+                android:pathData="M30,32 L78,32"
+                android:strokeColor="@color/splash_bar"
+                android:strokeWidth="5"
+                android:strokeLineCap="round" />
+            <path
+                android:name="arms"
+                android:pathData="M40,32 L38,47 L47,56 M68,32 L70,47 L61,56"
+                android:strokeColor="@color/splash_icon"
+                android:strokeWidth="4.5"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+            <group
+                android:name="body"
+                android:translateY="5">
+                <path
+                    android:fillColor="@color/splash_icon"
+                    android:pathData="M54,37 a5,5 0 1,1 0,10 a5,5 0 1,1 0,-10 Z" />
+                <path
+                    android:fillColor="@color/splash_icon"
+                    android:pathData="M47.5,49.5 L60.5,49.5 Q63,49.5 62.4,52.2 L58.8,66.5 L49.2,66.5 L45.6,52.2 Q45,49.5 47.5,49.5 Z" />
+                <path
+                    android:pathData="M51,65 L49.5,83 M57,65 L58.5,83"
+                    android:strokeColor="@color/splash_icon"
+                    android:strokeWidth="5"
+                    android:strokeLineCap="round" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="body">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="550"
+                android:interpolator="@android:interpolator/overshoot"
+                android:propertyName="translateY"
+                android:startOffset="100"
+                android:valueFrom="5"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="arms">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="550"
+                android:interpolator="@android:interpolator/overshoot"
+                android:propertyName="pathData"
+                android:startOffset="100"
+                android:valueFrom="M40,32 L38,47 L47,56 M68,32 L70,47 L61,56"
+                android:valueTo="M40,32 L37.5,45.5 L47,51 M68,32 L70.5,45.5 L61,51"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

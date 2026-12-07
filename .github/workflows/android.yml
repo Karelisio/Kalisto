@@ -1,0 +1,176 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build, lint, tests (et release si nouvelle version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Récupérer le code (historique complet pour le changelog)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle (cache)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Lire VERSION et vérifier le tag
+        id: version
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error title=VERSION invalide::Le fichier VERSION doit contenir X.Y.Z (trouvé : « $VERSION »)."
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            TAG_EXISTS=true
+          else
+            TAG_EXISTS=false
+          fi
+          RELEASE=false
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" && "$TAG_EXISTS" == "false" ]]; then
+            RELEASE=true
+          fi
+          {
+            echo "version=$VERSION"
+            echo "tag=$TAG"
+            echo "release=$RELEASE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION — tag $TAG existant : $TAG_EXISTS — release : $RELEASE"
+
+      # ---------------------------------------------------------------- release
+      - name: Vérifier les secrets de signature
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error title=Secrets de signature manquants::Ajoute les secrets ${missing[*]} dans Settings → Secrets and variables → Actions (keystore encodé avec : base64 -w0 mon.jks). Utilise toujours le même keystore."
+            exit 1
+          fi
+
+      - name: Décoder le keystore
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/kalisto-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build signé, lint et tests
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease lint testDebugUnitTest
+
+      - name: Vérifier la signature et renommer l'APK
+        if: steps.version.outputs.release == 'true'
+        id: apk
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          SRC="app/build/outputs/apk/release/app-release.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$SRC"
+          DEST="kalisto-$TAG.apk"
+          cp "$SRC" "$DEST"
+          echo "path=$DEST" >> "$GITHUB_OUTPUT"
+
+      - name: Préparer le changelog
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Section « ## X.Y.Z » de CHANGELOG.md si elle existe…
+          if [[ -f CHANGELOG.md ]]; then
+            awk -v v="$VERSION" '
+              $0 ~ "^## \\[?" v "\\]?([[:space:]]|$)" { found = 1; next }
+              found && /^## / { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
+          fi
+          # … sinon les commits depuis le tag précédent.
+          if [[ ! -s release-notes.md ]] || ! grep -q '[^[:space:]]' release-notes.md; then
+            PREV_TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+            if [[ -n "$PREV_TAG" ]]; then
+              RANGE="$PREV_TAG..HEAD"
+              echo "Changements depuis $PREV_TAG :" > release-notes.md
+            else
+              RANGE="HEAD"
+              echo "Première version." > release-notes.md
+            fi
+            echo >> release-notes.md
+            git log "$RANGE" --no-merges --pretty='- %s (%h)' >> release-notes.md
+          fi
+          cat release-notes.md
+
+      - name: Créer le tag et la GitHub Release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          APK: ${{ steps.apk.outputs.path }}
+        run: |
+          gh release create "$TAG" "$APK" \
+            --target "$GITHUB_SHA" \
+            --title "Kalisto $TAG" \
+            --notes-file release-notes.md
+
+      # ---------------------------------------------------- build de vérification
+      - name: Build de vérification (non signé), lint et tests
+        if: steps.version.outputs.release != 'true'
+        run: ./gradlew assembleRelease lint testDebugUnitTest
+
+      - name: Publier l'APK non signé en artefact
+        if: steps.version.outputs.release != 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: kalisto-${{ steps.version.outputs.version }}-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Publier les rapports (lint, tests)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: rapports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+      - name: Nettoyer le keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kalisto-release.jks"

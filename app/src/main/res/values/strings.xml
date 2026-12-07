@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kalisto</string>
+
+    <string name="tab_sessions">Séances</string>
+    <string name="tab_tracking">Suivi</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_settings">Réglages</string>
+
+    <string name="placeholder_soon">Bientôt</string>
+    <string name="placeholder_sessions">Tes séances de calisthénie arrivent ici.</string>
+    <string name="placeholder_tracking">Ton historique et ton calendrier d’entraînement.</string>
+    <string name="placeholder_stats">Progression, records et volumes.</string>
+    <string name="placeholder_settings">Préférences, sauvegarde et transfert depuis la PWA.</string>
+    <string name="version_label">Version %1$s</string>
+</resources>

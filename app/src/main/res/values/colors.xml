@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Barre de l’icône (encre foncée sur fond orange). -->
+    <color name="kalisto_ink">#FF3A0B00</color>
+
+    <!-- Écran de démarrage (clair) : fond orange, icône blanche. -->
+    <color name="splash_background">#FFFF7A45</color>
+    <color name="splash_icon">#FFFFFFFF</color>
+    <color name="splash_bar">#FF3A0B00</color>
+
+    <!-- Fenêtre avant Compose. -->
+    <color name="window_background">#FFFFF8F6</color>
+</resources>

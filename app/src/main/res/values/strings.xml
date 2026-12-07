@@ -223,10 +223,10 @@
     <string name="review_duration">Durée</string>
     <string name="review_exercises">Exercices</string>
     <string name="review_goal">Objectif %1$s</string>
-    <string name="review_done">Réussi</string>
-    <string name="review_sets_done">Séries réussies</string>
-    <string name="review_reps_max">Reps max</string>
-    <string name="review_time_max">Temps max (s)</string>
+    <string name="review_done">Fait comme prévu</string>
+    <string name="review_set_reps">Série %1$d</string>
+    <string name="review_set_seconds">Série %1$d (s)</string>
+    <string name="review_detail_hint">Mets 0 sur une série que tu n’as pas faite.</string>
     <string name="review_save">Enregistrer dans le suivi</string>
     <string name="review_skip">Ne pas enregistrer</string>
     <string name="review_discard_title">Ne pas enregistrer cette séance ?</string>
@@ -256,6 +256,10 @@
     <string name="tracking_deleted">Entrée « %1$s » supprimée</string>
     <string name="tracking_delete_desc">Supprimer « %1$s » du suivi</string>
     <string name="tracking_goal">obj. %1$s</string>
+    <string name="tracking_missed">Raté</string>
+    <string name="feeling_easy">😌 Trop facile</string>
+    <string name="feeling_good">👌 Parfait</string>
+    <string name="feeling_hard">🥵 Trop dur</string>
     <string name="tracking_unknown_date">Date inconnue</string>
 
     <!-- Notification du lecteur -->

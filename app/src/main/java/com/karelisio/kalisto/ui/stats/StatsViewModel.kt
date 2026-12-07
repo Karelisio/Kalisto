@@ -21,7 +21,7 @@ class StatsViewModel(
 
     val stats: StateFlow<StatsSnapshot?> =
         combine(repository.logs, repository.sessions, repository.customExos) { logs, sessions, custom ->
-            Stats.compute(logs, sessions, repository.library.catalog(custom), now())
+            Stats.compute(logs, sessions, repository.library.lookup(custom), now())
         }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

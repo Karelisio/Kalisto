@@ -347,7 +347,7 @@ private fun DaySheet(date: LocalDate, stats: StatsSnapshot, onDismiss: () -> Uni
 
 @Composable
 private fun DayLogRow(d: DatedLog) {
-    val sets = d.log.exercises.sumOf { it.actualSets }
+    val sets = d.log.exercises.sumOf { it.doneSets }
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         EmojiBadge(d.log.exercises.firstOrNull()?.icon ?: "💪", seed = d.log.sessionName, size = 40.dp)
         Spacer(Modifier.width(12.dp))

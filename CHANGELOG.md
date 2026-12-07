@@ -5,6 +5,10 @@ Toutes les versions notables de Kalisto. Le workflow de release publie la sectio
 
 ## 0.3.0
 
+- Import sans perte depuis l'appli Android « material-design » : exercices unilatéraux, détail des répétitions série par série, ressenti et note du bilan, réglages (sonorité, thème, échauffement, éviter les fentes) ; l'export reste lisible par la version web et par l'appli Android.
+- Bibliothèque de l'appli Android : 43 exercices (5 nouveaux), 30 échauffements et 20 étirements reconnus dans les séances importées.
+- Bilan détaillé série par série (« Fait comme prévu » ou une case par série) ; le suivi affiche « 12 · 10 · 8 ».
+- Lien `kalisto://import?payload=…` accepté (charge dans l'adresse), en plus du lien de la version web.
 - Stats : jours d'affilée et record, calendrier des 17 dernières semaines (touche un jour pour le détail), séances par semaine, volume par muscle sur 4 semaines, records perso par exercice ; graphiques animés.
 - Progression suggérée dans le bilan : « +1 rep » ou « +5 s » sur un exercice réussi deux fois de suite, appliquée seulement si tu l'acceptes.
 - Rappels d'entraînement : jours et heure au choix, notification avec « Démarrer » la prochaine séance, reprogrammés après un redémarrage ou un changement d'heure.

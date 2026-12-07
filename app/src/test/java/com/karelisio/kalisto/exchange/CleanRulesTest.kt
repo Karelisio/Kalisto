@@ -159,6 +159,115 @@ class CleanRulesTest {
         assertEquals(20001, cleanLenient("""{"logs":[$logs]}""").getValue("logs").jsonArray.size)
     }
 
+    // ---------- f. Champs de la version material-design ----------
+
+    @Test
+    fun `material-design - sides, reps, feeling, note et reglages conserves, cles a leur place`() {
+        val out = cleanStrict(
+            """{"sessions":[{"id":"s_m","name":"Uni","exos":[{"libId":"pistol_squat","name":"Pistol","type":"reps","sets":3,"val":5,"rest":60,"sides":true},
+                 {"libId":"w_ankles","name":"Chevilles","type":"time","sets":3,"val":30,"rest":30,"sides":false},{"name":"Texte","sides":"oui"}]}],
+               "customExos":[{"id":"custom_9","name":"Fente bulgare","cat":"Bas du corps","type":"reps","icon":"🦵","sets":3,"val":8,"rest":60,"custom":true,"sides":true,"muscles":["Quadriceps","Fessiers"]}],
+               "logs":[{"id":"log_1","sessionName":"Uni","dateISO":"2026-12-01T10:00:00.000Z","exercises":[
+                 {"name":"Pistol","icon":"🦵","type":"reps","plannedSets":3,"plannedVal":5,"completed":false,"reps":[5,4.4,-3,12000]},
+                 {"name":"Chevilles","icon":"🦶","type":"time","plannedSets":3,"plannedVal":30,"completed":true,"reps":null}],
+                 "feeling":"hard","note":"  Genou sensible\nÀ revoir  "},
+                 {"id":"log_2","dateISO":"x","exercises":[],"feeling":"bof"},
+                 {"id":"log_3","dateISO":"x","exercises":[],"note":42}],
+               "settings":{"sound":false,"vibrate":true,"soundProfile":"sharp","theme":"dark","warmup":false,"warmupMode":"long","avoidLunges":true,
+                 "lastSeenBuild":"abc123","updateAvailable":true,"updateCheckedAt":1796000000000}}""",
+        )
+        val exos = out.getValue("sessions").jsonArray[0].jsonObject.getValue("exos").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("libId", "name", "icon", "type", "sets", "val", "rest", "sides"), exos[0].keys.toList())
+        assertEquals("true", exos[0].getValue("sides").toString())
+        assertEquals("false", exos[1].getValue("sides").toString())
+        assertFalse("sides non booléen ignoré", "sides" in exos[2])
+
+        val custom = out.getValue("customExos").jsonArray[0].jsonObject
+        assertEquals(listOf("id", "name", "cat", "type", "icon", "sets", "val", "rest", "custom", "muscles", "sides"), custom.keys.toList())
+
+        val logs = out.getValue("logs").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("id", "sessionName", "dateISO", "exercises", "feeling", "note"), logs[0].keys.toList())
+        val first = logs[0].getValue("exercises").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("name", "icon", "type", "plannedSets", "plannedVal", "completed", "reps"), first[0].keys.toList())
+        assertEquals("[5,4,0,9999]", first[0].getValue("reps").toString())
+        assertEquals("null", first[1].getValue("reps").toString())
+        assertEquals("\"hard\"", logs[0].getValue("feeling").toString())
+        assertEquals("Genou sensible\nÀ revoir", logs[0].getValue("note").jsonPrimitive.content)
+        // Une seule des deux clés : l'autre est écrite aussi ; ressenti inconnu → null.
+        assertEquals("""{"feeling":null,"note":""}""", JsonObject(logs[1].filterKeys { it == "feeling" || it == "note" }).toString())
+        assertEquals("""{"feeling":null,"note":"42"}""", JsonObject(logs[2].filterKeys { it == "feeling" || it == "note" }).toString())
+
+        // Réglages : ceux de material-design gardés, états du programme de mise à jour ignorés.
+        assertEquals(
+            """{"sound":false,"vibrate":true,"soundProfile":"sharp","theme":"dark","warmup":false,"warmupMode":"long","avoidLunges":true}""",
+            out.getValue("settings").toString(),
+        )
+    }
+
+    @Test
+    fun `material-design - reglages hors liste remplaces par le defaut, absents non ajoutes`() {
+        val out = cleanStrict("""{"settings":{"soundProfile":"disco","theme":3,"warmup":"oui","warmupMode":null,"avoidLunges":"true"}}""")
+        assertEquals(
+            """{"sound":true,"vibrate":true,"soundProfile":"classic","theme":"system","warmup":true,"avoidLunges":false}""",
+            out.getValue("settings").toString(),
+        )
+        assertEquals("""{"sound":true,"vibrate":false}""", cleanStrict("""{"settings":{"vibrate":false}}""").getValue("settings").toString())
+    }
+
+    @Test
+    fun `material-design - pas d actualSets ni actualVal fabriques quand reps existe`() {
+        val out = cleanStrict(
+            """{"logs":[{"exercises":[
+               {"name":"A","completed":true,"reps":null},
+               {"name":"B","completed":false,"reps":[3],"actualSets":2,"actualVal":7},
+               {"name":"C","completed":false}]}]}""",
+        )
+        val exos = out.getValue("logs").jsonArray[0].jsonObject.getValue("exercises").jsonArray.map { it.jsonObject }
+        assertFalse("actualSets" in exos[0] || "actualVal" in exos[0])
+        assertEquals(listOf("actualSets", "actualVal", "reps"), exos[1].keys.toList().takeLast(3))
+        assertEquals("2", exos[1].getValue("actualSets").toString())
+        // Format web : 0 par défaut, comme la PWA main.
+        assertEquals("0", exos[2].getValue("actualSets").toString())
+        assertEquals("0", exos[2].getValue("actualVal").toString())
+        assertFalse("reps" in exos[2])
+    }
+
+    @Test
+    fun `material-design - reps invalide refuse en strict avec un message nomme, ignore en non strict`() {
+        fun log(reps: String) = """{"logs":[{"exercises":[{"name":"A"},{"name":"B","reps":$reps}]}]}"""
+        assertEquals("entrée du suivi n°1 : exercice n°2 : « reps » doit être une liste ou null", refused(log("12")))
+        assertEquals("entrée du suivi n°1 : exercice n°2 : « reps » : série n°3 n'est pas un nombre", refused(log("""[1,2,"3"]""")))
+        assertEquals("entrée du suivi n°1 : exercice n°2 : « reps » : plus de 200 séries", refused(log((0..200).joinToString(",", "[", "]"))))
+        fun lenientReps(reps: String) =
+            cleanLenient(log(reps)).getValue("logs").jsonArray[0].jsonObject.getValue("exercises").jsonArray[1].jsonObject.getValue("reps")
+        assertEquals("null", lenientReps("\"x\"").toString())
+        assertEquals("[1,2,4]", lenientReps("""[1,2,"3",null,true,4]""").toString())
+        assertEquals(200, lenientReps((0..300).joinToString(",", "[", "]")).jsonArray.size)
+        assertEquals("[]", lenientReps("[]").toString())
+    }
+
+    @Test
+    fun `material-design - muscles choisis dans la liste gardes en entier, sinon 12 au plus`() {
+        val options = TestSupport.library.muscleOptions
+        fun muscles(list: List<String>): List<String> {
+            val json = list.joinToString(",", "[", "]") { "\"$it\"" }
+            val out = cleanStrict("""{"customExos":[{"id":"custom_1","name":"X","muscles":$json}]}""")
+            return out.getValue("customExos").jsonArray[0].jsonObject.getValue("muscles").jsonArray.map { it.jsonPrimitive.content }
+        }
+        assertEquals(options, muscles(options))
+        assertEquals(12, muscles((1..14).map { "Muscle $it" }).size)
+        assertEquals(12, muscles(options.take(10) + options.take(4)).size) // doublons : règle web
+        assertEquals(12, muscles(options.take(13) + "Autre").size)
+    }
+
+    @Test
+    fun `material-design - note bornee a 2000 caracteres`() {
+        val out = cleanStrict("""{"logs":[{"exercises":[],"feeling":"easy","note":"${"é".repeat(2500)}"}]}""")
+        val log = out.getValue("logs").jsonArray[0].jsonObject
+        assertEquals(2000, log.getValue("note").jsonPrimitive.content.length)
+        assertEquals("\"easy\"", log.getValue("feeling").toString())
+    }
+
     // ---------- Résumé ----------
 
     @Test

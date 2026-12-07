@@ -17,6 +17,7 @@ data class SessionEntity(
     val restBetween: Double?,
 )
 
+/** Exercice de séance ; [sides] : unilatéral (version material-design), null = clé absente. */
 @Entity(
     tableName = "session_exos",
     primaryKeys = ["sessionId", "position"],
@@ -39,9 +40,10 @@ data class SessionExoEntity(
     val sets: Int,
     @ColumnInfo(name = "val") val value: Int,
     val rest: Int,
+    val sides: Boolean? = null,
 )
 
-/** Exercice perso ; [muscles] et [tips] : listes JSON en texte. */
+/** Exercice perso ; [muscles] et [tips] : listes JSON en texte ; [sides] comme pour une séance. */
 @Entity(tableName = "custom_exos")
 data class CustomExoEntity(
     @PrimaryKey val id: String,
@@ -58,11 +60,14 @@ data class CustomExoEntity(
     val bandTip: String?,
     val muscles: String,
     val tips: String,
+    val sides: Boolean? = null,
 )
 
 /**
  * Entrée du suivi. L'id PWA ([id]) peut être vide ou dupliqué : la clé est [rowId].
  * [dateISO] est gardé brut ; [instantMillis] en est la lecture (null si illisible).
+ * Bilan material-design : [note] null = clés `feeling`/`note` absentes (format web) ;
+ * [feeling] = code du ressenti ou null.
  */
 @Entity(tableName = "logs", indices = [Index("position")])
 data class LogEntity(
@@ -72,8 +77,15 @@ data class LogEntity(
     val sessionName: String,
     val dateISO: String,
     val instantMillis: Long?,
+    val feeling: String? = null,
+    val note: String? = null,
 )
 
+/**
+ * Exercice d'une entrée du suivi. [actualSets]/[actualVal] null = clés absentes (format
+ * material-design) ; [reps] = valeur JSON de la clé `reps` (`null` ou liste d'entiers), SQL
+ * NULL si la clé est absente (format web).
+ */
 @Entity(
     tableName = "log_exos",
     primaryKeys = ["logRowId", "position"],
@@ -95,8 +107,9 @@ data class LogExoEntity(
     val plannedSets: Int,
     val plannedVal: Int,
     val completed: Boolean,
-    val actualSets: Int,
-    val actualVal: Int,
+    val actualSets: Int?,
+    val actualVal: Int?,
+    val reps: String? = null,
 )
 
 data class SessionWithExos(

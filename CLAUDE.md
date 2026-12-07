@@ -13,9 +13,9 @@ Maison » (dépôt voisin `../Calisthenie-Maison`, lecture seule). Locale, sans 
 ```bash
 export ANDROID_HOME=/chemin/vers/android-sdk   # ou sdk.dir dans local.properties
 ./gradlew assembleDebug assembleRelease lint testDebugUnitTest  # 429 de Maven Central : relancer
-node tools/extract_library.mjs    # EXO_LIB… de la PWA → app/src/main/assets/library.json
-node tools/gen_pwa_fixture.mjs    # export réel de la PWA (Playwright) → test/resources/fixtures
-node tools/gen_golden.mjs && node tools/gen_player_golden.mjs  # goldens cleanData et lecteur JS
+node tools/extract_library.mjs    # bibliothèque de material-design → app/src/main/assets/library.json
+node tools/gen_pwa_fixture.mjs && node tools/gen_md_fixture.mjs  # vrais exports web et MD (Playwright)
+node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_md_golden.mjs  # goldens JS
 ./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
@@ -27,21 +27,21 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs  # goldens cleanDa
   (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager` ;
   `widget/` : `WidgetData` pur → `KalistoWidget` Glance (rafraîchi par `AppContainer.syncWidgets`).
 - `player/engine/` moteur pur ; `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`.
-- `transfer/` : `ImportIntents.parse` (pur : lien `kalisto://import` + extra `payload`, VIEW/SEND
+- `transfer/` : `ImportIntents.parse` (pur : `kalisto://import` + extra ou `?payload=`, VIEW/SEND
   fichier ou texte) → `ImportInbox` → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`, `PWA_URL`.
 - `update/` : `ReleaseParser`, `UpdatePolicy`, `Changelog` purs ; `UpdateManager` → PackageInstaller.
 - `permissions/AppPermission` : liste lue par l'onboarding et l'écran Autorisations (relue à ON_RESUME,
   + `refresh`). `ui/<ecran>/` écran + ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
-- Tests JVM purs + Robolectric (`ui/AppSmokeTest`, `ui/TransferFlowTest`) ; nœuds par `testTag`.
+- Tests JVM purs + Robolectric (`ui/AppSmokeTest`, `ui/TransferFlowTest`, `KalistoMigrationTest`) ; `testTag`.
   Animations : états lus au dessin (`drawWithCache`, `graphicsLayer {}`), infinies via `withInfiniteAnimationFrameNanos`.
-## Format d'échange avec la PWA
-- Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms),
-  sessions, customExos, settings:{sound,vibrate}, equipment, logs}`, clés dans cet ordre.
-- Import : JSON brut ou base64url(gzip(JSON)), `cleanData` strict (refus en bloc) ; annulation non stricte.
-- Séance `{id,name,restBetween?,exos:[{libId,name,icon,type,sets,val,rest}]}` ; perso
-  `{id,name,cat,type,icon,sets,val,rest,custom:true,equip?,level?,bandTip?,muscles?,tips?}` ;
-  suivi `{id:'log_'+ms,sessionName,dateISO,exercises:[{name,icon,type,plannedSets,plannedVal,
-  completed,actualSets,actualVal}]}` : id vide ou dupliqué possible, `dateISO` gardé brut.
+## Format d'échange (PWA web `main` + appli Android `material-design`, la référence)
+- Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms), sessions,
+  customExos, settings, equipment, logs}`, clés dans cet ordre ; SUR-ENSEMBLE lu par les deux versions.
+- Import : JSON ou base64url(gzip), `cleanData` strict (refus en bloc ; entrée web = sortie exacte de la PWA)
+  + champs MD : `sides`, `reps` (null|int[], pas d'actual* inventé), `feeling`/`note`, réglages `soundProfile,
+  theme,warmup,warmupMode,avoidLunges` ; ignorés : `lastSeenBuild,updateAvailable,updateCheckedAt`.
+- Séance `{id,name,restBetween?,exos:[{libId,name,icon,type,sets,val,rest,sides?}]}` ; perso `{…,custom:true,
+  equip?,level?,bandTip?,muscles?,tips?,sides?}` ; suivi : id vide/dupliqué possible, `dateISO` brut.
 - PWA modifiée : relancer les scripts `tools/` ; tout écart JS/Kotlin casse les tests golden.
 ## Versions et release
 - `VERSION` = `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`. Release : incrémenter `VERSION`,

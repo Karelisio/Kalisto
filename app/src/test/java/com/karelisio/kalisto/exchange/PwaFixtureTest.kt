@@ -1,6 +1,7 @@
 package com.karelisio.kalisto.exchange
 
 import com.karelisio.kalisto.domain.ExoType
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -69,11 +70,21 @@ class PwaFixtureTest {
     @Test
     fun `export PWA puis import Kotlin puis export Kotlin donne les memes sections`() {
         val data = format.parseImport(text).data
+        // Réglages material-design absents de l'export main : marqués pour garder les valeurs actuelles.
+        assertEquals(Clean.MD_SETTINGS.toSet(), data.absentSettings)
         val reExport = format.exportJson(data, Instant.parse("2026-12-07T00:00:00Z"))
-        listOf("sessions", "customExos", "settings", "equipment", "logs").forEach { section ->
+        listOf("sessions", "customExos", "equipment", "logs").forEach { section ->
             TestSupport.assertJsonEquals(fixture.getValue(section), reExport.getValue(section), section)
         }
+        // Réglages : sur-ensemble (sound, vibrate inchangés, puis ceux de material-design).
+        TestSupport.assertJsonContains(fixture.getValue("settings"), reExport.getValue("settings"), "settings")
+        assertEquals(listOf("sound", "vibrate") + Clean.MD_SETTINGS, reExport.getValue("settings").jsonObject.keys.toList())
         assertEquals(fixture.keys.toList(), reExport.keys.toList())
+        // Et la PWA main relit cet export comme son propre export.
+        TestSupport.assertJsonEquals(
+            JsonObject(fixture.filterKeys { it in TestSupport.mainPwaView(reExport).keys }),
+            JsonObject(TestSupport.mainPwaView(reExport).let { v -> fixture.keys.filter { it in v }.associateWith { v.getValue(it) } }),
+        )
     }
 
     @Test

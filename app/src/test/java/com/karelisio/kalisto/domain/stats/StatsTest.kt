@@ -185,6 +185,30 @@ class StatsTest {
     }
 
     @Test
+    fun `format material-design - series et meilleure valeur lues dans reps, sinon objectif si reussi`() {
+        val detailed = LogExo("Pompes", "💪", ExoType.REPS, 3, 10, false, reps = listOf(12, 9, 0))
+        assertEquals(2, detailed.doneSets)
+        assertEquals(12, detailed.bestValue)
+        val planned = LogExo("Squats", "🦵", ExoType.REPS, 3, 20, true, hasReps = true)
+        assertEquals(3, planned.doneSets)
+        assertEquals(20, planned.bestValue)
+        val missed = LogExo("Gainage", "🧘", ExoType.TIME, 3, 30, false, hasReps = true)
+        assertEquals(0, missed.doneSets)
+        assertEquals(0, missed.bestValue)
+        val zeros = LogExo("Dips", "💺", ExoType.REPS, 3, 8, false, reps = listOf(0, 0, 0))
+        assertEquals(0, zeros.doneSets)
+
+        val logs = listOf(
+            log("2026-12-05T08:00:00.000Z", exo("Pompes", value = 11)),
+            log("2026-12-07T08:00:00.000Z", detailed, planned, missed, zeros),
+        )
+        val stats = Stats.compute(logs, emptyList(), catalog, ZonedDateTime.of(2026, 12, 7, 12, 0, 0, 0, paris))
+        assertEquals(listOf("Pompes" to 12, "Squats" to 20), stats.records.map { it.name to it.best })
+        // Volume : 3 (ancien format) + 2 séries non nulles pour les pompes, 3 pour les squats.
+        assertEquals(listOf(5, 5, 3, 3), stats.muscles.map { it.sets })
+    }
+
+    @Test
     fun `detail d'un jour`() {
         val logs = listOf(log("2026-12-07T18:00:00.000Z", session = "Soir"), log("2026-12-07T07:00:00.000Z", session = "Matin"))
         val stats = Stats.compute(logs, emptyList(), emptyList(), ZonedDateTime.of(2026, 12, 7, 20, 0, 0, 0, paris))

@@ -1,6 +1,8 @@
 package com.karelisio.kalisto.ui.tracking
 
+import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Log
+import com.karelisio.kalisto.domain.LogExo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -49,5 +51,19 @@ class LogHistoryTest {
     fun `mois selon le fuseau local`() {
         val groups = LogHistory.group(listOf(log("2026-11-30T23:30:00Z")), paris)
         assertEquals("Décembre 2026", groups.single().title)
+    }
+
+    @Test
+    fun `statut d une ligne - detail, sinon fait, sinon ancien reel, sinon rate (ordre de material-design)`() {
+        fun exo(type: ExoType = ExoType.REPS, completed: Boolean, actualSets: Int? = null, actualVal: Int? = null, reps: List<Int>? = null, hasReps: Boolean = reps != null) =
+            LogExo("X", "💪", type, 3, 10, completed, actualSets, actualVal, reps, hasReps)
+        assertEquals(LogExoStatus.Detailed("12 · 10 · 8", false), LogExoStatus.of(exo(completed = false, reps = listOf(12, 10, 8))))
+        assertEquals(LogExoStatus.Detailed("30s · 25s", true), LogExoStatus.of(exo(ExoType.TIME, completed = true, reps = listOf(30, 25))))
+        assertEquals(LogExoStatus.Done, LogExoStatus.of(exo(completed = true, hasReps = true)))
+        assertEquals(LogExoStatus.Done, LogExoStatus.of(exo(completed = true, actualSets = 3, actualVal = 10)))
+        assertEquals(LogExoStatus.Actual(2, 7), LogExoStatus.of(exo(completed = false, actualSets = 2, actualVal = 7)))
+        assertEquals(LogExoStatus.Missed, LogExoStatus.of(exo(completed = false, hasReps = true)))
+        // Liste vide : rien à détailler (comme `ex.reps.length` de material-design).
+        assertEquals(LogExoStatus.Missed, LogExoStatus.of(exo(completed = false, reps = emptyList())))
     }
 }

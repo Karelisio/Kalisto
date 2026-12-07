@@ -73,7 +73,9 @@ class PwaTransferE2ETest {
         assertEquals(preview.data.settings!!.vibrate, stored.settings!!.vibrate)
 
         val reExport = Json.parseToJsonElement(repo.export()).jsonObject
-        sections.forEach { TestSupport.assertJsonEquals(expected.getValue(it), reExport.getValue(it), it) }
+        sections.filter { it != "settings" }.forEach { TestSupport.assertJsonEquals(expected.getValue(it), reExport.getValue(it), it) }
+        // Réglages : sur-ensemble (ceux de material-design, absents de l'export main, à leur valeur actuelle).
+        TestSupport.assertJsonContains(expected.getValue("settings"), reExport.getValue("settings"), "settings")
     }
 
     private fun summaryOf(data: JsonObject): String {

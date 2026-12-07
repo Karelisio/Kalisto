@@ -130,9 +130,8 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
             )
             is PlayerUi.Review -> ReviewContent(
                 review = u,
-                onCompletedChange = viewModel::setCompleted,
-                onSetsChange = viewModel::setActualSets,
-                onValueChange = viewModel::setActualValue,
+                onAsPlannedChange = viewModel::setAsPlanned,
+                onRepChange = viewModel::setRep,
                 onApplyProgression = viewModel::applyProgression,
                 onSave = viewModel::save,
                 onDiscard = viewModel::discard,

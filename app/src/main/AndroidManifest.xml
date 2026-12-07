@@ -54,7 +54,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Transfert depuis la version web : intent://import#Intent;scheme=kalisto;…;S.payload=…;end -->
+            <!-- Transfert : PWA web (intent://import#Intent;scheme=kalisto;…;S.payload=…;end) ou appli
+                 material-design (kalisto://import?payload=…, ouvert par sa WebView avec un simple
+                 ACTION_VIEW sans catégorie BROWSABLE : DEFAULT suffit, BROWSABLE sert aux navigateurs). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

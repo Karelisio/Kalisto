@@ -5,8 +5,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Aller-retour export natif → import PWA : l'export Kotlin (golden/native_export.json)
- * repasse dans le cleanData strict de la PWA (tools/gen_golden.mjs) sans rien changer.
+ * Aller-retour export natif → import PWA main : l'export Kotlin (golden/native_export.json,
+ * sur-ensemble material-design) repasse dans le cleanData strict de la PWA main
+ * (tools/gen_golden.mjs), qui l'accepte et n'en retire que les champs material-design.
  */
 class NativeExportRoundTripTest {
 
@@ -24,11 +25,14 @@ class NativeExportRoundTripTest {
     }
 
     @Test
-    fun `la PWA relit l export natif a l identique`() {
+    fun `la PWA main accepte l export natif et n en ignore que les champs material-design`() {
         val afterPwa = TestSupport.resourceJson("/golden/native_export_after_pwa_clean.json").jsonObject
         val export = JsonText.parse(exported).jsonObject
         assertEquals(listOf("sessions", "customExos", "logs", "settings", "equipment"), afterPwa.keys.toList())
-        afterPwa.forEach { (section, value) -> TestSupport.assertJsonEquals(value, export.getValue(section), section) }
+        val expected = TestSupport.mainPwaView(export)
+        afterPwa.forEach { (section, value) -> TestSupport.assertJsonEquals(expected.getValue(section), value, section) }
+        // L'export porte bien des champs material-design (sinon ce test ne prouverait rien).
+        assertEquals(true, exported.contains("\"sides\": true") && exported.contains("\"reps\": [") && exported.contains("\"feeling\": \"hard\""))
     }
 
     @Test
@@ -41,8 +45,11 @@ class NativeExportRoundTripTest {
         assertEquals("\"calisthenie-maison\"", export.getValue("app").toString())
         assertEquals("1", export.getValue("version").toString())
         assertEquals("\"2026-12-01T08:30:00.000Z\"", export.getValue("exportedAt").toString())
-        // Réglages limités à sound/vibrate (tts est natif) ; restBetween entier sans « .0 ».
-        assertEquals("""{"sound":false,"vibrate":true}""", export.getValue("settings").toString())
+        // Réglages de main puis de material-design, dans son ordre (tts est natif) ; restBetween entier sans « .0 ».
+        assertEquals(
+            """{"sound":false,"vibrate":true,"soundProfile":"sharp","theme":"dark","warmup":false,"warmupMode":"long","avoidLunges":true}""",
+            export.getValue("settings").toString(),
+        )
         assertEquals(true, exported.contains("\"restBetween\": 30,"))
         assertEquals(true, exported.contains("\"restBetween\": 1.5,"))
     }

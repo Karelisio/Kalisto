@@ -40,7 +40,8 @@ object MuscleVolumes {
 
     /**
      * Volume par muscle sur les [days] derniers jours (aujourd'hui compris) : chaque série
-     * réalisée (`actualSets`) compte pour chacun des muscles de l'exercice. Exercices sans
+     * réalisée ([LogExo.doneSets] : `reps` non nuls, `actualSets` ou objectif si réussi) compte
+     * pour chacun des muscles de l'exercice. Exercices sans
      * muscle connu ignorés. Du plus sollicité au moins sollicité (à égalité, ordre alphabétique).
      */
     fun compute(logs: List<DatedLog>, resolver: ExerciseResolver, today: LocalDate, days: Int): List<MuscleVolume> {
@@ -48,9 +49,10 @@ object MuscleVolumes {
         val sets = LinkedHashMap<String, Int>()
         logs.filter { !it.date.isBefore(from) && !it.date.isAfter(today) }.forEach { d ->
             d.log.exercises.forEach { exo ->
-                if (exo.actualSets <= 0) return@forEach
+                val done = exo.doneSets
+                if (done <= 0) return@forEach
                 resolver.resolve(d.log, exo)?.muscles.orEmpty().distinct().forEach { m ->
-                    sets[m] = (sets[m] ?: 0) + exo.actualSets
+                    sets[m] = (sets[m] ?: 0) + done
                 }
             }
         }

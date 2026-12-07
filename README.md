@@ -7,17 +7,19 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 ## Fonctionnalités
 
 - **Séances** : 6 séances par défaut, création et édition (glisser pour réordonner), durée
-  estimée et muscles travaillés ; bibliothèque de 38 exercices avec fiches conseils, exercices
-  perso, équipement qui filtre la bibliothèque.
+  estimée et muscles travaillés ; bibliothèque de 43 exercices avec fiches conseils (plus
+  30 échauffements et 20 étirements), exercices perso, équipement qui filtre la bibliothèque.
 - **Lecteur** lisible de loin : anneau qui se vide en continu et pulse sur les 3 dernières
   secondes, forme et couleur qui basculent entre travail et repos, bips, vibrations, annonces
   vocales ; continue écran verrouillé (notification de contrôle).
-- **Bilan** avec confettis et compteurs animés, progression suggérée (« +1 rep », « +5 s »).
+- **Bilan** avec confettis et compteurs animés, détail série par série, progression suggérée
+  (« +1 rep », « +5 s »).
 - **Suivi** (historique groupé par mois, suppression annulable) et **Stats** (jours d'affilée,
   calendrier, séances par semaine, volume par muscle, records).
 - **Widget** d'écran d'accueil : jours d'affilée et prochaine séance, à démarrer en un tap.
-- **Rappels** d'entraînement, **Health Connect** (facultatif), transfert depuis la version web,
-  import / export, mises à jour dans l'appli.
+- **Rappels** d'entraînement, **Health Connect** (facultatif), transfert depuis la version web
+  (iPhone) et l'appli Android « material-design » sans perte, import / export, mises à jour
+  dans l'appli.
 - Couleurs dynamiques (Android 12+), mode sombre, animations désactivées si « Supprimer les
   animations » est activé dans l'accessibilité d'Android.
 
@@ -85,13 +87,31 @@ pousser sur `main`.
 
 ## Choix d'implémentation
 
-- **Validation identique à la PWA** : le bloc VALIDATION de la PWA (`cleanData` et ses `clean*`)
-  est porté à l'identique (`exchange/Clean.kt`) : mêmes bornes, mêmes messages, même ordre des
-  clés, même lecture des nombres que JavaScript. Des tests différentiels comparent le port à la
-  vraie fonction JS (`tools/gen_golden.mjs`) et à un vrai export de la PWA (`tools/gen_pwa_fixture.mjs`).
-- **Réglages exportés limités à `sound` et `vibrate`** : l'export natif reste identique à celui de
-  la PWA ; les réglages propres à l'appli (synthèse vocale…) ne sortent pas et sont conservés à
-  l'import.
+- **Deux versions sources, un format** : la PWA web (branche `main`, utilisateurs iPhone) et
+  l'appli Android Capacitor (branche `material-design`, utilisateurs Android) partagent le format
+  `gatherAllData()`. La version material-design est la **référence** : bibliothèque
+  (`tools/extract_library.mjs` : 43 exercices, 30 échauffements, 20 étirements, constantes) et
+  champs du format. Kalisto exporte un **sur-ensemble** lisible par les deux.
+- **Validation identique à la PWA** : le bloc VALIDATION de la PWA web (`cleanData` et ses
+  `clean*`) est porté à l'identique (`exchange/Clean.kt`) : mêmes bornes, mêmes messages, même
+  ordre des clés, même lecture des nombres que JavaScript ; une entrée au format web donne
+  exactement la sortie de la PWA (tests différentiels `tools/gen_golden.mjs`, vrai export
+  `tools/gen_pwa_fixture.mjs`). Il garde en plus, sans rien perdre, les champs material-design :
+  `sides` (exercices de séance et perso), `reps` par série (null ou entiers 0–9999, 200 au plus ;
+  pas d'`actualSets`/`actualVal` inventés sur ces lignes), `feeling` (easy/good/hard) et `note`
+  (2000 caractères) du bilan, réglages `soundProfile`, `theme`, `warmup`, `warmupMode`,
+  `avoidLunges` (valeur inconnue → défaut de l'appli), muscles d'un exercice perso choisis dans
+  la liste de l'appli (jusqu'à 17, la PWA web en garde 12). Vérifié sur un vrai export de
+  l'appli (`tools/gen_md_fixture.mjs`, séances jouées jusqu'au bilan) et contre son vrai code
+  d'import (`tools/gen_md_golden.mjs` : `isValidImportData` + `doImport`).
+- **Champs ignorés** : `lastSeenBuild`, `updateAvailable` et `updateCheckedAt` (réglages de
+  material-design) sont l'état interne de son programme de mise à jour (dernier journal vu,
+  pastille, date de vérification) : ils n'ont pas de sens dans Kalisto, qui a son propre
+  mécanisme. L'appli material-design les remet à leur défaut quand elle importe un export Kalisto.
+- **Compatibilité avec la PWA web** : elle accepte l'export Kalisto et en ignore les champs
+  material-design (elle ne garde que `sound`/`vibrate`, 12 muscles, et met `actualSets`/
+  `actualVal` à 0 sur une ligne détaillée série par série). Un import depuis la PWA web ne touche
+  pas aux réglages material-design ni à la synthèse vocale (absents de son export).
 - **Import** : texte JSON collé (comme la PWA) ou forme compacte base64url(gzip). Contrôle strict :
   un seul élément invalide fait refuser le tout, sans rien modifier.
   - *Remplacer* : chaque section présente remplace la section actuelle (comme la PWA) ; proposé
@@ -107,10 +127,12 @@ pousser sur `main`.
   d'échange dans `import_backup.json` (écriture atomique). « Annuler l'import » le relit avec la
   validation tolérante ; « Garder » masque seulement le bouton, la copie reste jusqu'au prochain
   import.
-- **Lien de transfert de la version web** : la PWA ouvre
+- **Lien de transfert** : la PWA web ouvre
   `intent://import#Intent;scheme=kalisto;package=com.karelisio.kalisto;S.payload=<base64url(gzip(JSON))>;S.browser_fallback_url=…;end`.
   Chrome lance Kalisto (`kalisto://import`, extra `payload`), qui affiche le résumé avant tout
-  changement. Kalisto reçoit aussi les fichiers `.json` partagés ou ouverts (taille max 20 Mo) et le
+  changement. L'appli material-design peut ouvrir `kalisto://import?payload=…` (repli :
+  `#payload=…`) par un simple `startActivity(ACTION_VIEW)` : la catégorie `DEFAULT` suffit, pas
+  besoin de `BROWSABLE` ; la charge est lue dans l'URI, sans limite de taille propre à Kalisto. Kalisto reçoit aussi les fichiers `.json` partagés ou ouverts (taille max 20 Mo) et le
   texte partagé ; le presse-papiers n'est lu qu'au toucher de « Coller » (pas d'alerte système).
 - **Mise à jour in-app** : `GET api.github.com/repos/Karelisio/Kalisto/releases/latest`, comparaison
   semver du tag `vX.Y.Z` avec la version installée, APK `kalisto-v*.apk` téléchargé dans le cache
@@ -118,7 +140,9 @@ pousser sur `main`.
   tard » ignore cette version jusqu'à la suivante. Pas de vérification automatique en debug.
 - **Stockage** : Room 3 (listes, une transaction par import, schémas exportés pour des
   migrations testées) et DataStore (réglages, équipement, indicateurs). Séances par défaut semées
-  une seule fois, comme la PWA : une liste vidée ne se re-remplit pas.
+  une seule fois, comme la PWA : une liste vidée ne se re-remplit pas. Base v2 : champs
+  material-design en colonnes nullables (absent ≠ null ≠ vide), migration automatique 1 → 2
+  testée sur une base v1 remplie (`KalistoMigrationTest`), jamais destructive.
 - **Lecteur de séance** : moteur pur (`player/engine/`) porté du bloc PLAYER de la PWA, sur une
   horloge monotone (`elapsedRealtime`) : le temps restant se calcule depuis l'heure de fin, la pause
   garde les millisecondes exactes (aucune dérive) et un changement d'heure n'a pas d'effet. Des
@@ -136,7 +160,8 @@ pousser sur `main`.
   relance l'étape en cours ; les valeurs réelles du bilan sont plafonnées à 9999 ; quitter le bilan
   demande confirmation ; le suivi est trié par date et groupé par mois (date illisible : affichée
   brute, en fin de liste) ; supprimer une entrée ou tout le suivi se fait sans question mais avec
-  « Annuler » (l'entrée revient à sa place).
+  « Annuler » (l'entrée revient à sa place). Le bilan enregistre au format material-design
+  (`reps` par série si détaillé, sinon null ; `feeling` et `note`).
 - **Stats** : calculs purs et testés (`domain/stats/`) sur les entrées dont la date est lisible,
   en jours calendaires du fuseau du téléphone. La série en cours tolère un aujourd'hui encore sans
   séance. Le suivi ne porte que le nom des exercices : leurs muscles sont retrouvés via la séance

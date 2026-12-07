@@ -26,7 +26,7 @@ object TestSupport {
         ExerciseLibrary.parse(File(moduleDir, "src/main/assets/library.json").readText())
     }
 
-    fun clean(newId: (String) -> String = Clean::uid) = Clean(library.exerciseIds, newId)
+    fun clean(newId: (String) -> String = Clean::uid) = Clean(library.reservedIds, library.muscleOptions, newId)
 
     fun format() = ExchangeFormat(clean())
 
@@ -84,7 +84,70 @@ object TestSupport {
         }
     }
 
-    /** Ids des séances et exercices perso : uniques, et jamais ceux d'EXO_LIB pour les perso. */
+    /**
+     * Rien de perdu : chaque clé de [expected] existe dans [actual] avec la même valeur
+     * (récursivement : listes de même taille, objets inclus), et les clés communes y sont dans
+     * le même ordre relatif ; [actual] peut porter des clés en plus. Les chemins de [ignored]
+     * (ex. `$.settings.lastSeenBuild`) ne sont pas exigés.
+     * @return le nombre de valeurs feuilles comparées.
+     */
+    fun assertJsonContains(expected: JsonElement, actual: JsonElement, path: String = "$", ignored: Set<String> = emptySet()): Int {
+        return when (expected) {
+            is JsonObject -> {
+                if (actual !is JsonObject) fail("$path : objet attendu, reçu $actual")
+                actual as JsonObject
+                val keys = expected.keys.filter { "$path.$it" !in ignored }
+                keys.forEach { k -> assertTrue("$path.$k : clé perdue", k in actual) }
+                assertEquals("$path : ordre relatif des clés", keys, actual.keys.filter { it in keys })
+                keys.sumOf { k -> assertJsonContains(expected.getValue(k), actual.getValue(k), "$path.$k", ignored) }
+            }
+            is JsonArray -> {
+                if (actual !is JsonArray) fail("$path : liste attendue, reçu $actual")
+                actual as JsonArray
+                assertEquals("$path : taille", expected.size, actual.size)
+                expected.indices.sumOf { i -> assertJsonContains(expected[i], actual[i], "$path[$i]", ignored) }
+            }
+            else -> {
+                assertJsonEquals(expected, actual, path)
+                1
+            }
+        }
+    }
+
+    /**
+     * Ce que le cleanData de la PWA main garde d'un export déjà propre (sur-ensemble
+     * material-design) : sans `sides`, `reps`, `feeling`, `note` ni réglages material-design ;
+     * `actualSets`/`actualVal` à 0 quand absents ; muscles des exercices perso limités à 12.
+     */
+    fun mainPwaView(export: JsonObject): JsonObject {
+        fun JsonElement.objects(f: (JsonObject) -> JsonObject) = JsonArray(jsonArray.map { f(it.jsonObject) })
+        fun JsonObject.without(vararg keys: String) = JsonObject(filterKeys { it !in keys })
+        val out = linkedMapOf<String, JsonElement>()
+        export["sessions"]?.let { v ->
+            out["sessions"] = v.objects { s -> JsonObject(s + ("exos" to s.getValue("exos").objects { it.without(Clean.SIDES) })) }
+        }
+        export["customExos"]?.let { v ->
+            out["customExos"] = v.objects { e ->
+                val muscles = e["muscles"]?.jsonArray
+                val x = e.without(Clean.SIDES)
+                if (muscles == null || muscles.size <= 12) x else JsonObject(x + ("muscles" to JsonArray(muscles.take(12))))
+            }
+        }
+        export["logs"]?.let { v ->
+            out["logs"] = v.objects { l ->
+                val exercises = l.getValue("exercises").objects { e ->
+                    val base = e.without(Clean.REPS, Clean.ACTUAL_SETS, Clean.ACTUAL_VAL)
+                    JsonObject(base + (Clean.ACTUAL_SETS to (e[Clean.ACTUAL_SETS] ?: JsonPrimitive(0))) + (Clean.ACTUAL_VAL to (e[Clean.ACTUAL_VAL] ?: JsonPrimitive(0))))
+                }
+                JsonObject(l.without(Clean.FEELING, Clean.NOTE) + ("exercises" to exercises))
+            }
+        }
+        export["settings"]?.let { v -> out["settings"] = JsonObject(v.jsonObject.filterKeys { it == "sound" || it == "vibrate" }) }
+        export["equipment"]?.let { out["equipment"] = it }
+        return JsonObject(out)
+    }
+
+    /** Ids des séances et exercices perso : uniques, et jamais un id réservé pour les perso. */
     fun assertIdsUnique(clean: JsonObject) {
         clean[Clean.SESSIONS]?.jsonArray?.let { list ->
             val ids = list.map { it.jsonObject.getValue("id").jsonPrimitive.content }
@@ -93,7 +156,7 @@ object TestSupport {
         clean[Clean.CUSTOM_EXOS]?.jsonArray?.let { list ->
             val ids = list.map { it.jsonObject.getValue("id").jsonPrimitive.content }
             assertEquals("ids d'exercices perso uniques", ids.size, ids.toSet().size)
-            ids.forEach { assertFalse("id perso $it pris par EXO_LIB", it in library.exerciseIds) }
+            ids.forEach { assertFalse("id perso $it réservé (EXO_LIB, échauffement, étirements)", it in library.reservedIds) }
         }
     }
 

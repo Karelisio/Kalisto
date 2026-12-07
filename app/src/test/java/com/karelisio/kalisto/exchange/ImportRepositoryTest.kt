@@ -12,6 +12,9 @@ import com.karelisio.kalisto.domain.LogExo
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.ThemeMode
+import com.karelisio.kalisto.domain.WarmupMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
@@ -87,7 +90,11 @@ class ImportRepositoryTest {
             export.keys.toList(),
         )
         assertEquals("\"2026-12-07T09:15:30.042Z\"", export.getValue("exportedAt").toString())
-        assertEquals("""{"sound":false,"vibrate":true}""", export.getValue("settings").toString())
+        // Réglages main puis material-design (tts, natif, n'est pas exporté).
+        assertEquals(
+            """{"sound":false,"vibrate":true,"soundProfile":"classic","theme":"system","warmup":true,"warmupMode":"short","avoidLunges":false}""",
+            export.getValue("settings").toString(),
+        )
         // Relu par l'import strict sans perte.
         val back = repo.parseImport(repo.export()).data
         assertEquals(library.defaultSessions, back.sessions)
@@ -211,9 +218,44 @@ class ImportRepositoryTest {
         repo.applyImport(repo.parseImport(fixture).data, ImportMode.REPLACE)
         val original = JsonText.parse(fixture).jsonObject
         val reExport = JsonText.parse(repo.export()).jsonObject
-        listOf("sessions", "customExos", "settings", "equipment", "logs").forEach {
+        listOf("sessions", "customExos", "equipment", "logs").forEach {
             TestSupport.assertJsonEquals(original.getValue(it), reExport.getValue(it), it)
         }
+        TestSupport.assertJsonContains(original.getValue("settings"), reExport.getValue("settings"), "settings")
         assertEquals(2, storage.replaceCount) // semis + une seule écriture pour l'import
+    }
+
+    private val mdSettings = Settings(
+        sound = true, vibrate = false, soundProfile = SoundProfile.SOFT, theme = ThemeMode.LIGHT, warmup = false,
+        warmupMode = WarmupMode.LONG, avoidLunges = true, tts = false,
+    )
+
+    @Test
+    fun `reglages - un import main garde les reglages material-design actuels et tts`() = runBlocking<Unit> {
+        val (storage, repo) = seeded()
+        storage.replace(AppData(settings = mdSettings))
+        val preview = repo.parseImport("""{"settings":{"sound":false,"vibrate":true}}""")
+        assertEquals(Clean.MD_SETTINGS.toSet(), preview.data.absentSettings)
+        repo.applyImport(preview.data, ImportMode.REPLACE)
+        assertEquals(mdSettings.copy(sound = false, vibrate = true), storage.snapshot().settings)
+        assertEquals(emptySet<String>(), storage.snapshot().absentSettings)
+        // Fusion : même règle.
+        repo.applyImport(repo.parseImport("""{"settings":{"sound":true,"vibrate":false,"theme":"dark"}}""").data, ImportMode.MERGE)
+        assertEquals(mdSettings.copy(theme = ThemeMode.DARK), storage.snapshot().settings)
+    }
+
+    @Test
+    fun `reglages - un import material-design remplace ses reglages, ignore ceux de mise a jour, garde tts`() = runBlocking<Unit> {
+        val (storage, repo) = seeded()
+        storage.replace(AppData(settings = mdSettings))
+        val preview = repo.parseImport(
+            """{"settings":{"sound":false,"vibrate":true,"soundProfile":"high","theme":"system","warmup":true,"warmupMode":"short",
+               "avoidLunges":false,"lastSeenBuild":"b42","updateAvailable":true,"updateCheckedAt":1796000000000}}""",
+        )
+        repo.applyImport(preview.data, ImportMode.REPLACE)
+        assertEquals(Settings(sound = false, vibrate = true, soundProfile = SoundProfile.HIGH, tts = false), storage.snapshot().settings)
+        // Annulation : retour exact aux réglages d'avant.
+        repo.undoImport()
+        assertEquals(mdSettings, storage.snapshot().settings)
     }
 }

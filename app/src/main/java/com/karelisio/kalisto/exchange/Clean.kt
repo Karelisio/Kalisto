@@ -1,7 +1,12 @@
 package com.karelisio.kalisto.exchange
 
+import com.karelisio.kalisto.domain.Feeling
+import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.ThemeMode
+import com.karelisio.kalisto.domain.WarmupMode
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -9,20 +14,38 @@ import kotlinx.serialization.json.put
 import kotlin.random.Random
 
 /**
- * Port fidèle du bloc VALIDATION de la PWA (`cleanData` et ses `clean*`), sur des
- * [JsonElement] : mêmes bornes, mêmes messages, même ordre des clés en sortie.
+ * Port fidèle du bloc VALIDATION de la PWA web (`cleanData` et ses `clean*`), sur des
+ * [JsonElement] : mêmes bornes, mêmes messages, même ordre des clés en sortie — étendu, sans
+ * rien changer pour une entrée au format web, aux champs de la version material-design :
+ *
+ * - exercice de séance et exercice perso : `sides` (booléen, sinon ignoré) ;
+ * - entrée du suivi : `feeling` (easy|good|hard, sinon null) et `note` (texte, ≤ 2000) — si
+ *   l'une des deux clés existe, les deux sont écrites (comme les écrit la version MD) ;
+ * - exercice du suivi : `reps` (null ou entiers 0–9999 par série) ; une ligne au format MD
+ *   (clé `reps` présente) ne reçoit PAS d'actualSets/actualVal fabriqués (gardés s'ils
+ *   existent), une ligne au format web garde le comportement web (0 par défaut) ;
+ * - réglages : soundProfile, theme, warmup, warmupMode, avoidLunges, seulement s'ils sont
+ *   présents (valeur hors liste → défaut MD). lastSeenBuild, updateAvailable et
+ *   updateCheckedAt (états internes du programme de mise à jour de l'appli MD) sont ignorés.
+ *
+ * Ordre des clés : celui du web pour les clés communes, les clés MD là où MD les place.
  *
  * - strict (import) : le premier élément fautif fait refuser le tout ([ImportException]).
  * - non strict (relecture, annulation d'import) : l'élément fautif est ignoré.
  *
- * @param libraryIds ids des exercices intégrés (EXO_LIB), interdits aux exercices perso.
+ * @param libraryIds ids réservés (EXO_LIB, échauffement, étirements), interdits aux exercices perso.
+ * @param muscleOptions libellés de muscles proposés par la version MD (`MUSCLE_OPTIONS`) : une
+ *   liste faite uniquement de ces libellés, sans doublon, est gardée en entier (l'appli MD
+ *   permet de tous les cocher) au lieu d'être coupée à 12 comme sur le web.
  * @param newId générateur d'id (`uid(prefix)` de la PWA), injectable pour les tests.
  */
 class Clean(
     libraryIds: Collection<String>,
+    muscleOptions: Collection<String> = emptyList(),
     private val newId: (prefix: String) -> String = ::uid,
 ) {
     private val libraryIds: List<String> = libraryIds.toList()
+    private val muscleOptions: Set<String> = muscleOptions.toSet()
 
     /** `cleanData(data, strict)` : ne renvoie que les sections présentes. */
     fun cleanData(data: JsonElement?, strict: Boolean): JsonObject {
@@ -49,7 +72,7 @@ class Clean(
                 if (strict) fail("« $key » doit être un objet")
                 return@forEach
             }
-            out[key] = cleanFlags(v, defaults)
+            out[key] = if (key == SETTINGS) cleanSettings(v) else cleanFlags(v, defaults)
         }
         if (out.isEmpty()) fail(NO_DATA)
         return JsonObject(out)
@@ -116,6 +139,7 @@ class Clean(
             put("sets", cleanInt(e["sets"], 3, 1, MAX_SETS))
             put("val", cleanInt(e["val"], if (type == TIME) 30 else 12, 1, MAX_VAL))
             put("rest", cleanInt(e["rest"], 45, 0, MAX_REST))
+            cleanSides(e)?.let { put(SIDES, it) }
         }
     }
 
@@ -125,7 +149,7 @@ class Clean(
         val equip = e["equip"]
         val level = cleanText(e["level"], 40)
         val bandTip = cleanText(e["bandTip"], 1000)
-        val muscles = cleanTexts(e["muscles"], 12, 60)
+        val muscles = cleanMuscles(e["muscles"])
         val tips = cleanTexts(e["tips"], 12, 1000)
         return buildJsonObject {
             put(ID, cleanText(e[ID], 100))
@@ -145,11 +169,28 @@ class Clean(
             if (bandTip.isNotEmpty()) put("bandTip", bandTip)
             if (muscles.isNotEmpty()) put("muscles", JsonArray(muscles.map(::JsonPrimitive)))
             if (tips.isNotEmpty()) put("tips", JsonArray(tips.map(::JsonPrimitive)))
+            cleanSides(e)?.let { put(SIDES, it) } // en dernier, comme la version MD
         }
     }
 
-    fun cleanLogExo(e: JsonElement?): JsonObject {
+    /**
+     * `cleanTexts(muscles, 12, 60)` du web ; mais une liste uniquement faite de libellés de
+     * [muscleOptions] sans doublon (exercice perso de la version MD) est gardée en entier.
+     */
+    fun cleanMuscles(v: JsonElement?): List<String> {
+        val all = cleanTexts(v, Int.MAX_VALUE, 60)
+        val mdPicks = all.size <= muscleOptions.size && all.all { it in muscleOptions } && all.toSet().size == all.size
+        return if (mdPicks) all else all.take(MAX_MUSCLES)
+    }
+
+    /**
+     * Ligne du suivi. Format web : actualSets/actualVal toujours écrits (0 par défaut). Format
+     * material-design (clé `reps` présente) : `reps` nettoyé, actualSets/actualVal seulement
+     * s'ils existent (anciennes lignes converties) — jamais fabriqués.
+     */
+    fun cleanLogExo(e: JsonElement?, strict: Boolean = true): JsonObject {
         if (e !is JsonObject) fail(UNREADABLE_ITEM)
+        val md = REPS in e
         return buildJsonObject {
             put("name", cleanText(e["name"], 200).ifEmpty { "Exercice" })
             put("icon", cleanIcon(e["icon"]))
@@ -157,9 +198,33 @@ class Clean(
             put("plannedSets", cleanInt(e["plannedSets"], 0, 0, MAX_VAL))
             put("plannedVal", cleanInt(e["plannedVal"], 0, 0, MAX_VAL))
             put("completed", JsonText.isTrue(e["completed"]))
-            put("actualSets", cleanInt(e["actualSets"], 0, 0, MAX_VAL))
-            put("actualVal", cleanInt(e["actualVal"], 0, 0, MAX_VAL))
+            if (!md || ACTUAL_SETS in e) put(ACTUAL_SETS, cleanInt(e[ACTUAL_SETS], 0, 0, MAX_VAL))
+            if (!md || ACTUAL_VAL in e) put(ACTUAL_VAL, cleanInt(e[ACTUAL_VAL], 0, 0, MAX_VAL))
+            if (md) put(REPS, cleanReps(e[REPS], strict))
         }
+    }
+
+    /**
+     * `reps` (version MD) : null (fait comme prévu) ou une valeur par série, entier borné
+     * 0–[MAX_VAL]. Strict : liste trop longue, valeur non numérique ou autre type → refus
+     * nommé ; non strict : valeurs non numériques ignorées, autre type → null.
+     */
+    fun cleanReps(v: JsonElement?, strict: Boolean): JsonElement {
+        if (JsonText.isNullish(v)) return JsonNull
+        if (v !is JsonArray) {
+            if (strict) fail("« reps » doit être une liste ou null")
+            return JsonNull
+        }
+        if (strict && v.size > MAX_REPS) fail("« reps » : plus de $MAX_REPS séries")
+        val out = ArrayList<JsonPrimitive>()
+        v.forEachIndexed { i, x ->
+            if (!JsonText.isNumber(x)) {
+                if (strict) fail("« reps » : série n°${i + 1} n'est pas un nombre")
+                return@forEachIndexed
+            }
+            if (out.size < MAX_REPS) out.add(JsonPrimitive(cleanInt(x, 0, 0, MAX_VAL)))
+        }
+        return JsonArray(out)
     }
 
     fun cleanLog(l: JsonElement?, strict: Boolean): JsonObject {
@@ -170,7 +235,30 @@ class Clean(
             put(ID, cleanText(l[ID], 100))
             put("sessionName", cleanText(l["sessionName"], 200).ifEmpty { "Séance" })
             put("dateISO", cleanText(l["dateISO"], 40))
-            put("exercises", JsonArray(cleanList(rawExercises, { e, _ -> cleanLogExo(e) }, strict, "exercice")))
+            put("exercises", JsonArray(cleanList(rawExercises, ::cleanLogExo, strict, "exercice")))
+            // Bilan de la version MD : les deux clés ensemble, comme elle les écrit.
+            if (FEELING in l || NOTE in l) {
+                put(FEELING, Feeling.fromCode(textOrNull(l[FEELING]))?.code?.let(::JsonPrimitive) ?: JsonNull)
+                put(NOTE, cleanText(l[NOTE], MAX_NOTE))
+            }
+        }
+    }
+
+    /**
+     * Réglages : sound/vibrate comme le web (toujours écrits), puis les réglages MD présents
+     * (non null), valeur hors liste → défaut MD. Les autres clés (lastSeenBuild,
+     * updateAvailable, updateCheckedAt…) sont ignorées.
+     */
+    fun cleanSettings(v: JsonObject): JsonObject {
+        val flags = cleanFlags(v, DEFAULT_SETTINGS)
+        return buildJsonObject {
+            flags.forEach { (k, x) -> put(k, x) }
+            fun present(key: String) = !JsonText.isNullish(v[key])
+            if (present(SOUND_PROFILE)) put(SOUND_PROFILE, SoundProfile.fromCode(textOrNull(v[SOUND_PROFILE])).code)
+            if (present(THEME)) put(THEME, ThemeMode.fromCode(textOrNull(v[THEME])).code)
+            if (present(WARMUP)) put(WARMUP, if (JsonText.isBoolean(v[WARMUP])) JsonText.isTrue(v[WARMUP]) else true)
+            if (present(WARMUP_MODE)) put(WARMUP_MODE, WarmupMode.fromCode(textOrNull(v[WARMUP_MODE])).code)
+            if (present(AVOID_LUNGES)) put(AVOID_LUNGES, JsonText.isTrue(v[AVOID_LUNGES]))
         }
     }
 
@@ -189,10 +277,35 @@ class Clean(
         const val MAX_CUSTOM_EXOS = 1000
         const val MAX_LOGS = 20000
 
+        /** Séries détaillées (`reps`) au plus par ligne du suivi. */
+        const val MAX_REPS = 200
+
+        /** Note du bilan (`note`) : longueur maximale. */
+        const val MAX_NOTE = 2000
+
+        /** Muscles d'un exercice perso au format web (`cleanTexts(…, 12, 60)`). */
+        const val MAX_MUSCLES = 12
+
         const val NO_DATA = "ce texte ne contient pas de données de l'app"
         private const val UNREADABLE_ITEM = "format illisible"
         private const val ID = "id"
         private const val TIME = "time"
+
+        // Clés de la version material-design.
+        const val SIDES = "sides"
+        const val REPS = "reps"
+        const val ACTUAL_SETS = "actualSets"
+        const val ACTUAL_VAL = "actualVal"
+        const val FEELING = "feeling"
+        const val NOTE = "note"
+        const val SOUND_PROFILE = "soundProfile"
+        const val THEME = "theme"
+        const val WARMUP = "warmup"
+        const val WARMUP_MODE = "warmupMode"
+        const val AVOID_LUNGES = "avoidLunges"
+
+        /** Réglages MD, dans l'ordre où la version MD les écrit (après sound et vibrate). */
+        val MD_SETTINGS: List<String> = listOf(SOUND_PROFILE, THEME, WARMUP, WARMUP_MODE, AVOID_LUNGES)
 
         val DEFAULT_SETTINGS: List<Pair<String, Boolean>> = listOf("sound" to true, "vibrate" to true)
         val DEFAULT_EQUIPMENT: List<Pair<String, Boolean>> = listOf(
@@ -267,5 +380,10 @@ class Clean(
         }
 
         private fun cleanType(v: JsonElement?): String = if (JsonText.isStringEqual(v, TIME)) TIME else "reps"
+
+        /** `sides` : gardé tel quel s'il est booléen, sinon ignoré (null). */
+        private fun cleanSides(e: JsonObject): Boolean? = e[SIDES]?.takeIf(JsonText::isBoolean)?.let(JsonText::isTrue)
+
+        private fun textOrNull(v: JsonElement?): String? = if (JsonText.isString(v)) (v as JsonPrimitive).content else null
     }
 }

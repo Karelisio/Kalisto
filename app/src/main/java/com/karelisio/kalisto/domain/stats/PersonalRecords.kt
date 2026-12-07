@@ -1,6 +1,7 @@
 package com.karelisio.kalisto.domain.stats
 
 import com.karelisio.kalisto.domain.ExoType
+import com.karelisio.kalisto.domain.LogExo
 import java.time.LocalDate
 
 /** Meilleure valeur réelle sur une série ([best] répétitions ou secondes) et date du record. */
@@ -15,19 +16,21 @@ data class PersonalRecord(
 object PersonalRecords {
 
     /**
-     * Records par exercice (même nom, sans casse, et même type) : maximum de `actualVal` parmi
-     * les lignes où au moins une série a été faite. Date = première fois où ce maximum a été
-     * atteint. Les plus récents d'abord (à date égale, par nom).
+     * Records par exercice (même nom, sans casse, et même type) : maximum de la meilleure série
+     * ([LogExo.bestValue] : détail `reps` de la version material-design, sinon `actualVal`,
+     * sinon l'objectif si réussi) parmi les lignes où au moins une série a été faite. Date =
+     * première fois où ce maximum a été atteint. Les plus récents d'abord (à date égale, par nom).
      */
     fun compute(logs: List<DatedLog>): List<PersonalRecord> {
         val best = LinkedHashMap<Pair<String, ExoType>, PersonalRecord>()
         logs.forEach { d ->
             d.log.exercises.forEach { exo ->
-                if (exo.actualSets <= 0 || exo.actualVal <= 0) return@forEach
+                val value = exo.bestValue
+                if (exo.doneSets <= 0 || value <= 0) return@forEach
                 val key = ExerciseResolver.key(exo.name) to exo.type
                 val current = best[key]
-                if (current == null || exo.actualVal > current.best) {
-                    best[key] = PersonalRecord(exo.name.trim(), exo.icon, exo.type, exo.actualVal, d.date)
+                if (current == null || value > current.best) {
+                    best[key] = PersonalRecord(exo.name.trim(), exo.icon, exo.type, value, d.date)
                 }
             }
         }

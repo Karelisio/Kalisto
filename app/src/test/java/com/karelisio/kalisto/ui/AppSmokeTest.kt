@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -119,6 +120,9 @@ class AppSmokeTest {
         val logs = runBlocking { container.repository.logs.first() }
         assertEquals(listOf(fullBody.name), logs.map { it.sessionName })
         assertEquals(fullBody.exos.size, logs.single().exercises.size)
+        // Format material-design, relu depuis Room : « comme prévu » = reps null, bilan sans ressenti ni note.
+        assertTrue(logs.single().exercises.all { it.completed && it.hasReps && it.reps == null && it.actualSets == null })
+        assertEquals(com.karelisio.kalisto.domain.LogReview(null, ""), logs.single().review)
 
         tab("Tracking").performClick()
         waitForText(fullBody.name)

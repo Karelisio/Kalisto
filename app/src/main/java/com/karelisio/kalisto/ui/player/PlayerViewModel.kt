@@ -99,7 +99,7 @@ class PlayerViewModel(
     }.combine(progression) { (next, leaving), (logs, applied) ->
         val shown = if (next is PlayerUi.Review && logs != null) {
             next.copy(
-                suggestions = Progression.suggest(next.state.session, next.answers.map { it.completed }, logs),
+                suggestions = Progression.suggest(next.state.session, SessionReview.completed(next.state.session, next.answers), logs),
                 applied = applied,
             )
         } else {
@@ -145,11 +145,21 @@ class PlayerViewModel(
         }
     }
 
-    fun setCompleted(index: Int, completed: Boolean) = editAnswer(index) { it.copy(completed = completed) }
-    fun setActualSets(index: Int, text: String) = editAnswer(index) { it.copy(actualSets = text.filter(Char::isDigit).take(MAX_DIGITS)) }
-    fun setActualValue(index: Int, text: String) = editAnswer(index) { it.copy(actualVal = text.filter(Char::isDigit).take(MAX_DIGITS)) }
+    /**
+     * « Comme prévu » (coché) ou « Détailler » : revenir à « comme prévu » remet chaque série à
+     * l'objectif, comme la version material-design ; détailler garde les valeurs saisies.
+     */
+    fun setAsPlanned(index: Int, asPlanned: Boolean) {
+        val exo = player.state.value?.session?.exos?.getOrNull(index) ?: return
+        editAnswer(index) { if (asPlanned) ReviewAnswer.initial(exo) else it.copy(detailed = true) }
+    }
 
-    /** « Enregistrer dans le suivi » : entrée au format de la PWA, puis fin du lecteur. */
+    /** Valeur réalisée de la série [set] (répétitions ou secondes), chiffres seulement. */
+    fun setRep(index: Int, set: Int, text: String) = editAnswer(index) { a ->
+        a.copy(reps = a.reps.mapIndexed { j, r -> if (j == set) text.filter(Char::isDigit).take(MAX_DIGITS) else r })
+    }
+
+    /** « Enregistrer dans le suivi » : entrée au format material-design, puis fin du lecteur. */
     fun save() {
         val review = ui.value as? PlayerUi.Review ?: return
         if (saving.value) return

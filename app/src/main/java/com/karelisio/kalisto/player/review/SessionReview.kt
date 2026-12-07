@@ -1,26 +1,33 @@
 package com.karelisio.kalisto.player.review
 
+import com.karelisio.kalisto.domain.Feeling
 import com.karelisio.kalisto.domain.Log
 import com.karelisio.kalisto.domain.LogExo
+import com.karelisio.kalisto.domain.LogReview
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
 import com.karelisio.kalisto.exchange.Clean
 import com.karelisio.kalisto.exchange.ExchangeFormat
 import com.karelisio.kalisto.exchange.Js
-import java.time.Instant
+import kotlin.math.max
 
 /**
- * Réponse du bilan pour un exercice (`player.review[i]`). Les valeurs réelles restent du
- * texte saisi, lu comme la PWA (`parseInt`) seulement à l'enregistrement.
+ * Réponse du bilan pour un exercice (`player.review[i]` de la version material-design) :
+ * « Comme prévu » ([detailed] faux) ou détail série par série ([reps] : texte saisi, une case
+ * par série, préremplie avec l'objectif), lu comme la PWA (`parseInt`) à l'enregistrement.
  */
-data class ReviewAnswer(val completed: Boolean, val actualSets: String, val actualVal: String) {
+data class ReviewAnswer(val detailed: Boolean, val reps: List<String>) {
+
+    /** `completed` de `saveReview` : comme prévu, ou chaque série au moins à l'objectif. */
+    fun completed(exo: SessionExo): Boolean = !detailed || reps.all { SessionReview.readCount(it) >= exo.value }
+
     companion object {
-        /** `finishSession` : réussi, valeurs réelles préremplies avec l'objectif. */
-        fun initial(exo: SessionExo) = ReviewAnswer(true, exo.sets.toString(), exo.value.toString())
+        /** `startSession` : comme prévu, une case par série (au moins une) valant l'objectif. */
+        fun initial(exo: SessionExo) = ReviewAnswer(false, List(max(1, exo.sets)) { exo.value.toString() })
     }
 }
 
-/** Bilan de fin de séance et entrée de suivi au format de la PWA (`saveReview`). */
+/** Bilan de fin de séance et entrée de suivi au format material-design (`saveReview`). */
 object SessionReview {
 
     const val LOG_ID_PREFIX = "log_"
@@ -36,15 +43,26 @@ object SessionReview {
         return if (n.isNaN() || n <= 0) 0 else minOf(n, Clean.MAX_VAL.toDouble()).toInt()
     }
 
-    /** Séries réellement faites selon le bilan (compteur animé). */
+    /** `completed` de chaque exercice (progression suggérée). */
+    fun completed(session: Session, answers: List<ReviewAnswer>): List<Boolean> =
+        session.exos.zip(answers).map { (e, a) -> a.completed(e) }
+
+    /** Séries réellement faites selon le bilan (compteur animé) : séries non nulles si détaillé. */
     fun setsDone(session: Session, answers: List<ReviewAnswer>): Int =
-        session.exos.zip(answers).sumOf { (e, a) -> if (a.completed) e.sets else readCount(a.actualSets) }
+        session.exos.zip(answers).sumOf { (e, a) -> if (a.detailed) a.reps.count { readCount(it) > 0 } else e.sets }
 
     /**
-     * `saveReview` : `{id: 'log_' + Date.now(), sessionName, dateISO: toISOString(), exercises}`
-     * avec, par exercice, l'objectif et le réel (= objectif si réussi).
+     * `saveReview` : `{id: 'log_' + Date.now(), sessionName, dateISO: toISOString(), exercises,
+     * feeling, note}` ; par exercice, l'objectif, `completed` et `reps` (valeur par série si
+     * détaillé, sinon null). [feeling] et [note] : ressenti et note du bilan (facultatifs).
      */
-    fun buildLog(session: Session, answers: List<ReviewAnswer>, now: Instant): Log {
+    fun buildLog(
+        session: Session,
+        answers: List<ReviewAnswer>,
+        now: java.time.Instant,
+        feeling: Feeling? = null,
+        note: String = "",
+    ): Log {
         require(answers.size == session.exos.size) { "une réponse par exercice" }
         return Log(
             id = LOG_ID_PREFIX + now.toEpochMilli(),
@@ -57,11 +75,12 @@ object SessionReview {
                     type = e.type,
                     plannedSets = e.sets,
                     plannedVal = e.value,
-                    completed = a.completed,
-                    actualSets = if (a.completed) e.sets else readCount(a.actualSets),
-                    actualVal = if (a.completed) e.value else readCount(a.actualVal),
+                    completed = a.completed(e),
+                    reps = if (a.detailed) a.reps.map(::readCount) else null,
+                    hasReps = true,
                 )
             },
+            review = LogReview(feeling, Js.trim(note).take(Clean.MAX_NOTE)),
         )
     }
 }

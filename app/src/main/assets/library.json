@@ -61,6 +61,28 @@
       ]
     },
     {
+      "id": "pushup_decline",
+      "name": "Pompes pieds surélevés (déclinées)",
+      "cat": "Haut du corps – Push",
+      "icon": "🔽",
+      "type": "reps",
+      "sets": 3,
+      "val": 10,
+      "rest": 90,
+      "equip": "chair",
+      "muscles": [
+        "Pectoraux",
+        "Épaules",
+        "Triceps"
+      ],
+      "tips": [
+        "Pieds posés sur un support stable (chaise, banc, marche), mains au sol un peu plus loin que la largeur des épaules.",
+        "Plus l'appui des pieds est haut, plus l'exercice est difficile — reste sur un support bas si besoin.",
+        "Garde le corps gainé en ligne droite, sans casser les hanches vers le bas ni les monter trop haut.",
+        "Utilise une chaise ou un banc stable, qui ne glisse pas et ne bascule pas."
+      ]
+    },
+    {
       "id": "pike_pushup",
       "name": "Pompes piquées (épaules)",
       "cat": "Haut du corps – Push",
@@ -183,7 +205,7 @@
     },
     {
       "id": "pull_up",
-      "name": "Tractions à la barre",
+      "name": "Tractions à la barre (pronation)",
       "cat": "Haut du corps – Pull",
       "icon": "⬆️",
       "type": "reps",
@@ -201,6 +223,28 @@
         "Saisis la barre en pronation (paumes vers l'avant), mains un peu plus larges que les épaules.",
         "Engage les omoplates avant de tirer avec les bras, monte jusqu'à ce que le menton dépasse la barre, redescends en contrôlant le mouvement.",
         "Évite de te balancer (kipping) tant que la technique stricte n'est pas maîtrisée, pour protéger les épaules.",
+        "Vérifie que la barre est solidement fixée et supporte ton poids avant de t'y suspendre."
+      ]
+    },
+    {
+      "id": "chin_up",
+      "name": "Tractions à la barre (supination)",
+      "cat": "Haut du corps – Pull",
+      "icon": "💪",
+      "type": "reps",
+      "sets": 3,
+      "val": 6,
+      "rest": 90,
+      "equip": "pullupBar",
+      "muscles": [
+        "Biceps",
+        "Dos",
+        "Avant-bras"
+      ],
+      "tips": [
+        "Saisis la barre en supination (paumes tournées vers toi), mains à peu près à largeur d'épaules.",
+        "Tire en fléchissant fort les coudes pour solliciter les biceps, tout en gardant les omoplates engagées, jusqu'à ce que le menton dépasse la barre.",
+        "Redescends lentement en contrôlant le mouvement plutôt qu'en te laissant tomber.",
         "Vérifie que la barre est solidement fixée et supporte ton poids avant de t'y suspendre."
       ]
     },
@@ -300,6 +344,7 @@
       "val": 12,
       "rest": 45,
       "level": "Intermédiaire",
+      "lunge": true,
       "bandTip": "Place l'élastique juste au-dessus des genoux pour un travail supplémentaire de stabilité des hanches à chaque pas.",
       "muscles": [
         "Quadriceps",
@@ -321,6 +366,7 @@
       "sets": 3,
       "val": 10,
       "rest": 60,
+      "lunge": true,
       "muscles": [
         "Quadriceps",
         "Fessiers",
@@ -330,6 +376,79 @@
         "Alterne les jambes en l'air, réception souple et contrôlée à chaque saut.",
         "Buste droit, gainage actif pour garder l'équilibre.",
         "Impact élevé sur les genoux et chevilles : à réduire en cas de gêne articulaire."
+      ]
+    },
+    {
+      "id": "pistol_squat_assisted",
+      "name": "Pistol Squat assisté",
+      "cat": "Bas du corps",
+      "icon": "🤝",
+      "type": "reps",
+      "sets": 3,
+      "val": 6,
+      "rest": 60,
+      "sides": true,
+      "level": "Intermédiaire",
+      "muscles": [
+        "Quadriceps",
+        "Fessiers",
+        "Ischio-jambiers"
+      ],
+      "tips": [
+        "Tiens-toi à un support stable (cadre de porte, poteau, dossier de chaise) avec une main pour t'aider à garder l'équilibre.",
+        "Debout sur une jambe, l'autre tendue devant toi, descends en squat aussi bas que possible en gardant le talon au sol.",
+        "Utilise le support seulement pour l'équilibre, pas pour te hisser : laisse tes jambes faire l'essentiel du travail.",
+        "Termine toutes les répétitions d'une jambe avant de changer de côté."
+      ]
+    },
+    {
+      "id": "pistol_squat",
+      "name": "Pistol Squat",
+      "cat": "Bas du corps",
+      "icon": "🦵",
+      "type": "reps",
+      "sets": 3,
+      "val": 5,
+      "rest": 90,
+      "sides": true,
+      "level": "Avancé",
+      "muscles": [
+        "Quadriceps",
+        "Fessiers",
+        "Ischio-jambiers",
+        "Abdominaux"
+      ],
+      "tips": [
+        "Debout sur une jambe, l'autre tendue devant toi à l'horizontale, bras tendus devant toi pour l'équilibre.",
+        "Descends lentement en squat complet sur la jambe d'appui, sans poser l'autre pied ni perdre l'équilibre.",
+        "Garde le talon de la jambe d'appui au sol tout du long : s'il se décolle, c'est souvent un manque de mobilité de cheville plutôt que de force.",
+        "Exercice très exigeant en force et en mobilité : maîtrise d'abord la version assistée avant de tenter celle-ci.",
+        "Termine toutes les répétitions d'une jambe avant de changer de côté."
+      ]
+    },
+    {
+      "id": "step_up_low",
+      "name": "Step up bas (chaise ou banc)",
+      "cat": "Bas du corps",
+      "icon": "🪜",
+      "type": "reps",
+      "sets": 3,
+      "val": 10,
+      "rest": 45,
+      "equip": "chair",
+      "sides": true,
+      "level": "Débutant",
+      "muscles": [
+        "Quadriceps",
+        "Fessiers",
+        "Ischio-jambiers"
+      ],
+      "tips": [
+        "Utilise un support bas et stable (chaise basse ou banc bas) — jamais un support si haut que le genou dépasse un angle confortable en haut du mouvement.",
+        "Pose tout le pied à plat sur le support, pousse principalement par le talon pour monter, sans t'aider en poussant sur la jambe au sol.",
+        "Redescends lentement et avec contrôle plutôt qu'en te laissant tomber.",
+        "Termine toutes les répétitions d'une jambe avant de changer de côté.",
+        "Utilise une chaise ou un banc stable, qui ne glisse pas et ne bascule pas."
       ]
     },
     {
@@ -422,6 +541,7 @@
       "sets": 3,
       "val": 15,
       "rest": 30,
+      "sides": true,
       "level": "Débutant",
       "bandTip": "Ajoute l'élastique au-dessus des genoux ou autour des chevilles pour plus de résistance sur tout le mouvement.",
       "muscles": [
@@ -431,7 +551,8 @@
       "tips": [
         "Allongé sur le côté, jambes tendues et légèrement avancées devant le buste pour plus de stabilité.",
         "Lève la jambe du dessus vers le plafond sans faire rouler le bassin vers l'arrière.",
-        "Redescends lentement sans reposer complètement la jambe, garde le tronc gainé."
+        "Redescends lentement sans reposer complètement la jambe, garde le tronc gainé.",
+        "Termine toutes les répétitions d'un côté avant de changer de côté."
       ]
     },
     {
@@ -463,6 +584,7 @@
       "sets": 3,
       "val": 15,
       "rest": 30,
+      "sides": true,
       "level": "Débutant",
       "bandTip": "Place l'élastique juste au-dessus des chevilles pour une résistance constante sur toute l'amplitude du mouvement.",
       "muscles": [
@@ -471,7 +593,8 @@
       "tips": [
         "Debout, mains posées sur un support stable (chaise, mur) pour l'équilibre, jambe d'appui légèrement fléchie.",
         "Pousse une jambe tendue vers l'arrière en contractant le fessier, sans te pencher en avant ni cambrer le bas du dos.",
-        "Redescends lentement sans reposer le pied au sol entre les répétitions, garde le bassin stable et gainé."
+        "Redescends lentement sans reposer le pied au sol entre les répétitions, garde le bassin stable et gainé.",
+        "Termine toutes les répétitions d'un côté avant de changer de côté."
       ]
     },
     {
@@ -483,6 +606,7 @@
       "sets": 3,
       "val": 15,
       "rest": 30,
+      "sides": true,
       "level": "Débutant",
       "bandTip": "Place l'élastique au-dessus des genoux ou des chevilles pour renforcer le travail des fessiers moyens.",
       "muscles": [
@@ -492,7 +616,8 @@
       "tips": [
         "Debout, appui sur un support stable, jambe d'appui légèrement fléchie, buste droit.",
         "Lève l'autre jambe tendue sur le côté sans faire basculer le bassin ni te pencher du côté opposé.",
-        "Redescends lentement sans reposer le pied, garde les hanches face à l'avant tout du long."
+        "Redescends lentement sans reposer le pied, garde les hanches face à l'avant tout du long.",
+        "Termine toutes les répétitions d'un côté avant de changer de côté."
       ]
     },
     {
@@ -504,6 +629,7 @@
       "sets": 3,
       "val": 12,
       "rest": 30,
+      "sides": true,
       "level": "Intermédiaire",
       "bandTip": "Un seul élastique aux chevilles suffit pour intensifier les deux mouvements de l'enchaînement.",
       "muscles": [
@@ -545,6 +671,7 @@
       "sets": 2,
       "val": 30,
       "rest": 30,
+      "sides": true,
       "muscles": [
         "Obliques",
         "Épaules"
@@ -772,6 +899,916 @@
       ]
     }
   ],
+  "warmupCats": {
+    "raise": "Élévation cardio",
+    "mobilise": "Mobilité articulaire",
+    "activate": "Activation musculaire",
+    "potentiate": "Préparation spécifique"
+  },
+  "warmupLib": [
+    {
+      "id": "w_high_knees",
+      "name": "Montées de genoux",
+      "icon": "🏃",
+      "cat": "raise",
+      "val": 30,
+      "muscles": [
+        "Quadriceps",
+        "Fléchisseurs de hanche",
+        "Mollets"
+      ],
+      "tips": [
+        "Monte les genoux à hauteur de hanche en alternant, buste droit.",
+        "Reste sur l'avant du pied, bras actifs pour accompagner le rythme.",
+        "Commence lentement et accélère progressivement sur la durée."
+      ]
+    },
+    {
+      "id": "w_jacks",
+      "name": "Jumping Jacks",
+      "icon": "✖️",
+      "cat": "raise",
+      "val": 30,
+      "muscles": [
+        "Épaules",
+        "Mollets",
+        "Quadriceps"
+      ],
+      "tips": [
+        "Réception souple sur l'avant du pied, genoux légèrement fléchis.",
+        "Amplitude complète des bras, sans hausser les épaules aux oreilles.",
+        "Rythme modéré : l'objectif est d'activer, pas de s'épuiser."
+      ]
+    },
+    {
+      "id": "w_butt_kicks",
+      "name": "Talons-fesses",
+      "icon": "🦵",
+      "cat": "raise",
+      "val": 30,
+      "muscles": [
+        "Ischio-jambiers",
+        "Quadriceps"
+      ],
+      "tips": [
+        "Ramène les talons vers les fessiers en alternant rapidement.",
+        "Garde le bassin stable, sans cambrer le bas du dos.",
+        "Reste sur l'avant du pied, appuis légers et silencieux."
+      ]
+    },
+    {
+      "id": "w_skip",
+      "name": "Corde à sauter (sans corde)",
+      "icon": "🪢",
+      "cat": "raise",
+      "val": 30,
+      "muscles": [
+        "Mollets",
+        "Épaules"
+      ],
+      "tips": [
+        "Petits sauts sur place, chevilles souples, amplitude minimale.",
+        "Les poignets font le mouvement de rotation, pas les épaules.",
+        "Excellent pour réveiller les chevilles avant tout travail de jambes."
+      ]
+    },
+    {
+      "id": "w_jog",
+      "name": "Jogging sur place",
+      "icon": "👟",
+      "cat": "raise",
+      "val": 30,
+      "muscles": [
+        "Mollets",
+        "Quadriceps"
+      ],
+      "tips": [
+        "Foulées courtes et légères, respiration nasale si possible.",
+        "Relâche les épaules et laisse les bras balancer naturellement.",
+        "Idéal comme toute première minute d'échauffement."
+      ]
+    },
+    {
+      "id": "w_wrists",
+      "name": "Rotations de poignets",
+      "icon": "✋",
+      "cat": "mobilise",
+      "val": 20,
+      "muscles": [
+        "Avant-bras"
+      ],
+      "tips": [
+        "Doigts entrelacés ou poings fermés, décris des cercles dans les deux sens.",
+        "Ajoute quelques ouvertures/fermetures de mains pour la préhension.",
+        "Indispensable avant tout appui sur les mains (pompes, gainage) ou suspension."
+      ]
+    },
+    {
+      "id": "w_ankles",
+      "name": "Rotations de chevilles",
+      "icon": "🦶",
+      "cat": "mobilise",
+      "val": 20,
+      "sides": true,
+      "muscles": [
+        "Mollets"
+      ],
+      "tips": [
+        "En appui sur une jambe, décris des cercles avec la pointe du pied.",
+        "Change de côté à mi-temps, appuie-toi contre un mur si besoin.",
+        "Prépare les chevilles aux squats profonds et aux réceptions de sauts."
+      ]
+    },
+    {
+      "id": "w_arm_circles",
+      "name": "Cercles de bras",
+      "icon": "🔄",
+      "cat": "mobilise",
+      "val": 25,
+      "muscles": [
+        "Épaules",
+        "Trapèzes"
+      ],
+      "tips": [
+        "Bras tendus, petits cercles qui s'agrandissent progressivement.",
+        "Fais la moitié du temps vers l'avant, l'autre moitié vers l'arrière.",
+        "Garde les épaules basses plutôt que collées aux oreilles."
+      ]
+    },
+    {
+      "id": "w_shoulder_rolls",
+      "name": "Rotations d'épaules",
+      "icon": "🔃",
+      "cat": "mobilise",
+      "val": 20,
+      "muscles": [
+        "Épaules",
+        "Trapèzes",
+        "Dos"
+      ],
+      "tips": [
+        "Grands cercles lents avec les épaules, vers l'arrière surtout.",
+        "Cherche à rapprocher les omoplates en fin de rotation arrière.",
+        "Nuque relâchée, regard droit devant, respiration libre."
+      ]
+    },
+    {
+      "id": "w_chest_opener",
+      "name": "Ouverture de poitrine (balancés croisés)",
+      "icon": "🤲",
+      "cat": "mobilise",
+      "val": 25,
+      "muscles": [
+        "Pectoraux",
+        "Épaules"
+      ],
+      "tips": [
+        "Croise les bras devant toi puis ouvre-les en grand vers l'arrière.",
+        "Mouvement rythmé et fluide, sans à-coup en fin d'amplitude.",
+        "Redresse le buste pour vraiment ouvrir la cage thoracique."
+      ]
+    },
+    {
+      "id": "w_elbow_swings",
+      "name": "Flexions-extensions de coudes",
+      "icon": "🙌",
+      "cat": "mobilise",
+      "val": 20,
+      "muscles": [
+        "Biceps",
+        "Triceps",
+        "Avant-bras"
+      ],
+      "tips": [
+        "Bras le long du corps, plie et déplie les coudes sur toute l'amplitude.",
+        "Tourne les paumes vers le haut puis vers le bas d'une série à l'autre.",
+        "Réveille les coudes avant les tractions, dips ou pompes."
+      ]
+    },
+    {
+      "id": "w_torso_twist",
+      "name": "Rotations du buste",
+      "icon": "🌪️",
+      "cat": "mobilise",
+      "val": 25,
+      "muscles": [
+        "Obliques",
+        "Abdominaux",
+        "Lombaires"
+      ],
+      "tips": [
+        "Pieds ancrés largeur d'épaules, tourne le buste d'un côté puis de l'autre.",
+        "Laisse les bras suivre librement, sans forcer la rotation.",
+        "Garde le bassin face à l'avant pour cibler le tronc."
+      ]
+    },
+    {
+      "id": "w_hip_circles",
+      "name": "Cercles de hanches",
+      "icon": "🌀",
+      "cat": "mobilise",
+      "val": 20,
+      "muscles": [
+        "Hanches",
+        "Fléchisseurs de hanche",
+        "Lombaires"
+      ],
+      "tips": [
+        "Mains sur les hanches, décris de grands cercles avec le bassin.",
+        "Quelques tours dans un sens puis dans l'autre.",
+        "Genoux légèrement fléchis pour protéger le bas du dos."
+      ]
+    },
+    {
+      "id": "w_leg_swings",
+      "name": "Balancés de jambe avant/arrière",
+      "icon": "🦿",
+      "cat": "mobilise",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Ischio-jambiers",
+        "Fléchisseurs de hanche",
+        "Fessiers"
+      ],
+      "tips": [
+        "Appuie-toi à un mur et balance une jambe d'avant en arrière, tendue mais relâchée.",
+        "Augmente l'amplitude sur les dernières répétitions, jamais d'un coup sec.",
+        "Change de jambe à mi-temps, buste stable tout du long."
+      ]
+    },
+    {
+      "id": "w_leg_swings_side",
+      "name": "Balancés de jambe latéraux",
+      "icon": "↔️",
+      "cat": "mobilise",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Hanches",
+        "Fessiers (moyen)",
+        "Fessiers"
+      ],
+      "tips": [
+        "Face à un mur, balance une jambe de gauche à droite devant toi.",
+        "Garde le bassin stable, le mouvement vient de la hanche.",
+        "Prépare les hanches aux fentes et aux squats larges."
+      ]
+    },
+    {
+      "id": "w_cat_cow",
+      "name": "Chat-vache",
+      "icon": "🐈",
+      "cat": "mobilise",
+      "val": 30,
+      "muscles": [
+        "Lombaires",
+        "Dos",
+        "Abdominaux"
+      ],
+      "tips": [
+        "À quatre pattes, alterne dos rond (expire) et dos creux (inspire).",
+        "Mouvement lent, vertèbre par vertèbre, sans forcer les extrêmes.",
+        "Le meilleur réveil de la colonne avant le gainage ou les tractions."
+      ]
+    },
+    {
+      "id": "w_inchworm",
+      "name": "Chenille (inchworm)",
+      "icon": "🐛",
+      "cat": "mobilise",
+      "val": 30,
+      "muscles": [
+        "Ischio-jambiers",
+        "Épaules",
+        "Abdominaux"
+      ],
+      "tips": [
+        "Debout, penche-toi, pose les mains au sol et avance-les jusqu'en planche.",
+        "Reviens en marchant avec les mains vers les pieds, jambes presque tendues.",
+        "Mobilise la chaîne arrière et prépare les épaules à supporter ton poids."
+      ]
+    },
+    {
+      "id": "w_worlds_greatest",
+      "name": "Fente + rotation (world's greatest)",
+      "icon": "🌍",
+      "cat": "mobilise",
+      "val": 40,
+      "lunge": true,
+      "sides": true,
+      "muscles": [
+        "Fléchisseurs de hanche",
+        "Hanches",
+        "Obliques",
+        "Ischio-jambiers"
+      ],
+      "tips": [
+        "Grande fente avant, main intérieure au sol, puis ouvre le buste bras vers le ciel.",
+        "Marque une pause en position ouverte avant de changer de côté.",
+        "Un seul mouvement qui mobilise hanches, colonne et épaules — le plus rentable."
+      ]
+    },
+    {
+      "id": "w_deep_squat",
+      "name": "Squat profond avec appui",
+      "icon": "🧘",
+      "cat": "mobilise",
+      "val": 30,
+      "muscles": [
+        "Hanches",
+        "Quadriceps",
+        "Mollets"
+      ],
+      "tips": [
+        "Descends en squat complet, talons au sol, en te tenant à un appui si besoin.",
+        "Bascule doucement d'un côté à l'autre pour ouvrir les hanches.",
+        "Garde le dos long plutôt que complètement arrondi."
+      ]
+    },
+    {
+      "id": "w_glute_bridge",
+      "name": "Pont fessier (activation)",
+      "icon": "🌉",
+      "cat": "activate",
+      "val": 30,
+      "muscles": [
+        "Fessiers",
+        "Ischio-jambiers",
+        "Lombaires"
+      ],
+      "tips": [
+        "Allongé, pieds à plat proches des fessiers, monte le bassin en serrant les fessiers.",
+        "Marque 1 seconde en haut, sans cambrer le bas du dos.",
+        "Réveille les fessiers, souvent endormis après une journée assise."
+      ]
+    },
+    {
+      "id": "w_dead_bug",
+      "name": "Dead bug",
+      "icon": "🪲",
+      "cat": "activate",
+      "val": 30,
+      "muscles": [
+        "Abdominaux",
+        "Lombaires"
+      ],
+      "tips": [
+        "Sur le dos, bras au plafond et genoux à 90°, tends bras et jambe opposés.",
+        "Garde le bas du dos plaqué au sol : c'est tout l'intérêt du mouvement.",
+        "Lentement, en soufflant sur l'extension."
+      ]
+    },
+    {
+      "id": "w_bird_dog",
+      "name": "Bird-dog",
+      "icon": "🐕",
+      "cat": "activate",
+      "val": 30,
+      "muscles": [
+        "Lombaires",
+        "Abdominaux",
+        "Fessiers"
+      ],
+      "tips": [
+        "À quatre pattes, tends bras et jambe opposés sans faire basculer le bassin.",
+        "Imagine un verre d'eau posé sur le bas de ton dos.",
+        "Alterne lentement, 2-3 secondes de maintien à chaque extension."
+      ]
+    },
+    {
+      "id": "w_scap_pushup",
+      "name": "Pompes scapulaires",
+      "icon": "🔲",
+      "cat": "activate",
+      "val": 25,
+      "muscles": [
+        "Trapèzes",
+        "Épaules",
+        "Pectoraux"
+      ],
+      "tips": [
+        "En position de planche bras tendus, rapproche puis écarte les omoplates.",
+        "Les coudes restent tendus : seul le haut du dos bouge.",
+        "Prépare la ceinture scapulaire aux pompes et aux dips."
+      ]
+    },
+    {
+      "id": "w_ytw",
+      "name": "Élévations Y-T-W",
+      "icon": "🦅",
+      "cat": "activate",
+      "val": 30,
+      "muscles": [
+        "Trapèzes",
+        "Dos",
+        "Épaules"
+      ],
+      "tips": [
+        "Allongé sur le ventre, lève les bras tendus en Y, puis en T, puis en W.",
+        "Serre les omoplates à chaque position, sans cambrer les lombaires.",
+        "Amplitude modérée : la contraction compte plus que la hauteur."
+      ]
+    },
+    {
+      "id": "w_scap_pull",
+      "name": "Tirage scapulaire (barre)",
+      "icon": "⬆️",
+      "cat": "activate",
+      "val": 25,
+      "equip": "pullupBar",
+      "muscles": [
+        "Dos",
+        "Trapèzes",
+        "Avant-bras"
+      ],
+      "tips": [
+        "Suspendu bras tendus, descends les épaules en rapprochant les omoplates.",
+        "Les coudes restent tendus : tu ne montes que de quelques centimètres.",
+        "Le meilleur préparateur avant des tractions lourdes."
+      ]
+    },
+    {
+      "id": "w_knee_pushup",
+      "name": "Pompes sur genoux (légères)",
+      "icon": "💪",
+      "cat": "potentiate",
+      "val": 25,
+      "muscles": [
+        "Pectoraux",
+        "Triceps",
+        "Épaules"
+      ],
+      "tips": [
+        "Quelques répétitions lentes, à moitié de ton intensité habituelle.",
+        "Corps gainé, coudes à 45° du buste comme sur une vraie pompe.",
+        "But : répéter le geste, pas fatiguer les muscles."
+      ]
+    },
+    {
+      "id": "w_bw_squat",
+      "name": "Squats au poids du corps (lents)",
+      "icon": "🦵",
+      "cat": "potentiate",
+      "val": 30,
+      "muscles": [
+        "Quadriceps",
+        "Fessiers",
+        "Ischio-jambiers"
+      ],
+      "tips": [
+        "Descente lente et contrôlée, amplitude progressive d'une rep à l'autre.",
+        "Genoux dans l'axe des pieds, talons ancrés au sol.",
+        "3-4 répétitions suffisent pour préparer le mouvement."
+      ]
+    },
+    {
+      "id": "w_dyn_lunge",
+      "name": "Fentes dynamiques",
+      "icon": "⚡",
+      "cat": "potentiate",
+      "val": 30,
+      "lunge": true,
+      "muscles": [
+        "Quadriceps",
+        "Fessiers",
+        "Fléchisseurs de hanche"
+      ],
+      "tips": [
+        "Alterne les jambes à un rythme modéré, sans chercher la profondeur maximale.",
+        "Buste droit, gainage actif, genou avant au-dessus de la cheville.",
+        "Prépare les jambes aux fentes et squats de la séance."
+      ]
+    },
+    {
+      "id": "w_short_plank",
+      "name": "Planche courte",
+      "icon": "🧱",
+      "cat": "potentiate",
+      "val": 20,
+      "muscles": [
+        "Abdominaux",
+        "Lombaires",
+        "Épaules"
+      ],
+      "tips": [
+        "Avant-bras au sol, corps aligné des talons à la tête, fessiers serrés.",
+        "Quelques secondes suffisent : on active le gainage, on ne le fatigue pas.",
+        "Respire normalement pendant le maintien."
+      ]
+    },
+    {
+      "id": "w_dead_hang",
+      "name": "Suspension passive (barre)",
+      "icon": "🧗",
+      "cat": "potentiate",
+      "val": 25,
+      "equip": "pullupBar",
+      "muscles": [
+        "Avant-bras",
+        "Dos",
+        "Épaules"
+      ],
+      "tips": [
+        "Suspends-toi bras tendus, épaules relâchées, et respire calmement.",
+        "Décompresse la colonne et réveille la préhension avant les tractions.",
+        "Descends dès que la prise faiblit, pas besoin d'aller à l'échec."
+      ]
+    }
+  ],
+  "stretchCats": {
+    "upper": "Haut du corps",
+    "trunk": "Tronc & dos",
+    "lower": "Bas du corps"
+  },
+  "stretchLib": [
+    {
+      "id": "s_chest",
+      "name": "Étirement pectoraux (au mur)",
+      "icon": "🤸",
+      "cat": "upper",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Pectoraux"
+      ],
+      "tips": [
+        "Avant-bras contre un mur ou un chambranle, coude à hauteur d'épaule.",
+        "Tourne doucement le buste à l'opposé jusqu'à sentir l'étirement.",
+        "Si ça tire dans l'avant de l'épaule plutôt que dans le pectoral, baisse le coude.",
+        "Change de bras à mi-temps."
+      ]
+    },
+    {
+      "id": "s_rear_delt",
+      "name": "Étirement épaule (bras croisé)",
+      "icon": "🙆",
+      "cat": "upper",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Épaules"
+      ],
+      "tips": [
+        "Amène un bras tendu en travers de la poitrine, l'autre main le maintient.",
+        "Garde l'épaule étirée basse, ne la laisse pas remonter vers l'oreille.",
+        "Change de bras à mi-temps."
+      ]
+    },
+    {
+      "id": "s_triceps",
+      "name": "Étirement triceps (au-dessus de la tête)",
+      "icon": "💪",
+      "cat": "upper",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Triceps"
+      ],
+      "tips": [
+        "Coude plié derrière la tête, l'autre main pousse doucement le coude vers le bas.",
+        "Garde les côtes basses : évite de cambrer pour gagner de l'amplitude.",
+        "Change de bras à mi-temps."
+      ]
+    },
+    {
+      "id": "s_biceps",
+      "name": "Étirement biceps",
+      "icon": "🙌",
+      "cat": "upper",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Biceps"
+      ],
+      "tips": [
+        "Bras tendu derrière toi, paume vers l'arrière, main appuyée sur un mur.",
+        "Tourne légèrement le buste à l'opposé du bras étiré.",
+        "Reste dans une sensation d'étirement franche mais confortable.",
+        "Change de bras à mi-temps."
+      ]
+    },
+    {
+      "id": "s_forearm_flex",
+      "name": "Étirement avant-bras (fléchisseurs)",
+      "icon": "✋",
+      "cat": "upper",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Avant-bras"
+      ],
+      "tips": [
+        "Bras tendu devant toi paume vers le haut, tire les doigts vers le bas.",
+        "Coude bien tendu pour que l'étirement atteigne tout l'avant-bras.",
+        "Change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_forearm_ext",
+      "name": "Étirement avant-bras (extenseurs)",
+      "icon": "🤚",
+      "cat": "upper",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Avant-bras"
+      ],
+      "tips": [
+        "Bras tendu devant toi paume vers le bas, tire la main vers toi et vers le bas.",
+        "Complément indispensable des fléchisseurs après les tractions ou le gainage.",
+        "Change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_lats",
+      "name": "Étirement grand dorsal",
+      "icon": "🧗",
+      "cat": "upper",
+      "val": 30,
+      "muscles": [
+        "Dos"
+      ],
+      "tips": [
+        "Mains en appui haut (mur, table), recule les hanches en laissant le buste descendre.",
+        "Cherche l'étirement sur le côté du dos, sous l'aisselle.",
+        "Respire profondément : chaque expiration laisse descendre un peu plus."
+      ]
+    },
+    {
+      "id": "s_traps",
+      "name": "Étirement trapèzes / nuque",
+      "icon": "🧎",
+      "cat": "upper",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Trapèzes"
+      ],
+      "tips": [
+        "Incline la tête sur le côté, main opposée qui tire doucement vers le bas.",
+        "L'épaule opposée reste basse, sans remonter.",
+        "Mouvement très doux : la nuque ne supporte pas la force.",
+        "Change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_abs",
+      "name": "Étirement abdominaux (cobra)",
+      "icon": "🐍",
+      "cat": "trunk",
+      "val": 30,
+      "muscles": [
+        "Abdominaux"
+      ],
+      "tips": [
+        "Sur le ventre, pousse le buste vers le haut sur les avant-bras ou les mains.",
+        "Hanches au sol, épaules basses, regard droit devant.",
+        "Redescends si tu sens une compression dans le bas du dos."
+      ]
+    },
+    {
+      "id": "s_obliques",
+      "name": "Étirement obliques",
+      "icon": "↔️",
+      "cat": "trunk",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Obliques"
+      ],
+      "tips": [
+        "Debout, un bras levé, incline le buste du côté opposé.",
+        "Garde le bassin stable et les deux pieds bien ancrés.",
+        "Change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_spinal_twist",
+      "name": "Torsion vertébrale allongée",
+      "icon": "🌀",
+      "cat": "trunk",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Lombaires",
+        "Obliques",
+        "Dos"
+      ],
+      "tips": [
+        "Sur le dos, laisse tomber les genoux pliés d'un côté, bras en croix.",
+        "Garde les deux épaules au sol, regard du côté opposé aux genoux.",
+        "Relâche complètement et respire, change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_lower_back",
+      "name": "Genoux-poitrine (lombaires)",
+      "icon": "🤰",
+      "cat": "trunk",
+      "val": 30,
+      "muscles": [
+        "Lombaires"
+      ],
+      "tips": [
+        "Sur le dos, ramène les deux genoux vers la poitrine avec les bras.",
+        "Bas du dos plaqué au sol, nuque relâchée.",
+        "Berce-toi doucement de gauche à droite pour masser les lombaires."
+      ]
+    },
+    {
+      "id": "s_child",
+      "name": "Posture de l'enfant",
+      "icon": "🧘",
+      "cat": "trunk",
+      "val": 40,
+      "muscles": [
+        "Dos",
+        "Lombaires",
+        "Épaules"
+      ],
+      "tips": [
+        "À genoux, assieds-toi sur les talons et allonge les bras loin devant.",
+        "Front au sol, épaules relâchées, respiration lente et profonde.",
+        "La position de récupération par excellence en fin de séance."
+      ]
+    },
+    {
+      "id": "s_quads",
+      "name": "Étirement quadriceps (debout)",
+      "icon": "🦵",
+      "cat": "lower",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Quadriceps"
+      ],
+      "tips": [
+        "Attrape ta cheville derrière toi, talon vers la fesse, genoux serrés.",
+        "Rentre légèrement le bassin pour accentuer sans cambrer.",
+        "Appuie-toi à un mur pour l'équilibre, change de jambe à mi-temps."
+      ]
+    },
+    {
+      "id": "s_hamstrings",
+      "name": "Étirement ischio-jambiers",
+      "icon": "🤾",
+      "cat": "lower",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Ischio-jambiers"
+      ],
+      "tips": [
+        "Jambe tendue devant toi (talon au sol), penche-toi depuis les hanches.",
+        "Garde le dos long plutôt que de l'arrondir pour aller plus loin.",
+        "Change de jambe à mi-temps."
+      ]
+    },
+    {
+      "id": "s_glutes",
+      "name": "Étirement fessiers (figure 4)",
+      "icon": "🍑",
+      "cat": "lower",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Fessiers",
+        "Fessiers (moyen)"
+      ],
+      "tips": [
+        "Sur le dos, croise une cheville sur le genou opposé et ramène le tout vers toi.",
+        "Garde la nuque et le bas du dos au sol.",
+        "Change de côté à mi-temps."
+      ]
+    },
+    {
+      "id": "s_hip_flexors",
+      "name": "Étirement fléchisseurs de hanche",
+      "icon": "🏹",
+      "cat": "lower",
+      "val": 30,
+      "sides": true,
+      "lunge": true,
+      "muscles": [
+        "Fléchisseurs de hanche",
+        "Hanches"
+      ],
+      "tips": [
+        "Fente basse, genou arrière au sol, pousse le bassin vers l'avant.",
+        "Rentre le bassin (fessier serré) : c'est ce qui déclenche vraiment l'étirement.",
+        "Buste droit, change de jambe à mi-temps."
+      ]
+    },
+    {
+      "id": "s_adductors",
+      "name": "Étirement adducteurs (papillon)",
+      "icon": "🦋",
+      "cat": "lower",
+      "val": 30,
+      "muscles": [
+        "Hanches"
+      ],
+      "tips": [
+        "Assis, plantes de pieds jointes, laisse les genoux descendre vers le sol.",
+        "Dos droit, mains sur les chevilles, coudes qui accompagnent sans forcer.",
+        "Penche-toi légèrement en avant pour accentuer si c'est confortable."
+      ]
+    },
+    {
+      "id": "s_calves",
+      "name": "Étirement mollets (jambe tendue)",
+      "icon": "🦶",
+      "cat": "lower",
+      "val": 30,
+      "sides": true,
+      "muscles": [
+        "Mollets"
+      ],
+      "tips": [
+        "Face à un mur, jambe arrière tendue, talon bien ancré au sol.",
+        "Avance le bassin vers le mur en gardant le talon plaqué.",
+        "Change de jambe à mi-temps."
+      ]
+    },
+    {
+      "id": "s_soleus",
+      "name": "Étirement soléaire (genou fléchi)",
+      "icon": "👣",
+      "cat": "lower",
+      "val": 25,
+      "sides": true,
+      "muscles": [
+        "Mollets"
+      ],
+      "tips": [
+        "Même position que pour les mollets, mais genou arrière légèrement fléchi.",
+        "L'étirement descend alors plus bas, vers le tendon d'Achille.",
+        "Change de jambe à mi-temps."
+      ]
+    }
+  ],
+  "flexPlan": {
+    "short": {
+      "raise": 1,
+      "mobilise": 4,
+      "potentiate": 0,
+      "stretches": 4
+    },
+    "long": {
+      "raise": 2,
+      "mobilise": 7,
+      "potentiate": 2,
+      "stretches": 8
+    }
+  },
+  "flexRest": {
+    "warmup": 12,
+    "stretch": 15
+  },
+  "sideSwitchSec": 5,
+  "flexSessionDefaults": {
+    "warmup": {
+      "sets": 3,
+      "rest": 30
+    },
+    "stretch": {
+      "sets": 1,
+      "rest": 15
+    }
+  },
+  "flexDefaultReps": 10,
+  "muscleOptions": [
+    "Abdominaux",
+    "Avant-bras",
+    "Biceps",
+    "Dos",
+    "Épaules",
+    "Fessiers",
+    "Fessiers (moyen)",
+    "Fléchisseurs de hanche",
+    "Hanches",
+    "Ischio-jambiers",
+    "Lombaires",
+    "Mollets",
+    "Obliques",
+    "Pectoraux",
+    "Quadriceps",
+    "Trapèzes",
+    "Triceps"
+  ],
+  "customCatOptions": [
+    "Haut du corps – Push",
+    "Haut du corps – Pull",
+    "Bas du corps",
+    "Abdos / Core",
+    "Cardio"
+  ],
+  "feelingLabels": {
+    "easy": "😌 Trop facile",
+    "good": "👌 Parfait",
+    "hard": "🥵 Trop dur"
+  },
   "genericTips": [
     "Échauffe-toi avant de commencer et hydrate-toi pendant la séance.",
     "Garde le dos neutre et le gainage actif tout au long du mouvement.",
@@ -791,6 +1828,38 @@
     "chair": "Débloque les dips sur chaise.",
     "bench": "Débloque le hip thrust surélevé.",
     "bands": "N'empêche rien : ajoute un conseil de progression sur les exercices compatibles (fessiers/hanches)."
+  },
+  "soundProfiles": {
+    "classic": {
+      "label": "🔔 Classique",
+      "ratio": 1,
+      "wave": "sine",
+      "gain": 1
+    },
+    "low": {
+      "label": "🥁 Grave",
+      "ratio": 0.5,
+      "wave": "sine",
+      "gain": 1.15
+    },
+    "high": {
+      "label": "✨ Aigu",
+      "ratio": 1.6,
+      "wave": "sine",
+      "gain": 0.9
+    },
+    "soft": {
+      "label": "🎵 Doux",
+      "ratio": 0.75,
+      "wave": "triangle",
+      "gain": 0.95
+    },
+    "sharp": {
+      "label": "📟 Net",
+      "ratio": 1.2,
+      "wave": "square",
+      "gain": 0.45
+    }
   },
   "defaultSessions": [
     {

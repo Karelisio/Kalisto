@@ -13,12 +13,12 @@ class CatalogTest {
     private val all = library.catalog(emptyList())
 
     @Test
-    fun `sans equipement - les 4 exercices a materiel sont verrouilles`() {
+    fun `sans equipement - les 7 exercices a materiel sont verrouilles`() {
         val none = Equipment()
         val locked = all.filterNot(none::allows).map { it.id }
-        assertEquals(listOf("pull_up", "bar_dip", "chair_dip", "bench_hip_thrust"), locked)
+        assertEquals(listOf("pushup_decline", "pull_up", "chin_up", "bar_dip", "chair_dip", "step_up_low", "bench_hip_thrust"), locked)
         val available = Catalog.filter(all, none, onlyAvailable = true)
-        assertEquals(all.size - 4, available.size)
+        assertEquals(all.size - 7, available.size)
         // Sans le filtre, tout reste listé (grisé à l'écran).
         assertEquals(all.size, Catalog.filter(all, none).size)
     }

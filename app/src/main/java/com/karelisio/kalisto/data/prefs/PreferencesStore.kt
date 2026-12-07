@@ -13,6 +13,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.ThemeMode
+import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.reminders.ReminderSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -101,6 +104,13 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         private val SOUND = booleanPreferencesKey("sound")
         private val VIBRATE = booleanPreferencesKey("vibrate")
         private val TTS = booleanPreferencesKey("tts")
+
+        // Réglages de la version material-design (relus à l'import, réexportés).
+        private val SOUND_PROFILE = stringPreferencesKey("soundProfile")
+        private val THEME = stringPreferencesKey("theme")
+        private val WARMUP = booleanPreferencesKey("warmup")
+        private val WARMUP_MODE = stringPreferencesKey("warmupMode")
+        private val AVOID_LUNGES = booleanPreferencesKey("avoidLunges")
         private val PULLUP_BAR = booleanPreferencesKey("equip_pullupBar")
         private val DIP_BAR = booleanPreferencesKey("equip_dipBar")
         private val CHAIR = booleanPreferencesKey("equip_chair")
@@ -132,6 +142,11 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
             return Settings(
                 sound = this[SOUND] ?: d.sound,
                 vibrate = this[VIBRATE] ?: d.vibrate,
+                soundProfile = this[SOUND_PROFILE]?.let(SoundProfile::fromCode) ?: d.soundProfile,
+                theme = this[THEME]?.let(ThemeMode::fromCode) ?: d.theme,
+                warmup = this[WARMUP] ?: d.warmup,
+                warmupMode = this[WARMUP_MODE]?.let(WarmupMode::fromCode) ?: d.warmupMode,
+                avoidLunges = this[AVOID_LUNGES] ?: d.avoidLunges,
                 tts = this[TTS] ?: d.tts,
             )
         }
@@ -150,6 +165,11 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         private fun MutablePreferences.putSettings(s: Settings) {
             this[SOUND] = s.sound
             this[VIBRATE] = s.vibrate
+            this[SOUND_PROFILE] = s.soundProfile.code
+            this[THEME] = s.theme.code
+            this[WARMUP] = s.warmup
+            this[WARMUP_MODE] = s.warmupMode.code
+            this[AVOID_LUNGES] = s.avoidLunges
             this[TTS] = s.tts
         }
 

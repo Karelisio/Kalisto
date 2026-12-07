@@ -32,9 +32,9 @@ class KalistoRepository(
     private val now: () -> Instant = Instant::now,
     private val newId: (prefix: String) -> String = Clean::uid,
 ) {
-    private val clean = Clean(library.exerciseIds, newId)
+    private val clean = Clean(library.reservedIds, library.muscleOptions, newId)
     private val format = ExchangeFormat(clean)
-    private val merge = ImportMerge(clean, library.exerciseIds)
+    private val merge = ImportMerge(clean, library.reservedIds)
 
     /** Sérialise les écritures (semis, import, annulation). */
     private val writeLock = Mutex()
@@ -172,7 +172,7 @@ class KalistoRepository(
      */
     suspend fun saveCustomExo(exo: CustomExo): String = writeLock.withLock {
         val list = storage.customExos.first()
-        val id = exo.id.ifEmpty { freshId(CUSTOM_PREFIX, library.exerciseIds + list.map { it.id }) }
+        val id = exo.id.ifEmpty { freshId(CUSTOM_PREFIX, library.reservedIds + list.map { it.id }) }
         val cleaned = ExchangeMapper.customExoFromJson(clean.cleanCustomExo(ExchangeMapper.customExoToJson(exo.copy(id = id))))
         storage.replace(AppData(customExos = list.upsert(cleaned) { it.id == id }))
         id
@@ -249,11 +249,26 @@ class KalistoRepository(
         return id
     }
 
-    /** Le format d'échange ne porte que sound/vibrate : les réglages natifs (tts) sont gardés. */
+    /**
+     * Réglages importés appliqués sur les réglages actuels : les réglages natifs (tts) et les
+     * réglages material-design absents de l'import ([AppData.absentSettings] : export de la
+     * PWA web) gardent leur valeur actuelle.
+     */
     private fun keepNativeSettings(data: AppData, current: AppData): AppData {
-        val imported = data.settings ?: return data
+        val imported = data.settings ?: return data.copy(absentSettings = emptySet())
         val base = current.settings ?: Settings()
-        return data.copy(settings = base.copy(sound = imported.sound, vibrate = imported.vibrate))
+        val absent = data.absentSettings
+        fun <T> pick(key: String, mine: T, theirs: T) = if (key in absent) mine else theirs
+        val merged = base.copy(
+            sound = imported.sound,
+            vibrate = imported.vibrate,
+            soundProfile = pick(Clean.SOUND_PROFILE, base.soundProfile, imported.soundProfile),
+            theme = pick(Clean.THEME, base.theme, imported.theme),
+            warmup = pick(Clean.WARMUP, base.warmup, imported.warmup),
+            warmupMode = pick(Clean.WARMUP_MODE, base.warmupMode, imported.warmupMode),
+            avoidLunges = pick(Clean.AVOID_LUNGES, base.avoidLunges, imported.avoidLunges),
+        )
+        return data.copy(settings = merged, absentSettings = emptySet())
     }
 
     /** Élément supprimé et sa position d'origine, pour l'annulation. */

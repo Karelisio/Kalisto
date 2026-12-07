@@ -1,6 +1,7 @@
 package com.karelisio.kalisto.ui
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
@@ -20,6 +21,7 @@ import com.karelisio.kalisto.KalistoApp
 import com.karelisio.kalisto.MainActivity
 import com.karelisio.kalisto.exchange.TestSupport
 import com.karelisio.kalisto.transfer.ImportIntents
+import com.karelisio.kalisto.transfer.ImportSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -95,6 +97,32 @@ class TransferFlowTest {
             compose.onNodeWithTag("sessions-list").performScrollToIndex(0) // le bandeau est le 1er élément
             compose.onNodeWithTag("import-keep").performClick()
             compose.waitUntil(5_000) { compose.onAllNodesWithTag("import-undo-banner").fetchSemanticsNodes().isEmpty() }
+        }
+    }
+
+    /**
+     * Lien de l'appli material-design : `kalisto://import?payload=…` ouvert par un simple
+     * startActivity(ACTION_VIEW) — sans catégorie BROWSABLE — doit atteindre MainActivity
+     * (le filtre exige DEFAULT, qu'Android ajoute à tout startActivity implicite), puis
+     * mener à l'écran d'import avec la charge lue dans l'URI.
+     */
+    @Test
+    fun `lien material-design avec la charge dans l URI - resolu sans BROWSABLE puis import`() {
+        val payload = TestSupport.resource("/fixtures/pwa_export.b64gz.txt").trim()
+        val uri = Uri.parse("kalisto://import?payload=$payload")
+        val view = Intent(Intent.ACTION_VIEW, uri)
+        assertTrue(Intent.CATEGORY_BROWSABLE !in view.categories.orEmpty())
+        val resolved = app.packageManager.queryIntentActivities(view, PackageManager.MATCH_DEFAULT_ONLY)
+        assertTrue("MainActivity introuvable : $resolved", resolved.any { it.activityInfo.name == MainActivity::class.java.name })
+        val browsable = Intent(view).addCategory(Intent.CATEGORY_BROWSABLE)
+        assertTrue(app.packageManager.queryIntentActivities(browsable, PackageManager.MATCH_DEFAULT_ONLY).any { it.activityInfo.name == MainActivity::class.java.name })
+        assertEquals(ImportSource.Payload(payload), ImportIntents.parse(view))
+        assertEquals(ImportSource.Payload(payload), ImportIntents.parse(Intent(Intent.ACTION_VIEW, Uri.parse("kalisto://import#payload=$payload"))))
+
+        val expected = app.container.repository.parseImport(payload)
+        ActivityScenario.launch<MainActivity>(Intent(view).setClass(app, MainActivity::class.java)).use {
+            waitForTag("import-summary")
+            compose.onNodeWithTag("import-summary").assertTextEquals(expected.summary)
         }
     }
 }

@@ -6,7 +6,11 @@ import androidx.core.content.IntentCompat
 
 /** Origine d'un import reçu de l'extérieur (lien, fichier, texte partagé). */
 sealed interface ImportSource {
-    /** Extra `payload` du lien `intent://import#Intent;scheme=kalisto;…` : base64url(gzip(JSON)). */
+    /**
+     * Charge du lien `kalisto://import` : extra `payload` (lien `intent://` de la PWA web) ou
+     * paramètre `payload` de l'URI (appli material-design, dont la WebView ouvre le lien par
+     * un simple ACTION_VIEW). base64url(gzip(JSON)), ou JSON encodé pour l'URI.
+     */
     data class Payload(val text: String) : ImportSource
 
     /** Fichier partagé ou ouvert (`content://…`), lu par le ContentResolver. */
@@ -34,13 +38,16 @@ object ImportIntents {
     const val EXTRA_PAYLOAD = "payload"
 
     /**
-     * Décide quoi importer : lien `kalisto://import` avec l'extra `payload`, fichier ouvert
-     * (VIEW `content://`), fichier ou texte partagé (SEND). Null : rien à importer.
+     * Décide quoi importer : lien `kalisto://import` avec la charge dans l'extra `payload`,
+     * sinon dans l'URI (`?payload=…`, en repli `#payload=…`), fichier ouvert (VIEW
+     * `content://`), fichier ou texte partagé (SEND). Null : rien à importer.
      */
     fun parse(intent: IncomingIntent): ImportSource? = when (intent.action) {
         Intent.ACTION_VIEW -> when {
             intent.scheme.equals(SCHEME, ignoreCase = true) && intent.host.equals(HOST, ignoreCase = true) ->
-                intent.payload?.trim()?.takeIf { it.isNotEmpty() }?.let(ImportSource::Payload)
+                listOf(intent.payload, uriPayload(intent.dataString))
+                    .firstNotNullOfOrNull { p -> p?.trim()?.takeIf { it.isNotEmpty() } }
+                    ?.let(ImportSource::Payload)
             intent.scheme.equals("content", ignoreCase = true) && intent.dataString != null ->
                 ImportSource.Uri(intent.dataString)
             else -> null
@@ -54,6 +61,55 @@ object ImportIntents {
     }
 
     fun parse(intent: Intent?): ImportSource? = intent?.let { parse(it.toIncoming()) }
+
+    /**
+     * Paramètre `payload` de la requête de [uri] (`kalisto://import?payload=…`), sinon du
+     * fragment (`#payload=…`), décodé des `%XX` (un `+` reste un `+` : alphabet base64).
+     * Lecture à la main, sans android.net.Uri : testable sur la JVM, et sans limite de taille.
+     */
+    fun uriPayload(uri: String?): String? {
+        if (uri == null) return null
+        val hash = uri.indexOf('#')
+        val beforeHash = if (hash >= 0) uri.substring(0, hash) else uri
+        val query = beforeHash.indexOf('?').let { if (it >= 0) beforeHash.substring(it + 1) else null }
+        val fragment = if (hash >= 0) uri.substring(hash + 1) else null
+        return listOfNotNull(query, fragment).firstNotNullOfOrNull { param(it, EXTRA_PAYLOAD) }
+    }
+
+    private fun param(params: String, name: String): String? = params.split('&').firstNotNullOfOrNull { part ->
+        val eq = part.indexOf('=')
+        if (eq >= 0 && part.substring(0, eq) == name) percentDecode(part.substring(eq + 1)) else null
+    }
+
+    /** Décode les `%XX` (suites d'octets UTF-8) ; un `%` mal formé est gardé tel quel. */
+    private fun percentDecode(s: String): String {
+        if ('%' !in s) return s
+        val out = StringBuilder(s.length)
+        val bytes = java.io.ByteArrayOutputStream()
+        var i = 0
+        while (i < s.length) {
+            val byte = if (s[i] == '%' && i + 2 < s.length) hexByte(s[i + 1], s[i + 2]) else -1
+            if (byte >= 0) {
+                bytes.write(byte)
+                i += 3
+                continue
+            }
+            if (bytes.size() > 0) {
+                out.append(bytes.toString(Charsets.UTF_8.name()))
+                bytes.reset()
+            }
+            out.append(s[i])
+            i++
+        }
+        if (bytes.size() > 0) out.append(bytes.toString(Charsets.UTF_8.name()))
+        return out.toString()
+    }
+
+    private fun hexByte(a: Char, b: Char): Int {
+        val hi = Character.digit(a, 16)
+        val lo = Character.digit(b, 16)
+        return if (hi < 0 || lo < 0 || a.code > 127 || b.code > 127) -1 else hi * 16 + lo
+    }
 
     private fun Intent.toIncoming(): IncomingIntent {
         val stream: Uri? = if (action == Intent.ACTION_SEND) {

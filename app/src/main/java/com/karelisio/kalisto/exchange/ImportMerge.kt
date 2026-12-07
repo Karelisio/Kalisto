@@ -33,6 +33,7 @@ class ImportMerge(private val clean: Clean, private val libraryIds: Collection<S
             settings = imported.settings,
             equipment = imported.equipment,
             logs = imported.logs?.let { mergeLogs(current.logs.orEmpty(), it) },
+            absentSettings = imported.absentSettings,
         )
     }
 

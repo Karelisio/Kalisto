@@ -19,13 +19,18 @@ import java.util.zip.GZIPInputStream
 /** Aperçu d'un import validé, à confirmer par l'utilisateur. */
 data class ImportPreview(val data: AppData, val summary: String)
 
-/** Format d'échange JSON de la PWA (`gatherAllData` / import) : export, lecture, résumé. */
+/**
+ * Format d'échange JSON de la PWA (`gatherAllData` / import) : export, lecture, résumé.
+ * Sur-ensemble des deux versions : la PWA web (main, utilisateurs iPhone) et l'appli
+ * material-design (Android). Chacune relit l'export de Kalisto ; la PWA web ignore alors les
+ * champs MD (`sides`, `reps`, `feeling`, `note`, réglages MD).
+ */
 class ExchangeFormat(private val clean: Clean) {
 
     /**
      * Export identique à `gatherAllData()` : `app`, `version`, `exportedAt`, `sessions`,
-     * `customExos`, `settings` ({sound, vibrate} seulement), `equipment`, `logs`.
-     * [data] doit contenir toutes les sections.
+     * `customExos`, `settings` (sound, vibrate et réglages MD ; ni tts ni les états de mise à
+     * jour MD), `equipment`, `logs`. [data] doit contenir toutes les sections.
      */
     fun exportJson(data: AppData, exportedAt: Instant): JsonObject = buildJsonObject {
         put("app", APP_ID)

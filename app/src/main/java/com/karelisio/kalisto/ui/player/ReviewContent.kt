@@ -76,16 +76,16 @@ import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.setsByValue
 
 /**
- * Bilan de fin de séance (`renderReviewExo`) : confettis ([Celebration]), compteurs animés, puis par exercice « Réussi »
- * ou séries / valeur réelles ; « Enregistrer dans le suivi » ou « Ne pas enregistrer ».
+ * Bilan de fin de séance (`renderReviewExo` de la version material-design) : confettis
+ * ([Celebration]), compteurs animés, puis par exercice « Comme prévu » ou le détail série par
+ * série ; « Enregistrer dans le suivi » ou « Ne pas enregistrer ».
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ReviewContent(
     review: PlayerUi.Review,
-    onCompletedChange: (Int, Boolean) -> Unit,
-    onSetsChange: (Int, String) -> Unit,
-    onValueChange: (Int, String) -> Unit,
+    onAsPlannedChange: (Int, Boolean) -> Unit,
+    onRepChange: (index: Int, set: Int, text: String) -> Unit,
     onApplyProgression: (ProgressionSuggestion) -> Unit,
     onSave: () -> Unit,
     onDiscard: () -> Unit,
@@ -149,9 +149,9 @@ fun ReviewContent(
                     ReviewExoCard(
                         exo = exo,
                         answer = review.answers[i],
-                        onCompletedChange = { onCompletedChange(i, it) },
-                        onSetsChange = { onSetsChange(i, it) },
-                        onValueChange = { onValueChange(i, it) },
+                        index = i,
+                        onAsPlannedChange = { onAsPlannedChange(i, it) },
+                        onRepChange = { set, text -> onRepChange(i, set, text) },
                     )
                 }
             }
@@ -209,9 +209,9 @@ private fun CounterTile(label: String, value: Int, modifier: Modifier = Modifier
 private fun ReviewExoCard(
     exo: SessionExo,
     answer: ReviewAnswer,
-    onCompletedChange: (Boolean) -> Unit,
-    onSetsChange: (String) -> Unit,
-    onValueChange: (String) -> Unit,
+    index: Int,
+    onAsPlannedChange: (Boolean) -> Unit,
+    onRepChange: (set: Int, text: String) -> Unit,
 ) {
     val reduceMotion = LocalReduceMotion.current
     Card(
@@ -235,24 +235,37 @@ private fun ReviewExoCard(
                     .padding(top = 8.dp)
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .toggleable(value = answer.completed, role = Role.Checkbox, onValueChange = onCompletedChange),
+                    .testTag("review-as-planned-$index")
+                    .toggleable(value = !answer.detailed, role = Role.Checkbox, onValueChange = onAsPlannedChange),
             ) {
-                Checkbox(checked = answer.completed, onCheckedChange = null)
+                Checkbox(checked = !answer.detailed, onCheckedChange = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.review_done), style = MaterialTheme.typography.bodyLarge)
             }
             AnimatedVisibility(
-                visible = !answer.completed,
+                visible = answer.detailed,
                 enter = if (reduceMotion) EnterTransition.None else expandVertically() + fadeIn(),
                 exit = if (reduceMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
             ) {
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CountField(stringResource(R.string.review_sets_done), answer.actualSets, onSetsChange, Modifier.weight(1f))
-                    CountField(
-                        stringResource(if (exo.type == ExoType.TIME) R.string.review_time_max else R.string.review_reps_max),
-                        answer.actualVal,
-                        onValueChange,
-                        Modifier.weight(1f),
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val label = if (exo.type == ExoType.TIME) R.string.review_set_seconds else R.string.review_set_reps
+                    answer.reps.withIndex().chunked(SETS_PER_ROW).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { (set, value) ->
+                                CountField(
+                                    stringResource(label, set + 1),
+                                    value,
+                                    { onRepChange(set, it) },
+                                    Modifier.weight(1f).testTag("review-rep-$index-$set"),
+                                )
+                            }
+                            repeat(SETS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.review_detail_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -328,4 +341,5 @@ private fun ProgressionCard(suggestion: ProgressionSuggestion, applied: Boolean,
 }
 
 private const val COUNTER_MS = 900
+private const val SETS_PER_ROW = 3
 private const val PROGRESSION_FADE_MS = 300

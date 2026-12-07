@@ -2,8 +2,10 @@ package com.karelisio.kalisto.data.db
 
 import com.karelisio.kalisto.domain.CustomExo
 import com.karelisio.kalisto.domain.ExoType
+import com.karelisio.kalisto.domain.Feeling
 import com.karelisio.kalisto.domain.Log
 import com.karelisio.kalisto.domain.LogExo
+import com.karelisio.kalisto.domain.LogReview
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
 import kotlinx.serialization.builtins.ListSerializer
@@ -19,12 +21,25 @@ import java.time.format.DateTimeParseException
 internal object EntityMapper {
 
     private val stringList = ListSerializer(String.serializer())
+    private val intList = ListSerializer(Int.serializer())
+
+    /** Valeur JSON de `reps` : "null" ou "[12,10]" ; null si la clé est absente. */
+    fun encodeReps(e: LogExo): String? = when {
+        e.reps != null -> Json.encodeToString(intList, e.reps)
+        e.hasReps -> JSON_NULL
+        else -> null
+    }
+
+    fun decodeReps(text: String?): List<Int>? =
+        if (text == null || text == JSON_NULL) null else Json.decodeFromString(intList, text)
+
+    private const val JSON_NULL = "null"
 
     fun sessionRows(list: List<Session>): Pair<List<SessionEntity>, List<SessionExoEntity>> {
         val sessions = list.mapIndexed { i, s -> SessionEntity(s.id, i, s.name, s.restBetween) }
         val exos = list.flatMap { s ->
             s.exos.mapIndexed { j, e ->
-                SessionExoEntity(s.id, j, e.libId, e.name, e.icon, e.type.code, e.sets, e.value, e.rest)
+                SessionExoEntity(s.id, j, e.libId, e.name, e.icon, e.type.code, e.sets, e.value, e.rest, e.sides)
             }
         }
         return sessions to exos
@@ -40,7 +55,7 @@ internal object EntityMapper {
         name = s.name,
         restBetween = s.restBetween,
         exos = exos.sortedBy { it.position }.map {
-            SessionExo(it.libId, it.name, it.icon, ExoType.fromCode(it.type), it.sets, it.value, it.rest)
+            SessionExo(it.libId, it.name, it.icon, ExoType.fromCode(it.type), it.sets, it.value, it.rest, it.sides)
         },
     )
 
@@ -51,6 +66,7 @@ internal object EntityMapper {
             bandTip = e.bandTip,
             muscles = Json.encodeToString(stringList, e.muscles),
             tips = Json.encodeToString(stringList, e.tips),
+            sides = e.sides,
         )
     }
 
@@ -60,18 +76,22 @@ internal object EntityMapper {
         bandTip = e.bandTip,
         muscles = Json.decodeFromString(stringList, e.muscles),
         tips = Json.decodeFromString(stringList, e.tips),
+        sides = e.sides,
     )
 
     /** rowId = position + 1 : la table est vidée avant, les enfants peuvent donc s'y référer. */
     fun logRows(list: List<Log>): Pair<List<LogEntity>, List<LogExoEntity>> {
         val logs = list.mapIndexed { i, l ->
-            LogEntity(i + 1L, i, l.id, l.sessionName, l.dateISO, parseInstantMillis(l.dateISO))
+            LogEntity(
+                i + 1L, i, l.id, l.sessionName, l.dateISO, parseInstantMillis(l.dateISO),
+                feeling = l.review?.feeling?.code, note = l.review?.note,
+            )
         }
         val exos = list.flatMapIndexed { i, l ->
             l.exercises.mapIndexed { j, e ->
                 LogExoEntity(
                     i + 1L, j, e.name, e.icon, e.type.code, e.plannedSets, e.plannedVal,
-                    e.completed, e.actualSets, e.actualVal,
+                    e.completed, e.actualSets, e.actualVal, encodeReps(e),
                 )
             }
         }
@@ -90,9 +110,10 @@ internal object EntityMapper {
         exercises = exos.sortedBy { it.position }.map {
             LogExo(
                 it.name, it.icon, ExoType.fromCode(it.type), it.plannedSets, it.plannedVal,
-                it.completed, it.actualSets, it.actualVal,
+                it.completed, it.actualSets, it.actualVal, decodeReps(it.reps), hasReps = it.reps != null,
             )
         },
+        review = l.note?.let { LogReview(Feeling.fromCode(l.feeling), it) },
     )
 
     /** Lecture de `dateISO` (toISOString, ISO avec décalage ou date seule en UTC), sinon null. */

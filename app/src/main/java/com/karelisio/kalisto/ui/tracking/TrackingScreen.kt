@@ -53,8 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoType
+import com.karelisio.kalisto.domain.Feeling
 import com.karelisio.kalisto.domain.Log
 import com.karelisio.kalisto.domain.LogExo
+import com.karelisio.kalisto.domain.LogReview
 import com.karelisio.kalisto.ui.components.CascadeItem
 import com.karelisio.kalisto.ui.components.EmptyState
 import com.karelisio.kalisto.ui.components.Pill
@@ -202,11 +204,34 @@ private fun LogCard(entry: LogEntryUi, onDelete: () -> Unit) {
                 if (i > 0) HorizontalDivider(Modifier.padding(end = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 LogExoRow(ex)
             }
+            log.review?.let { ReviewNote(it) }
         }
     }
 }
 
-/** Ligne prévu / réel : « ✓ 3×12 » si réussi, sinon « 2×8 · obj. 3×12 ». */
+/** Ressenti et note du bilan (version material-design), s'il y en a. */
+@Composable
+private fun ReviewNote(review: LogReview) {
+    if (review.feeling == null && review.note.isEmpty()) return
+    Column(Modifier.padding(top = 10.dp, end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        review.feeling?.let { Pill(stringResource(feelingLabel(it))) }
+        if (review.note.isNotEmpty()) {
+            Text("📝 ${review.note}", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** `FEELING_LABELS` de la version material-design. */
+fun feelingLabel(feeling: Feeling): Int = when (feeling) {
+    Feeling.EASY -> R.string.feeling_easy
+    Feeling.GOOD -> R.string.feeling_good
+    Feeling.HARD -> R.string.feeling_hard
+}
+
+/**
+ * Ligne prévu / réel ([LogExoStatus]) : « ✓ 12 · 10 · 8 » (détail par série), « ✓ 3×12 »
+ * (réussi), « 2×8 · obj. 3×12 » (réel, format web) ou « Raté · obj. 3×12 ».
+ */
 @Composable
 private fun LogExoRow(ex: LogExo) {
     val planned = setsByValue(ex.type, ex.plannedSets, ex.plannedVal)
@@ -222,22 +247,29 @@ private fun LogExoRow(ex: LogExo) {
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        if (ex.completed) {
-            Pill(
-                "✓ $planned",
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        } else {
-            val actual = setsByValue(ex.type, ex.actualSets, ex.actualVal)
-            Pill(
-                "$actual · ${stringResource(R.string.tracking_goal, planned)}",
-                container = MaterialTheme.colorScheme.secondaryContainer,
-                content = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+        val goal = stringResource(R.string.tracking_goal, planned)
+        when (val status = LogExoStatus.of(ex)) {
+            is LogExoStatus.Detailed -> if (status.completed) DonePill("✓ ${status.text}") else MissedPill("${status.text} · $goal")
+            LogExoStatus.Done -> DonePill("✓ $planned")
+            is LogExoStatus.Actual -> MissedPill("${setsByValue(ex.type, status.sets, status.value)} · $goal")
+            LogExoStatus.Missed -> MissedPill("${stringResource(R.string.tracking_missed)} · $goal")
         }
     }
 }
+
+@Composable
+private fun DonePill(text: String) = Pill(
+    text,
+    container = MaterialTheme.colorScheme.tertiaryContainer,
+    content = MaterialTheme.colorScheme.onTertiaryContainer,
+)
+
+@Composable
+private fun MissedPill(text: String) = Pill(
+    text,
+    container = MaterialTheme.colorScheme.secondaryContainer,
+    content = MaterialTheme.colorScheme.onSecondaryContainer,
+)
 
 /** « 3×12 » ou « 3×30s ». */
 @Composable
@@ -252,7 +284,9 @@ private fun TrackingPreview() {
         listOf(
             LogExo("Squats", "🦵", ExoType.REPS, 3, 20, true, 3, 20),
             LogExo("Gainage", "🧘", ExoType.TIME, 3, 30, false, 2, 25),
+            LogExo("Pompes", "💪", ExoType.REPS, 3, 12, false, reps = listOf(12, 10, 8)),
         ),
+        review = LogReview(Feeling.GOOD, "Bras fatigués sur la fin."),
     )
     val entry = LogEntryUi(0, log, "Lundi 7 décembre 2026 à 11:00")
     KalistoTheme(dynamicColor = false) {

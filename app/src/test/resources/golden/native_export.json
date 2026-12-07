@@ -83,6 +83,62 @@
           "rest": 60
         }
       ]
+    },
+    {
+      "id": "s_1796000000000",
+      "name": "Jambes unilatérales",
+      "exos": [
+        {
+          "libId": "w_ankles",
+          "name": "Rotations de chevilles",
+          "icon": "🦶",
+          "type": "time",
+          "sets": 3,
+          "val": 20,
+          "rest": 30,
+          "sides": true
+        },
+        {
+          "libId": "pistol_squat_assisted",
+          "name": "Pistol Squat assisté",
+          "icon": "🤝",
+          "type": "reps",
+          "sets": 3,
+          "val": 6,
+          "rest": 60,
+          "sides": true
+        },
+        {
+          "libId": "squat",
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 45,
+          "sides": false
+        },
+        {
+          "libId": "custom_1796000500000",
+          "name": "Chaise murale unijambe",
+          "icon": "⭐",
+          "type": "time",
+          "sets": 2,
+          "val": 30,
+          "rest": 45,
+          "sides": true
+        },
+        {
+          "libId": "s_quads",
+          "name": "Étirement quadriceps (debout)",
+          "icon": "🦵",
+          "type": "time",
+          "sets": 1,
+          "val": 30,
+          "rest": 15,
+          "sides": true
+        }
+      ]
     }
   ],
   "customExos": [
@@ -141,11 +197,59 @@
       "custom": true,
       "equip": "bands",
       "bandTip": "Élastique au-dessus des genoux."
+    },
+    {
+      "id": "custom_1796000500000",
+      "name": "Chaise murale unijambe",
+      "cat": "Bas du corps",
+      "type": "time",
+      "icon": "⭐",
+      "sets": 3,
+      "val": 30,
+      "rest": 45,
+      "custom": true,
+      "muscles": [
+        "Abdominaux",
+        "Avant-bras",
+        "Dos",
+        "Épaules",
+        "Fessiers",
+        "Fessiers (moyen)",
+        "Fléchisseurs de hanche",
+        "Hanches",
+        "Ischio-jambiers",
+        "Lombaires",
+        "Mollets",
+        "Obliques",
+        "Quadriceps",
+        "Trapèzes"
+      ],
+      "sides": true
+    },
+    {
+      "id": "custom_1796000600000",
+      "name": "Tirage élastique",
+      "cat": "Haut du corps – Pull",
+      "type": "reps",
+      "icon": "⭐",
+      "sets": 3,
+      "val": 12,
+      "rest": 45,
+      "custom": true,
+      "muscles": [
+        "Dos",
+        "Biceps"
+      ]
     }
   ],
   "settings": {
     "sound": false,
-    "vibrate": true
+    "vibrate": true,
+    "soundProfile": "sharp",
+    "theme": "dark",
+    "warmup": false,
+    "warmupMode": "long",
+    "avoidLunges": true
   },
   "equipment": {
     "pullupBar": true,
@@ -238,6 +342,102 @@
           "actualVal": 0
         }
       ]
+    },
+    {
+      "id": "log_1796158800000",
+      "sessionName": "Jambes unilatérales",
+      "dateISO": "2026-12-01T19:00:00.000Z",
+      "exercises": [
+        {
+          "name": "Rotations de chevilles",
+          "icon": "🦶",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "reps": null
+        },
+        {
+          "name": "Pistol Squat assisté",
+          "icon": "🤝",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 6,
+          "completed": false,
+          "reps": [
+            6,
+            5,
+            0
+          ]
+        },
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "reps": [
+            15,
+            16,
+            15
+          ]
+        },
+        {
+          "name": "Chaise murale unijambe",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": false,
+          "reps": [
+            32,
+            28
+          ]
+        }
+      ],
+      "feeling": "hard",
+      "note": "Genou gauche sensible 🦵\nÀ refaire avec plus de repos."
+    },
+    {
+      "id": "log_1796245200000",
+      "sessionName": "Jambes unilatérales",
+      "dateISO": "2026-12-02T19:00:00.000Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "reps": null
+        }
+      ],
+      "feeling": null,
+      "note": ""
+    },
+    {
+      "id": "log_1796331600000",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-12-03T19:00:00.000Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "reps": [
+            15,
+            15,
+            15
+          ]
+        }
+      ],
+      "feeling": "easy",
+      "note": ""
     }
   ]
 }

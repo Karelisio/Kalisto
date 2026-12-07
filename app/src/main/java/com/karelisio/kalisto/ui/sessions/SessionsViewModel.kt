@@ -32,7 +32,7 @@ data class SessionsUiState(
 class SessionsViewModel(private val repository: KalistoRepository) : ViewModel() {
 
     val state: StateFlow<SessionsUiState> = combine(repository.sessions, repository.customExos) { sessions, custom ->
-        val byId = exerciseIndex(repository.library.catalog(custom))
+        val byId = exerciseIndex(repository.library.lookup(custom))
         SessionsUiState(
             loading = false,
             cards = sessions.map { s ->

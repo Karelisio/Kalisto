@@ -1,0 +1,35 @@
+package com.karelisio.kalisto.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.karelisio.kalisto.data.KalistoRepository
+import com.karelisio.kalisto.domain.Equipment
+import com.karelisio.kalisto.domain.EquipmentKeys
+import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.owns
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class SettingsUiState(
+    val settings: Settings = Settings(),
+    val equipmentOwned: Int = 0,
+    val equipmentTotal: Int = EquipmentKeys.ALL.size,
+)
+
+class SettingsViewModel(private val repository: KalistoRepository) : ViewModel() {
+
+    val state: StateFlow<SettingsUiState> = combine(repository.settings, repository.equipment) { s, e: Equipment ->
+        SettingsUiState(settings = s, equipmentOwned = EquipmentKeys.ALL.count(e::owns))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    fun setSound(on: Boolean) = update { it.copy(sound = on) }
+    fun setVibrate(on: Boolean) = update { it.copy(vibrate = on) }
+    fun setTts(on: Boolean) = update { it.copy(tts = on) }
+
+    private fun update(transform: (Settings) -> Settings) {
+        viewModelScope.launch { repository.updateSettings(transform) }
+    }
+}

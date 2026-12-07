@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as KalistoApp).container
         setContent {
             KalistoTheme {
-                KalistoRoot(appVersion = container.appVersion)
+                KalistoRoot(appVersion = container.appVersion, viewModelFactory = container.viewModelFactory)
             }
         }
     }

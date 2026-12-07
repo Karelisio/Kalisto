@@ -22,13 +22,13 @@ node tools/gen_golden.mjs        # sorties du cleanData JS → test/resources/go
 ./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```
 Release signée en local : `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
-- `KalistoApp` crée `AppContainer` (DI manuelle) qui expose `repository` et `library`.
-- `domain/` modèle pur ; `library/` exercices intégrés ; `exchange/` format PWA (`Clean` = port
-  exact du bloc VALIDATION, `ExchangeFormat`, `ImportMerge`) ; `data/` `KalistoRepository`,
-  Room 3 (`db/`), DataStore (`prefs/`), sauvegarde d'import `filesDir/import_backup.json`.
-- `ui/<ecran>/`, `ui/navigation/`, `update/` ; à venir `transfer/` (écrans d'import), `player/`.
+- `KalistoApp` → `AppContainer` (DI manuelle) : `repository`, `library`, `viewModelFactory`.
+- `domain/` pur (`SessionMath` = calculs de `renderHome`, `Catalog` filtres, `ExoBounds`) ;
+  `library/` ; `exchange/` format PWA (`Clean` = port exact du bloc VALIDATION) ; `data/`
+  `KalistoRepository` (save/delete/restore en transaction), Room 3, DataStore, sauvegarde d'import.
+- `ui/<ecran>/` écran + ViewModel (args de route : `SavedStateHandle.toRoute`) ; `ui/navigation/`
+  routes typées + `sharedSessionBounds` ; `ui/components/`. À venir `transfer/`, `player/`.
 
 ## Format d'échange avec la PWA
 - Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms),

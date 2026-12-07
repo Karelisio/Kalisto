@@ -1,7 +1,11 @@
 package com.karelisio.kalisto.library
 
 import android.content.Context
+import com.karelisio.kalisto.domain.CustomExo
+import com.karelisio.kalisto.domain.ExoType
+import com.karelisio.kalisto.domain.Exercise
 import com.karelisio.kalisto.domain.Session
+import com.karelisio.kalisto.domain.toExercise
 import com.karelisio.kalisto.exchange.ExchangeMapper
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -25,7 +29,12 @@ data class LibraryExo(
     val equip: String? = null,
     val level: String? = null,
     val bandTip: String? = null,
-)
+) {
+    fun toExercise() = Exercise(
+        id = id, name = name, cat = cat, icon = icon, type = ExoType.fromCode(type), sets = sets, value = value,
+        rest = rest, muscles = muscles, tips = tips, equip = equip, level = level, bandTip = bandTip,
+    )
+}
 
 /** Contenu brut de `assets/library.json`. */
 @Serializable
@@ -52,6 +61,12 @@ class ExerciseLibrary(
     val exerciseIds: List<String> = exercises.map { it.id }
 
     fun exercise(id: String): LibraryExo? = exercises.firstOrNull { it.id == id }
+
+    /** Exercices intégrés au format d'affichage. */
+    val builtIn: List<Exercise> = exercises.map { it.toExercise() }
+
+    /** `allExoLibrary()` : intégrés puis exercices perso, dans cet ordre. */
+    fun catalog(customExos: List<CustomExo>): List<Exercise> = builtIn + customExos.map { it.toExercise() }
 
     companion object {
         const val ASSET = "library.json"

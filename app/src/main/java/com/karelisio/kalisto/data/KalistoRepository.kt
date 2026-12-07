@@ -15,6 +15,7 @@ import com.karelisio.kalisto.exchange.ImportMode
 import com.karelisio.kalisto.exchange.ImportPreview
 import com.karelisio.kalisto.library.ExerciseLibrary
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -28,7 +29,7 @@ class KalistoRepository(
     private val backup: BackupStore,
     val library: ExerciseLibrary,
     private val now: () -> Instant = Instant::now,
-    newId: (prefix: String) -> String = Clean::uid,
+    private val newId: (prefix: String) -> String = Clean::uid,
 ) {
     private val clean = Clean(library.exerciseIds, newId)
     private val format = ExchangeFormat(clean)
@@ -110,10 +111,107 @@ class KalistoRepository(
     /** « Garder » : masque l'annulation (la copie reste sur disque jusqu'au prochain import). */
     suspend fun hideUndo() = storage.setImportUndoVisible(false)
 
+    // ---------- Séances ----------
+
+    /**
+     * Enregistre une séance (bornes de `cleanSession`) : remplace celle de même id à sa
+     * place, sinon l'ajoute à la fin. Id vide → nouvel id `s_…` unique. `restBetween` est
+     * conservé tel que fourni.
+     * @return l'id enregistré.
+     */
+    suspend fun saveSession(session: Session): String = writeLock.withLock {
+        require(session.exos.isNotEmpty()) { "séance sans exercice" }
+        val list = storage.sessions.first()
+        val id = session.id.ifEmpty { freshId(SESSION_PREFIX, list.map { it.id }) }
+        val cleaned = ExchangeMapper.sessionFromJson(
+            clean.cleanSession(ExchangeMapper.sessionToJson(session.copy(id = id)), strict = false),
+        )
+        storage.replace(AppData(sessions = list.upsert(cleaned) { it.id == id }))
+        id
+    }
+
+    /** Supprime une séance ; renvoie ce qu'il faut pour [restoreSession] (null si absente). */
+    suspend fun deleteSession(id: String): Removed<Session>? = writeLock.withLock {
+        val list = storage.sessions.first()
+        val index = list.indexOfFirst { it.id == id }
+        if (index < 0) return@withLock null
+        storage.replace(AppData(sessions = list.filterIndexed { i, _ -> i != index }))
+        Removed(list[index], index)
+    }
+
+    /** « Annuler » : remet la séance telle quelle à sa position (bornée à la taille actuelle). */
+    suspend fun restoreSession(session: Session, index: Int) = writeLock.withLock {
+        val list = storage.sessions.first().filter { it.id != session.id }
+        storage.replace(AppData(sessions = list.insertAt(index, session)))
+    }
+
+    // ---------- Exercices perso ----------
+
+    /**
+     * Enregistre un exercice perso (bornes de `cleanCustomExo`) : remplace celui de même id,
+     * sinon l'ajoute à la fin. Id vide → `custom_…` distinct des exercices intégrés.
+     * @return l'id enregistré.
+     * @throws ImportException si le nom est vide.
+     */
+    suspend fun saveCustomExo(exo: CustomExo): String = writeLock.withLock {
+        val list = storage.customExos.first()
+        val id = exo.id.ifEmpty { freshId(CUSTOM_PREFIX, library.exerciseIds + list.map { it.id }) }
+        val cleaned = ExchangeMapper.customExoFromJson(clean.cleanCustomExo(ExchangeMapper.customExoToJson(exo.copy(id = id))))
+        storage.replace(AppData(customExos = list.upsert(cleaned) { it.id == id }))
+        id
+    }
+
+    /** Supprime un exercice perso (les séances qui l'utilisent gardent leur copie). */
+    suspend fun deleteCustomExo(id: String): Removed<CustomExo>? = writeLock.withLock {
+        val list = storage.customExos.first()
+        val index = list.indexOfFirst { it.id == id }
+        if (index < 0) return@withLock null
+        storage.replace(AppData(customExos = list.filterIndexed { i, _ -> i != index }))
+        Removed(list[index], index)
+    }
+
+    suspend fun restoreCustomExo(exo: CustomExo, index: Int) = writeLock.withLock {
+        val list = storage.customExos.first().filter { it.id != exo.id }
+        storage.replace(AppData(customExos = list.insertAt(index, exo)))
+    }
+
+    // ---------- Réglages et équipement ----------
+
+    suspend fun updateSettings(transform: (Settings) -> Settings) = writeLock.withLock {
+        storage.replace(AppData(settings = transform(storage.settings.first())))
+    }
+
+    suspend fun updateEquipment(transform: (Equipment) -> Equipment) = writeLock.withLock {
+        storage.replace(AppData(equipment = transform(storage.equipment.first())))
+    }
+
+    private fun freshId(prefix: String, taken: Collection<String>): String {
+        val used = taken.toHashSet()
+        var id = newId(prefix)
+        while (id in used) id = newId(prefix)
+        return id
+    }
+
     /** Le format d'échange ne porte que sound/vibrate : les réglages natifs (tts) sont gardés. */
     private fun keepNativeSettings(data: AppData, current: AppData): AppData {
         val imported = data.settings ?: return data
         val base = current.settings ?: Settings()
         return data.copy(settings = base.copy(sound = imported.sound, vibrate = imported.vibrate))
+    }
+
+    /** Élément supprimé et sa position d'origine, pour l'annulation. */
+    data class Removed<T>(val item: T, val index: Int)
+
+    private companion object {
+        const val SESSION_PREFIX = "s_"
+        const val CUSTOM_PREFIX = "custom_"
+
+        fun <T> List<T>.upsert(item: T, same: (T) -> Boolean): List<T> {
+            val i = indexOfFirst(same)
+            return if (i >= 0) toMutableList().apply { set(i, item) } else this + item
+        }
+
+        fun <T> List<T>.insertAt(index: Int, item: T): List<T> =
+            toMutableList().apply { add(index.coerceIn(0, size), item) }
     }
 }

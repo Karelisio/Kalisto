@@ -1,9 +1,18 @@
 package com.karelisio.kalisto.ui
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -17,22 +26,41 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.karelisio.kalisto.ui.customexo.CustomExoEditorScreen
+import com.karelisio.kalisto.ui.editor.SessionEditorScreen
+import com.karelisio.kalisto.ui.equipment.EquipmentScreen
+import com.karelisio.kalisto.ui.exercises.ExercisesScreen
+import com.karelisio.kalisto.ui.navigation.CustomExoEditorRoute
+import com.karelisio.kalisto.ui.navigation.EquipmentRoute
+import com.karelisio.kalisto.ui.navigation.ExercisesRoute
+import com.karelisio.kalisto.ui.navigation.LocalNavAnimatedVisibilityScope
+import com.karelisio.kalisto.ui.navigation.LocalSharedTransitionScope
+import com.karelisio.kalisto.ui.navigation.PlayerRoute
+import com.karelisio.kalisto.ui.navigation.SessionEditorRoute
 import com.karelisio.kalisto.ui.navigation.SessionsRoute
 import com.karelisio.kalisto.ui.navigation.SettingsRoute
 import com.karelisio.kalisto.ui.navigation.StatsRoute
 import com.karelisio.kalisto.ui.navigation.TopLevelDestination
 import com.karelisio.kalisto.ui.navigation.TrackingRoute
+import com.karelisio.kalisto.ui.player.PlayerScreen
 import com.karelisio.kalisto.ui.sessions.SessionsScreen
 import com.karelisio.kalisto.ui.settings.SettingsScreen
 import com.karelisio.kalisto.ui.stats.StatsScreen
@@ -40,61 +68,164 @@ import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.TrackingScreen
 import com.karelisio.kalisto.update.AppVersion
 
-/** Squelette de l'appli : barre de navigation à 4 onglets + NavHost. */
+private fun NavDestination?.isTopLevel(): Boolean =
+    this?.hierarchy?.any { d -> TopLevelDestination.entries.any { d.hasRoute(it.routeClass) } } == true
+
+/** Écrans empilés qui glissent latéralement (les autres utilisent la transformation de conteneur). */
+private fun NavDestination.slides(): Boolean = hasRoute(EquipmentRoute::class) || hasRoute(CustomExoEditorRoute::class)
+
+/** Dépile seulement si l'entrée est encore au premier plan (évite un double retour). */
+private fun NavHostController.popFrom(entry: NavBackStackEntry) {
+    if (entry.lifecycle.currentState == Lifecycle.State.RESUMED) popBackStack()
+}
+
+/**
+ * Squelette de l'appli : barre de navigation à 5 onglets (masquée sur les écrans empilés),
+ * NavHost dans un SharedTransitionLayout (transformation carte de séance → éditeur / lecteur).
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun KalistoRoot(appVersion: AppVersion) {
+fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Factory) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val showBar = currentDestination == null || currentDestination.isTopLevel()
 
     val reduceMotion = LocalReduceMotion.current
-    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val enter: EnterTransition = if (reduceMotion) EnterTransition.None else fadeIn(effectsSpec)
-    val exit: ExitTransition = if (reduceMotion) ExitTransition.None else fadeOut(effectsSpec)
-
-    Scaffold(
-        // Pas d'inset haut ici : chaque écran gère la barre d'état via sa LargeTopAppBar.
-        contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { destination ->
-                    val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                painter = painterResource(if (selected) destination.selectedIcon else destination.unselectedIcon),
-                                contentDescription = null,
-                            )
-                        },
-                        label = { Text(stringResource(destination.label)) },
-                    )
-                }
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = SessionsRoute,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
-            enterTransition = { enter },
-            exitTransition = { exit },
-            popEnterTransition = { enter },
-            popExitTransition = { exit },
-        ) {
-            composable<SessionsRoute> { SessionsScreen() }
-            composable<TrackingRoute> { TrackingScreen() }
-            composable<StatsRoute> { StatsScreen() }
-            composable<SettingsRoute> { SettingsScreen(appVersion = appVersion) }
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+    val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        when {
+            reduceMotion -> EnterTransition.None
+            targetState.destination.slides() -> slideInHorizontally(spatial) { it / 4 } + fadeIn(effects)
+            else -> fadeIn(effects)
         }
     }
+    val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        if (reduceMotion) ExitTransition.None else fadeOut(effects)
+    }
+    val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+        when {
+            reduceMotion -> ExitTransition.None
+            initialState.destination.slides() -> slideOutHorizontally(spatial) { it / 4 } + fadeOut(effects)
+            else -> fadeOut(effects)
+        }
+    }
+    val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+        if (reduceMotion) EnterTransition.None else fadeIn(effects)
+    }
+
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            Scaffold(
+                // Pas d'inset haut ici : chaque écran gère la barre d'état via sa barre d'application.
+                contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                bottomBar = {
+                    AnimatedVisibility(
+                        visible = showBar,
+                        enter = if (reduceMotion) EnterTransition.None else expandVertically() + fadeIn(),
+                        exit = if (reduceMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
+                    ) {
+                        NavigationBar {
+                            TopLevelDestination.entries.forEach { destination ->
+                                val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        navController.navigate(destination.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = {
+                                        Icon(
+                                            painter = painterResource(if (selected) destination.selectedIcon else destination.unselectedIcon),
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    label = { Text(stringResource(destination.label)) },
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                NavHost(
+                    navController = navController,
+                    startDestination = SessionsRoute,
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding),
+                    enterTransition = enter,
+                    exitTransition = exit,
+                    popEnterTransition = popEnter,
+                    popExitTransition = popExit,
+                ) {
+                    composable<SessionsRoute> {
+                        Provide(this) {
+                            SessionsScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                onCreate = { navController.navigate(SessionEditorRoute()) },
+                                onOpen = { id -> navController.navigate(SessionEditorRoute(id)) },
+                                onStart = { id -> navController.navigate(PlayerRoute(id)) },
+                            )
+                        }
+                    }
+                    composable<SessionEditorRoute> { entry ->
+                        Provide(this) {
+                            SessionEditorScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                onClose = { navController.popFrom(entry) },
+                                onStart = { id -> navController.navigate(PlayerRoute(id)) },
+                                onManageEquipment = { navController.navigate(EquipmentRoute) },
+                            )
+                        }
+                    }
+                    composable<PlayerRoute> { entry ->
+                        Provide(this) {
+                            PlayerScreen(viewModel = viewModel(factory = viewModelFactory), onBack = { navController.popFrom(entry) })
+                        }
+                    }
+                    composable<ExercisesRoute> {
+                        Provide(this) {
+                            ExercisesScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                onCreateCustom = { navController.navigate(CustomExoEditorRoute()) },
+                                onEditCustom = { id -> navController.navigate(CustomExoEditorRoute(id)) },
+                                onManageEquipment = { navController.navigate(EquipmentRoute) },
+                            )
+                        }
+                    }
+                    composable<CustomExoEditorRoute> { entry ->
+                        Provide(this) {
+                            CustomExoEditorScreen(viewModel = viewModel(factory = viewModelFactory), onClose = { navController.popFrom(entry) })
+                        }
+                    }
+                    composable<TrackingRoute> { Provide(this) { TrackingScreen() } }
+                    composable<StatsRoute> { Provide(this) { StatsScreen() } }
+                    composable<SettingsRoute> {
+                        Provide(this) {
+                            SettingsScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                appVersion = appVersion,
+                                onOpenEquipment = { navController.navigate(EquipmentRoute) },
+                            )
+                        }
+                    }
+                    composable<EquipmentRoute> { entry ->
+                        Provide(this) {
+                            EquipmentScreen(viewModel = viewModel(factory = viewModelFactory), onBack = { navController.popFrom(entry) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Expose la portée d'animation de la destination aux transitions partagées. */
+@Composable
+private fun Provide(scope: AnimatedContentScope, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides scope, content = content)
 }

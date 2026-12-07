@@ -2,15 +2,174 @@
 <resources>
     <string name="app_name">Kalisto</string>
 
+    <!-- Onglets -->
     <string name="tab_sessions">Séances</string>
+    <string name="tab_exercises">Exercices</string>
     <string name="tab_tracking">Suivi</string>
     <string name="tab_stats">Stats</string>
     <string name="tab_settings">Réglages</string>
 
     <string name="placeholder_soon">Bientôt</string>
-    <string name="placeholder_sessions">Tes séances de calisthénie arrivent ici.</string>
     <string name="placeholder_tracking">Ton historique et ton calendrier d’entraînement.</string>
     <string name="placeholder_stats">Progression, records et volumes.</string>
-    <string name="placeholder_settings">Préférences, sauvegarde et transfert depuis la PWA.</string>
     <string name="version_label">Version %1$s</string>
+
+    <!-- Commun -->
+    <string name="action_back">Retour</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_undo">Annuler</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_more">Plus d’options</string>
+    <string name="action_start">Démarrer</string>
+    <string name="action_clear_search">Effacer la recherche</string>
+    <string name="action_manage_equipment">🎒 Gérer mon équipement</string>
+    <string name="search_hint">Rechercher un exercice, un muscle…</string>
+    <string name="filter_all">Toutes</string>
+    <string name="filter_only_available">Seulement ce que je peux faire</string>
+    <string name="discard_title">Abandonner les modifications ?</string>
+    <string name="discard_message">Ce que tu as modifié ne sera pas enregistré.</string>
+    <string name="discard_confirm">Abandonner</string>
+    <string name="discard_keep">Continuer</string>
+    <string name="number_dialog_hint">Entre une valeur entre %1$d et %2$d.</string>
+    <string name="action_ok">Valider</string>
+
+    <!-- Séances -->
+    <string name="sessions_create">Créer une séance</string>
+    <plurals name="sessions_count">
+        <item quantity="one">%d séance</item>
+        <item quantity="many">%d séances</item>
+        <item quantity="other">%d séances</item>
+    </plurals>
+    <plurals name="session_exercises">
+        <item quantity="one">%d exercice</item>
+        <item quantity="many">%d exercices</item>
+        <item quantity="other">%d exercices</item>
+    </plurals>
+    <plurals name="session_sets">
+        <item quantity="one">%d série</item>
+        <item quantity="many">%d séries</item>
+        <item quantity="other">%d séries</item>
+    </plurals>
+    <string name="session_minutes">~%d min</string>
+    <string name="session_summary">%1$s · %2$s · %3$s</string>
+    <string name="session_muscles">🎯 Muscles travaillés : %1$s</string>
+    <string name="session_more_exos">+%d</string>
+    <string name="sessions_empty_title">Aucune séance</string>
+    <string name="sessions_empty_message">Crée ta première séance avec le bouton ci-dessous.</string>
+    <string name="session_deleted">Séance « %1$s » supprimée</string>
+
+    <!-- Éditeur de séance -->
+    <string name="editor_new_title">Nouvelle séance</string>
+    <string name="editor_edit_title">Modifier la séance</string>
+    <string name="editor_default_name">Nouvelle séance</string>
+    <string name="editor_name_label">Nom de la séance</string>
+    <string name="editor_rest_hint">💡 Le temps de repos se règle exercice par exercice ci-dessous.</string>
+    <string name="editor_exercises_header">Exercices (%d)</string>
+    <string name="editor_empty">Ajoute des exercices depuis la bibliothèque.</string>
+    <string name="editor_add_exercises">Ajouter des exercices</string>
+    <string name="editor_reorder">Glisser pour réordonner %1$s</string>
+    <string name="editor_tips">Conseils : %1$s</string>
+    <string name="editor_remove">Retirer %1$s</string>
+    <string name="editor_start_hint">Enregistre la séance pour pouvoir la démarrer.</string>
+    <string name="type_reps_long">Basé sur les répétitions</string>
+    <string name="type_time_long">Basé sur le temps</string>
+    <string name="stepper_sets">Séries</string>
+    <string name="stepper_reps">Répétitions</string>
+    <string name="stepper_seconds">Secondes</string>
+    <string name="stepper_rest">Repos (s)</string>
+    <string name="stepper_decrease">Moins : %1$s</string>
+    <string name="stepper_increase">Plus : %1$s</string>
+    <string name="stepper_edit">%1$s : %2$d, toucher pour saisir</string>
+
+    <!-- Sélecteur d'exercices -->
+    <string name="picker_title">Ajouter des exercices</string>
+    <string name="picker_add">Ajouter (%d)</string>
+    <string name="picker_selected">Sélectionné</string>
+    <plurals name="picker_locked">
+        <item quantity="one">🔒 %d exercice nécessite du matériel non activé.</item>
+        <item quantity="many">🔒 %d exercices nécessitent du matériel non activé.</item>
+        <item quantity="other">🔒 %d exercices nécessitent du matériel non activé.</item>
+    </plurals>
+
+    <!-- Bibliothèque -->
+    <string name="exercises_custom_fab">Exercice perso</string>
+    <plurals name="exercises_count">
+        <item quantity="one">%d exercice</item>
+        <item quantity="many">%d exercices</item>
+        <item quantity="other">%d exercices</item>
+    </plurals>
+    <string name="exercises_empty_title">Aucun exercice trouvé</string>
+    <string name="exercises_empty_message">Essaie un autre mot ou retire un filtre.</string>
+    <string name="badge_reps">Répétitions</string>
+    <string name="badge_time">Durée</string>
+    <string name="badge_default_reps">défaut %1$d×%2$d</string>
+    <string name="badge_default_time">défaut %1$d×%2$ds</string>
+    <string name="badge_band">🎗️ élastique en option</string>
+    <string name="badge_custom">Perso</string>
+    <string name="badge_equipment">🎒 %1$s</string>
+    <string name="badge_locked">🔒 %1$s</string>
+    <string name="exercise_muscles_line">🎯 %1$s</string>
+    <string name="custom_deleted">Exercice « %1$s » supprimé</string>
+
+    <!-- Fiche conseils -->
+    <string name="tips_level">Niveau : %1$s</string>
+    <string name="tips_muscles">Muscles</string>
+    <string name="tips_execution">Bonne exécution &amp; préservation des articulations</string>
+    <string name="tips_generic">Rappels généraux</string>
+    <string name="tips_band_title">🎗️ Intensifier avec un élastique</string>
+    <string name="tips_band_activate">🎒 Activer « Élastiques » dans mon équipement</string>
+    <string name="tips_equipment_title">Matériel requis</string>
+    <string name="tips_equipment_owned">✓ %1$s : activé dans ton équipement</string>
+    <string name="tips_equipment_missing">🔒 %1$s : non activé dans ton équipement</string>
+    <string name="tips_custom_delete_note">Les séances qui l’utilisent le gardent.</string>
+
+    <!-- Exercice perso -->
+    <string name="custom_new_title">Nouvel exercice</string>
+    <string name="custom_edit_title">Modifier l’exercice</string>
+    <string name="custom_name_label">Nom</string>
+    <string name="custom_name_placeholder">Ex : Pompes archer</string>
+    <string name="custom_name_error">Donne un nom à ton exercice.</string>
+    <string name="custom_icon_label">Emoji</string>
+    <string name="custom_icon_suggestions">Suggestions</string>
+    <string name="custom_category_label">Catégorie</string>
+    <string name="custom_type_label">Type</string>
+    <string name="custom_type_reps">Répétitions</string>
+    <string name="custom_type_time">Durée (temps)</string>
+    <string name="custom_defaults_label">Valeurs par défaut</string>
+    <string name="custom_muscles_label">Muscles</string>
+    <string name="custom_muscle_add">Ajouter un muscle</string>
+    <string name="custom_tips_label">Conseils</string>
+    <string name="custom_tip_add">Ajouter un conseil</string>
+    <string name="custom_equipment_label">Matériel requis</string>
+    <string name="custom_equipment_none">Aucun</string>
+    <string name="custom_remove_item">Retirer %1$s</string>
+
+    <!-- Équipement -->
+    <string name="equipment_title">Mon équipement</string>
+    <string name="equipment_intro">Active ce que tu as chez toi pour débloquer les exercices correspondants.</string>
+    <plurals name="equipment_unlocks">
+        <item quantity="one">%d exercice concerné</item>
+        <item quantity="many">%d exercices concernés</item>
+        <item quantity="other">%d exercices concernés</item>
+    </plurals>
+
+    <!-- Réglages -->
+    <string name="settings_section_session">Pendant la séance</string>
+    <string name="settings_sound">Son</string>
+    <string name="settings_sound_desc">Bips de décompte et de fin de série</string>
+    <string name="settings_vibrate">Vibration</string>
+    <string name="settings_vibrate_desc">Vibre aux changements d’étape</string>
+    <string name="settings_tts">Annonces vocales</string>
+    <string name="settings_tts_desc">Annonce l’exercice suivant à voix haute</string>
+    <string name="settings_section_equipment">Matériel</string>
+    <string name="settings_equipment">Équipement</string>
+    <string name="settings_equipment_desc">Activés : %1$d / %2$d</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_version">Version de l’appli</string>
+
+    <!-- Lecteur (jalon 4) -->
+    <string name="player_title">Lecteur</string>
+    <string name="player_placeholder">Le lecteur de séance arrive bientôt : minuteur, séries, repos et annonces.</string>
 </resources>

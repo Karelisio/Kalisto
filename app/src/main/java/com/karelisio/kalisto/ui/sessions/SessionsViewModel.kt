@@ -6,6 +6,7 @@ import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.domain.Exercise
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionMath
+import com.karelisio.kalisto.ui.transfer.ImportUndoActions
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,6 +40,9 @@ class SessionsViewModel(private val repository: KalistoRepository) : ViewModel()
             },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionsUiState())
+
+    /** Bandeau « Données importées · Annuler l'import / Garder ». */
+    val importUndo = ImportUndoActions(repository, viewModelScope)
 
     private val deletions = Channel<KalistoRepository.Removed<Session>>(Channel.BUFFERED)
 

@@ -27,6 +27,15 @@ import kotlin.reflect.KClass
 
 @Serializable data object EquipmentRoute
 
+/** Import des données (Réglages, onboarding, lien ou fichier reçu). */
+@Serializable data object ImportRoute
+
+/** Présentation animée (premier lancement, ou relancée depuis les Réglages). */
+@Serializable data object OnboardingRoute
+
+/** Autorisations de l'appli (Réglages). */
+@Serializable data object PermissionsRoute
+
 /** Les 5 onglets de la barre de navigation. */
 enum class TopLevelDestination(
     val route: Any,

@@ -6,14 +6,30 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 
 ## Installation (proches)
 
-1. Sur le téléphone, ouvrir la page **Releases** du dépôt et télécharger le fichier
-   `kalisto-vX.Y.Z.apk` de la dernière version.
+1. Sur le téléphone, ouvrir la page **Releases** du dépôt (github.com/Karelisio/Kalisto/releases)
+   et télécharger le fichier `kalisto-vX.Y.Z.apk` de la dernière version.
 2. À l'ouverture, Android demande d'**autoriser l'installation d'applis inconnues** pour le
-   navigateur (ou le gestionnaire de fichiers) : accepter.
-3. Ouvrir l'APK et confirmer l'installation. Les mises à jour s'installent de la même façon,
-   par-dessus l'ancienne version, sans perte de données.
+   navigateur (ou le gestionnaire de fichiers) : accepter, puis ouvrir l'APK et confirmer.
+3. Au premier lancement, une courte présentation propose de récupérer les données de la version
+   web et d'accorder les autorisations utiles (notifications, alarmes exactes, installation des
+   mises à jour, exclusion de l'économie de batterie). Tout reste modifiable dans
+   **Réglages → Autorisations** ; la présentation se relance depuis les Réglages.
 
-Transfert des données depuis la PWA : **à venir**.
+**Récupérer ses données de la version web** (https://karelisio.github.io/Calisthenie-Maison/) :
+
+- *En un tap* : sur ce téléphone, ouvrir la version web **dans Chrome** (bouton « Ouvrir la version
+  web » de la présentation) et toucher « Transférer mes données » : Kalisto s'ouvre sur l'écran
+  d'import avec le résumé (« 6 séances, 3 exercices perso, 42 entrées de suivi »), il reste à confirmer.
+- *Par fichier ou texte* : exporter depuis la version web, puis dans Kalisto **Réglages → Importer
+  des données** (choisir le fichier, coller le texte, ou partager le fichier `.json` vers Kalisto).
+- Si Kalisto contient déjà des données personnelles, choisir **Remplacer** ou **Fusionner**
+  (garde tes données et ajoute celles importées, dédoublonnées). Un bandeau « Annuler l'import »
+  reste affiché dans les Séances tant qu'on n'a pas touché « Garder ».
+
+**Mises à jour** : Kalisto vérifie lui-même la dernière Release (au plus toutes les 6 h) et propose
+« Mettre à jour » : téléchargement puis installation par-dessus, sans perte de données
+(**Réglages → Rechercher une mise à jour** pour forcer). La première fois, Android demande
+d'autoriser Kalisto à installer des applis. Sauvegarde : **Réglages → Exporter mes données**.
 
 **Téléphones Honor / Huawei (MagicOS)** : pour que le minuteur continue écran éteint, ouvrir
 Paramètres → Batterie → Lancement des applis → Kalisto, passer en gestion **manuelle** et laisser
@@ -62,6 +78,15 @@ pousser sur `main`.
   d'échange dans `import_backup.json` (écriture atomique). « Annuler l'import » le relit avec la
   validation tolérante ; « Garder » masque seulement le bouton, la copie reste jusqu'au prochain
   import.
+- **Lien de transfert de la version web** : la PWA ouvre
+  `intent://import#Intent;scheme=kalisto;package=com.karelisio.kalisto;S.payload=<base64url(gzip(JSON))>;S.browser_fallback_url=…;end`.
+  Chrome lance Kalisto (`kalisto://import`, extra `payload`), qui affiche le résumé avant tout
+  changement. Kalisto reçoit aussi les fichiers `.json` partagés ou ouverts (taille max 20 Mo) et le
+  texte partagé ; le presse-papiers n'est lu qu'au toucher de « Coller » (pas d'alerte système).
+- **Mise à jour in-app** : `GET api.github.com/repos/Karelisio/Kalisto/releases/latest`, comparaison
+  semver du tag `vX.Y.Z` avec la version installée, APK `kalisto-v*.apk` téléchargé dans le cache
+  (taille vérifiée, même identifiant d'appli), installé par une session PackageInstaller. « Plus
+  tard » ignore cette version jusqu'à la suivante. Pas de vérification automatique en debug.
 - **Stockage** : Room 3 (listes, une transaction par import, schémas exportés pour des
   migrations testées) et DataStore (réglages, équipement, indicateurs). Séances par défaut semées
   une seule fois, comme la PWA : une liste vidée ne se re-remplit pas.

@@ -7,6 +7,7 @@ import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.EquipmentKeys
 import com.karelisio.kalisto.domain.Settings
 import com.karelisio.kalisto.domain.owns
+import com.karelisio.kalisto.ui.transfer.ImportUndoActions
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,6 +25,12 @@ class SettingsViewModel(private val repository: KalistoRepository) : ViewModel()
     val state: StateFlow<SettingsUiState> = combine(repository.settings, repository.equipment) { s, e: Equipment ->
         SettingsUiState(settings = s, equipmentOwned = EquipmentKeys.ALL.count(e::owns))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    /** Bandeau « Données importées · Annuler l'import / Garder ». */
+    val importUndo = ImportUndoActions(repository, viewModelScope)
+
+    /** Export au format exact de la PWA (`gatherAllData`). */
+    suspend fun exportText(): String = repository.export()
 
     fun setSound(on: Boolean) = update { it.copy(sound = on) }
     fun setVibrate(on: Boolean) = update { it.copy(vibrate = on) }

@@ -278,4 +278,110 @@
         <item quantity="many">Repos %d secondes</item>
         <item quantity="other">Repos %d secondes</item>
     </plurals>
+
+    <!-- Réglages : données, appli, mises à jour -->
+    <string name="settings_section_data">Données</string>
+    <string name="settings_export">Exporter mes données</string>
+    <string name="settings_export_desc">Fichier kalisto-donnees.json à partager ou à garder</string>
+    <string name="settings_copy">Copier le texte</string>
+    <string name="settings_copy_desc">Pour le coller dans la version web ou le garder</string>
+    <string name="settings_import">Importer des données</string>
+    <string name="settings_import_desc">Depuis la version web, un fichier ou un texte</string>
+    <string name="settings_section_app">Appli</string>
+    <string name="settings_permissions">Autorisations</string>
+    <string name="settings_permissions_desc">Notifications, alarmes, mises à jour, batterie</string>
+    <string name="settings_onboarding">Revoir la présentation</string>
+    <string name="settings_onboarding_desc">Transfert depuis la version web, autorisations</string>
+    <string name="settings_check_update">Rechercher une mise à jour</string>
+    <string name="settings_check_update_desc">Dernière version publiée sur GitHub</string>
+    <string name="export_share_title">Exporter mes données</string>
+    <string name="export_no_app">Aucune appli pour partager le fichier.</string>
+    <string name="export_copied">Données copiées dans le presse-papiers ✓</string>
+
+    <!-- Import -->
+    <string name="import_title">Importer des données</string>
+    <string name="import_intro">Récupère tes séances, tes exercices perso et ton suivi depuis la version web ou un ancien export.</string>
+    <string name="import_sources">Source</string>
+    <string name="import_paste">Coller depuis le presse-papiers</string>
+    <string name="import_paste_desc">L’export que tu viens de copier</string>
+    <string name="import_file">Choisir un fichier</string>
+    <string name="import_file_desc">Fichier .json exporté (kalisto-donnees.json…)</string>
+    <string name="import_text_section">Ou colle le texte</string>
+    <string name="import_text_label">Texte de l’export</string>
+    <string name="import_text_not_export">Ce texte ne ressemble pas à un export : vérifie-le avant de valider.</string>
+    <string name="import_check">Vérifier le texte</string>
+    <string name="import_error">Import refusé : %1$s. Tes données n’ont pas été modifiées.</string>
+    <string name="import_error_generic">Ce contenu n’est pas un export Kalisto valide. Tes données n’ont pas été modifiées.</string>
+    <string name="import_ready">Prêt à importer</string>
+    <string name="import_silent_desc">Ces données remplaceront les séances par défaut.</string>
+    <string name="import_confirm">Importer</string>
+    <string name="import_choice_desc">Kalisto contient déjà tes propres données. Que veux-tu faire ?</string>
+    <string name="import_merge">Fusionner</string>
+    <string name="import_merge_desc">Fusionner garde tes données et ajoute celles importées, dédoublonnées.</string>
+    <string name="import_replace">Remplacer</string>
+    <string name="import_replace_desc">Les données importées remplacent les tiennes.</string>
+    <string name="import_undo_hint">Tu pourras annuler l’import ensuite.</string>
+    <string name="import_done">Données importées ✓</string>
+    <string name="import_banner">📥 Données importées. Pas ce que tu voulais ?</string>
+    <string name="import_keep">✓ Garder</string>
+    <string name="import_undo">↩ Annuler l’import</string>
+    <string name="import_undo_confirm_title">Annuler l’import ?</string>
+    <string name="import_undo_confirm_message">Revenir aux données d’avant l’import ? Ce que tu as modifié depuis sera perdu.</string>
+    <string name="import_undo_confirm">Revenir en arrière</string>
+    <string name="import_undone">Import annulé ✓</string>
+    <string name="import_undo_unreadable">Copie d’avant l’import illisible : rien n’a été changé.</string>
+
+    <!-- Présentation -->
+    <string name="onboarding_welcome_title">Bienvenue dans Kalisto</string>
+    <string name="onboarding_welcome_text">Tes séances de calisthénie à la maison : minuteur, voix, suivi de tes progrès. Tout reste sur ton téléphone, sans compte.</string>
+    <string name="onboarding_web_title">Tu utilisais la version web ?</string>
+    <string name="onboarding_web_text">Récupère tout en un tap : ouvre la version web sur ce téléphone et touche « Transférer mes données ». Kalisto s’ouvre avec tes séances, tes exercices perso et ton suivi.</string>
+    <string name="onboarding_open_web">Ouvrir la version web</string>
+    <string name="onboarding_import">Importer un fichier ou un texte</string>
+    <string name="onboarding_ready_title">C’est parti !</string>
+    <string name="onboarding_ready_text">Choisis une séance et lance-toi. Tu retrouveras tout ça dans l’onglet Réglages.</string>
+    <string name="onboarding_begin">Commencer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_previous">Retour</string>
+    <string name="onboarding_start">C’est parti</string>
+
+    <!-- Autorisations -->
+    <string name="permissions_title">Autorisations</string>
+    <string name="permissions_intro">Kalisto fonctionne sans, mais chacune rend l’appli plus fiable. Tu peux changer d’avis à tout moment.</string>
+    <string name="permission_allow">Autoriser</string>
+    <string name="permission_later">Plus tard</string>
+    <string name="permission_granted">Autorisé</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Pour garder le minuteur et ses commandes visibles écran éteint, et recevoir tes rappels.</string>
+    <string name="perm_alarms_title">Alarmes exactes</string>
+    <string name="perm_alarms_desc">Pour que tes rappels d’entraînement sonnent à l’heure pile, même quand le téléphone est en veille.</string>
+    <string name="perm_install_title">Installation des mises à jour</string>
+    <string name="perm_install_desc">Kalisto n’est pas sur le Play Store : cette autorisation lui permet d’installer ses nouvelles versions en un tap.</string>
+    <string name="perm_battery_title">Pas d’économie de batterie</string>
+    <string name="perm_battery_desc">Honor / MagicOS coupe les applis en arrière-plan : sans cette exclusion, le minuteur s’arrête écran éteint et les rappels n’arrivent pas.</string>
+    <string name="perm_battery_tip">💡 Astuce Honor : Paramètres → Batterie → Lancement des applis → Kalisto → gestion manuelle, en laissant tout activé.</string>
+
+    <!-- Mise à jour -->
+    <string name="update_title">Kalisto %1$s est disponible</string>
+    <string name="update_installed">Version installée : %1$s</string>
+    <string name="update_now">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_need_permission">Pour installer la mise à jour, autorise Kalisto à installer des applis : active « Autoriser cette source » puis reviens ici, la mise à jour reprendra.</string>
+    <string name="update_open_settings">Ouvrir le réglage</string>
+    <string name="update_downloading">Téléchargement…</string>
+    <string name="update_downloading_percent">Téléchargement… %1$d %%</string>
+    <string name="update_installing">Installation… Confirme dans la fenêtre d’Android.</string>
+    <string name="update_retry">Réessayer</string>
+    <string name="update_close">Fermer</string>
+    <string name="update_up_to_date">Kalisto est à jour ✓</string>
+    <string name="update_check_failed">Impossible de vérifier les mises à jour. Vérifie ta connexion.</string>
+    <string name="update_error_download">Téléchargement impossible. Vérifie ta connexion et réessaie.</string>
+    <string name="update_error_incomplete">Le fichier téléchargé est incomplet. Réessaie.</string>
+    <string name="update_error_package">Ce fichier n’est pas une mise à jour de cette appli.</string>
+    <string name="update_error_install">L’installation a échoué.</string>
+    <string name="update_error_blocked">L’installation a été bloquée par le téléphone.</string>
+    <string name="update_error_conflict">Conflit avec l’appli installée (signature différente ?). Désinstalle-la après avoir exporté tes données.</string>
+    <string name="update_error_incompatible">Cette mise à jour n’est pas compatible avec ce téléphone.</string>
+    <string name="update_error_invalid">Le fichier de mise à jour est invalide.</string>
+    <string name="update_error_storage">Espace de stockage insuffisant.</string>
 </resources>

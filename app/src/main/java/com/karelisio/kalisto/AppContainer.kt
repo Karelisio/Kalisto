@@ -23,8 +23,12 @@ import com.karelisio.kalisto.ui.exercises.ExercisesViewModel
 import com.karelisio.kalisto.ui.player.PlayerViewModel
 import com.karelisio.kalisto.ui.sessions.SessionsViewModel
 import com.karelisio.kalisto.ui.settings.SettingsViewModel
+import com.karelisio.kalisto.transfer.ImportInbox
+import com.karelisio.kalisto.transfer.ImportReader
 import com.karelisio.kalisto.ui.tracking.TrackingViewModel
+import com.karelisio.kalisto.ui.transfer.ImportViewModel
 import com.karelisio.kalisto.update.AppVersion
+import com.karelisio.kalisto.update.UpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,8 +38,7 @@ import java.io.File
 /**
  * Conteneur de dépendances manuel, unique pour toute l'application.
  *
- * L'import/export (transfer/) et la vérification de mise à jour (update/) y seront
- * ajoutés au fil des jalons.
+ * Une instance par processus : c'est elle qui possède l'unique DataStore ([preferences]).
  */
 class AppContainer(context: Context, private val scope: CoroutineScope) {
 
@@ -49,10 +52,21 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
 
     private val database: KalistoDatabase by lazy { KalistoDatabase.build(appContext) }
 
+    /** Réglages, équipement et indicateurs (onboarding, mise à jour, annulation d'import). */
+    val preferences: PreferencesStore = PreferencesStore(appContext)
+
+    /** Imports reçus par l'activité (lien de la version web, fichier, texte partagé). */
+    val importInbox = ImportInbox()
+
+    /** Mise à jour in-app depuis les GitHub Releases (vérification automatique en release seulement). */
+    val updates: UpdateManager by lazy {
+        UpdateManager(appContext, preferences, appVersion, scope, automatic = !BuildConfig.DEBUG)
+    }
+
     /** Données de l'appli : séances, exercices perso, suivi, réglages, import/export. */
     val repository: KalistoRepository by lazy {
         KalistoRepository(
-            storage = RoomDataStorage(database, PreferencesStore(appContext)),
+            storage = RoomDataStorage(database, preferences),
             backup = FileBackupStore(File(appContext.filesDir, FileBackupStore.FILE_NAME)),
             library = library,
         )
@@ -86,6 +100,7 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
             initializer { EquipmentViewModel(repository) }
             initializer { SettingsViewModel(repository) }
             initializer { TrackingViewModel(repository) }
+            initializer { ImportViewModel(repository, importInbox, ImportReader(appContext.contentResolver)::read) }
         }
     }
 }

@@ -73,6 +73,8 @@ import com.karelisio.kalisto.ui.components.rememberCascadeTracker
 import com.karelisio.kalisto.ui.navigation.sessionSharedKey
 import com.karelisio.kalisto.ui.navigation.sharedSessionBounds
 import com.karelisio.kalisto.ui.theme.KalistoTheme
+import com.karelisio.kalisto.ui.transfer.ImportUndoBanner
+import com.karelisio.kalisto.ui.transfer.ImportUndoMessages
 
 /** Onglet Séances : cartes (durée, séries, muscles), création, suppression annulable. */
 @Composable
@@ -83,7 +85,9 @@ fun SessionsScreen(
     onStart: (String) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val undoVisible by viewModel.importUndo.visible.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    ImportUndoMessages(viewModel.importUndo, snackbar)
     val resources = LocalResources.current
     LaunchedEffect(viewModel) {
         viewModel.deleted.collect { removed ->
@@ -99,6 +103,11 @@ fun SessionsScreen(
     SessionsContent(
         state = state,
         snackbar = snackbar,
+        banner = if (undoVisible) {
+            { ImportUndoBanner(visible = true, onUndo = viewModel.importUndo::undo, onKeep = viewModel.importUndo::keep) }
+        } else {
+            null
+        },
         onCreate = onCreate,
         onOpen = onOpen,
         onStart = onStart,
@@ -111,6 +120,7 @@ fun SessionsScreen(
 private fun SessionsContent(
     state: SessionsUiState,
     snackbar: SnackbarHostState,
+    banner: (@Composable () -> Unit)?,
     onCreate: () -> Unit,
     onOpen: (String) -> Unit,
     onStart: (String) -> Unit,
@@ -146,12 +156,15 @@ private fun SessionsContent(
     ) { padding ->
         when {
             state.loading -> Box(Modifier.fillMaxSize().padding(padding))
-            state.cards.isEmpty() -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                EmptyState(
-                    emoji = "🧘",
-                    title = stringResource(R.string.sessions_empty_title),
-                    message = stringResource(R.string.sessions_empty_message),
-                )
+            state.cards.isEmpty() -> Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                banner?.invoke()
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    EmptyState(
+                        emoji = "🧘",
+                        title = stringResource(R.string.sessions_empty_title),
+                        message = stringResource(R.string.sessions_empty_message),
+                    )
+                }
             }
             else -> LazyColumn(
                 state = listState,
@@ -164,6 +177,7 @@ private fun SessionsContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (banner != null) item(key = "import-undo", contentType = "banner") { Box(Modifier.animateItem()) { banner() } }
                 itemsIndexed(state.cards, key = { _, c -> c.session.id }) { index, card ->
                     CascadeItem(key = card.session.id, index = index, tracker = tracker, modifier = Modifier.animateItem()) {
                         SwipeableSessionCard(
@@ -331,6 +345,7 @@ private fun SessionsPreview() {
         SessionsContent(
             state = SessionsUiState(loading = false, cards = listOf(card, card.copy(session = card.session.copy(id = "b")))),
             snackbar = SnackbarHostState(),
+            banner = null,
             onCreate = {}, onOpen = {}, onStart = {}, onDelete = {},
         )
     }

@@ -3,26 +3,56 @@ package com.karelisio.kalisto.data.prefs
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
 import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.Settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.kalistoPreferences: DataStore<Preferences> by preferencesDataStore(name = "kalisto")
-
-/** Réglages, équipement et indicateurs d'état (Preferences DataStore). */
+/**
+ * Réglages, équipement et indicateurs d'état (Preferences DataStore).
+ *
+ * Une seule instance par processus ([AppContainer][com.karelisio.kalisto.AppContainer]) :
+ * DataStore interdit deux instances actives sur le même fichier.
+ */
 class PreferencesStore(private val store: DataStore<Preferences>) {
 
-    constructor(context: Context) : this(context.applicationContext.kalistoPreferences)
+    /** Fichier `datastore/kalisto.preferences_pb` (même emplacement qu'avec `preferencesDataStore`). */
+    constructor(context: Context) : this(
+        PreferenceDataStoreFactory.create { context.applicationContext.preferencesDataStoreFile(FILE_NAME) },
+    )
 
     val settings: Flow<Settings> = store.data.map { it.settings() }
     val equipment: Flow<Equipment> = store.data.map { it.equipment() }
     val importUndoVisible: Flow<Boolean> = store.data.map { it[IMPORT_UNDO_VISIBLE] ?: false }
+
+    /** Présentation (onboarding) terminée ou passée. */
+    val onboardingDone: Flow<Boolean> = store.data.map { it[ONBOARDING_DONE] ?: false }
+
+    suspend fun setOnboardingDone(done: Boolean) {
+        store.edit { it[ONBOARDING_DONE] = done }
+    }
+
+    /** Heure (ms epoch) de la dernière vérification de mise à jour réussie ou tentée, 0 sinon. */
+    suspend fun lastUpdateCheck(): Long = current()[UPDATE_LAST_CHECK] ?: 0L
+
+    suspend fun setLastUpdateCheck(epochMs: Long) {
+        store.edit { it[UPDATE_LAST_CHECK] = epochMs }
+    }
+
+    /** Tag de la version que l'utilisateur a choisi d'ignorer (« Plus tard »), ou null. */
+    suspend fun ignoredUpdate(): String? = current()[UPDATE_IGNORED]
+
+    suspend fun setIgnoredUpdate(tag: String) {
+        store.edit { it[UPDATE_IGNORED] = tag }
+    }
 
     suspend fun current(): Preferences = store.data.first()
 
@@ -46,6 +76,7 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
     }
 
     companion object {
+        const val FILE_NAME = "kalisto"
         private val SOUND = booleanPreferencesKey("sound")
         private val VIBRATE = booleanPreferencesKey("vibrate")
         private val TTS = booleanPreferencesKey("tts")
@@ -56,6 +87,9 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         private val BANDS = booleanPreferencesKey("equip_bands")
         private val INITIALIZED = booleanPreferencesKey("initialized")
         private val IMPORT_UNDO_VISIBLE = booleanPreferencesKey("importUndoVisible")
+        private val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
+        private val UPDATE_LAST_CHECK = longPreferencesKey("updateLastCheck")
+        private val UPDATE_IGNORED = stringPreferencesKey("updateIgnoredTag")
 
         fun Preferences.settings(): Settings {
             val d = Settings()

@@ -21,6 +21,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import androidx.test.core.app.ApplicationProvider
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -28,13 +31,24 @@ import org.robolectric.RobolectricTestRunner
  * Test de fumée de l'interface sur la JVM (Robolectric, pas d'émulateur) : vraie activité,
  * vraie base Room (fichier temporaire du test) et vrai DataStore.
  *
- * Un seul test : le DataStore est un singleton du processus, partagé entre les tests.
+ * La présentation (onboarding) est marquée terminée avant le lancement : elle a son propre
+ * test ([TransferFlowTest]).
  */
 @RunWith(RobolectricTestRunner::class)
 class AppSmokeTest {
 
-    @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    /** Avant l'activité : présentation déjà vue (DataStore de cette application de test). */
+    private val onboardingDone = object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<KalistoApp>()
+            runBlocking { app.container.preferences.setOnboardingDone(true) }
+        }
+    }
+
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(onboardingDone).around(compose)
 
     private val container get() = (compose.activity.application as KalistoApp).container
     private val player: SessionPlayer get() = container.player

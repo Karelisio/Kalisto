@@ -33,8 +33,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -42,6 +46,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -61,6 +67,9 @@ import com.karelisio.kalisto.ui.exercises.ExercisesScreen
 import com.karelisio.kalisto.ui.navigation.CustomExoEditorRoute
 import com.karelisio.kalisto.ui.navigation.EquipmentRoute
 import com.karelisio.kalisto.ui.navigation.ExercisesRoute
+import com.karelisio.kalisto.ui.navigation.ImportRoute
+import com.karelisio.kalisto.ui.navigation.OnboardingRoute
+import com.karelisio.kalisto.ui.navigation.PermissionsRoute
 import com.karelisio.kalisto.ui.navigation.LocalNavAnimatedVisibilityScope
 import com.karelisio.kalisto.ui.navigation.LocalSharedTransitionScope
 import com.karelisio.kalisto.ui.navigation.PlayerRoute
@@ -70,20 +79,34 @@ import com.karelisio.kalisto.ui.navigation.SettingsRoute
 import com.karelisio.kalisto.ui.navigation.StatsRoute
 import com.karelisio.kalisto.ui.navigation.TopLevelDestination
 import com.karelisio.kalisto.ui.navigation.TrackingRoute
+import com.karelisio.kalisto.ui.onboarding.OnboardingScreen
+import com.karelisio.kalisto.ui.permissions.PermissionsScreen
+import com.karelisio.kalisto.ui.permissions.openSettings
 import com.karelisio.kalisto.ui.player.PlayerScreen
 import com.karelisio.kalisto.ui.sessions.SessionsScreen
+import com.karelisio.kalisto.ui.settings.SettingsActions
 import com.karelisio.kalisto.ui.settings.SettingsScreen
 import com.karelisio.kalisto.ui.stats.StatsScreen
 import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.TrackingScreen
+import com.karelisio.kalisto.ui.transfer.ImportScreen
+import com.karelisio.kalisto.ui.update.UpdateSheet
+import com.karelisio.kalisto.ui.update.UpdateSheetActions
 import com.karelisio.kalisto.update.AppVersion
+import com.karelisio.kalisto.update.UpdateCheckResult
+import com.karelisio.kalisto.update.UpdateManager
 import kotlinx.coroutines.launch
 
 private fun NavDestination?.isTopLevel(): Boolean =
     this?.hierarchy?.any { d -> TopLevelDestination.entries.any { d.hasRoute(it.routeClass) } } == true
 
 /** Écrans empilés qui glissent latéralement (les autres utilisent la transformation de conteneur). */
-private fun NavDestination.slides(): Boolean = hasRoute(EquipmentRoute::class) || hasRoute(CustomExoEditorRoute::class)
+private fun NavDestination.slides(): Boolean =
+    hasRoute(EquipmentRoute::class) || hasRoute(CustomExoEditorRoute::class) || hasRoute(ImportRoute::class) || hasRoute(PermissionsRoute::class)
+
+/** Écrans où la feuille de mise à jour attend (séance en cours, présentation, import). */
+private fun NavDestination?.defersUpdateSheet(): Boolean =
+    this != null && (hasRoute(PlayerRoute::class) || hasRoute(OnboardingRoute::class) || hasRoute(ImportRoute::class))
 
 /** Dépile seulement si l'entrée est encore au premier plan (évite un double retour). */
 private fun NavHostController.popFrom(entry: NavBackStackEntry) {
@@ -103,14 +126,20 @@ private fun NavHostController.openTab(destination: TopLevelDestination) {
  * Squelette de l'appli : barre de navigation à 5 onglets (masquée sur les écrans empilés),
  * NavHost dans un SharedTransitionLayout (transformation carte de séance → éditeur / lecteur).
  *
- * [openPlayerSessionId] : séance en cours à afficher (toucher de la notification du lecteur) ;
- * [onOpenPlayerHandled] est appelé une fois la demande traitée.
+ * [onboardingDone] : null tant qu'inconnu ; faux au premier lancement → présentation par-dessus
+ * les Séances. [pendingImport] : un import reçu attend → écran d'import (même pendant ou avant
+ * la présentation, qui reprend ensuite). [openPlayerSessionId] : séance en cours à afficher
+ * (toucher de la notification du lecteur) ; [onOpenPlayerHandled] est appelé une fois traitée.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun KalistoRoot(
     appVersion: AppVersion,
     viewModelFactory: ViewModelProvider.Factory,
+    onboardingDone: Boolean? = true,
+    onOnboardingFinished: () -> Unit = {},
+    pendingImport: Boolean = false,
+    updates: UpdateManager? = null,
     openPlayerSessionId: String? = null,
     onOpenPlayerHandled: () -> Unit = {},
 ) {
@@ -121,6 +150,19 @@ fun KalistoRoot(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
+
+    // Présentation au premier lancement (une fois par lancement), puis import reçu par-dessus.
+    var onboardingOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(onboardingDone, pendingImport, currentDestination) {
+        if (currentDestination == null || onboardingDone == null) return@LaunchedEffect
+        if (!onboardingDone && !onboardingOpened) {
+            onboardingOpened = true
+            navController.navigate(OnboardingRoute) { launchSingleTop = true }
+        }
+        if (pendingImport && !currentDestination.hasRoute(ImportRoute::class)) {
+            navController.navigate(ImportRoute) { launchSingleTop = true }
+        }
+    }
 
     LaunchedEffect(openPlayerSessionId, currentDestination) {
         val id = openPlayerSessionId ?: return@LaunchedEffect
@@ -166,6 +208,31 @@ fun KalistoRoot(
     }
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         if (reduceMotion) EnterTransition.None else fadeIn(effects)
+    }
+
+    val context = LocalContext.current
+    if (updates != null) {
+        val updateState by updates.state.collectAsStateWithLifecycle()
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { updates.onResume() }
+        LaunchedEffect(updates) {
+            updates.manualCheckResults.collect { result ->
+                snackbar.showSnackbar(
+                    resources.getString(if (result == UpdateCheckResult.UP_TO_DATE) R.string.update_up_to_date else R.string.update_check_failed),
+                )
+            }
+        }
+        if (!currentDestination.defersUpdateSheet()) {
+            UpdateSheet(
+                state = updateState,
+                installedVersion = appVersion.toString(),
+                actions = UpdateSheetActions(
+                    onUpdate = updates::start,
+                    onLater = updates::later,
+                    onDismiss = updates::dismiss,
+                    onOpenInstallSettings = { context.openSettings(updates.installPermissionIntent()) },
+                ),
+            )
+        }
     }
 
     SharedTransitionLayout {
@@ -265,9 +332,47 @@ fun KalistoRoot(
                             SettingsScreen(
                                 viewModel = viewModel(factory = viewModelFactory),
                                 appVersion = appVersion,
-                                onOpenEquipment = { navController.navigate(EquipmentRoute) },
+                                actions = SettingsActions(
+                                    onOpenEquipment = { navController.navigate(EquipmentRoute) },
+                                    onImport = { navController.navigate(ImportRoute) { launchSingleTop = true } },
+                                    onOpenPermissions = { navController.navigate(PermissionsRoute) },
+                                    onReplayOnboarding = { navController.navigate(OnboardingRoute) { launchSingleTop = true } },
+                                    onCheckUpdate = { updates?.checkNow() },
+                                ),
                             )
                         }
+                    }
+                    composable<ImportRoute> { entry ->
+                        Provide(this) {
+                            ImportScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                onClose = { navController.popFrom(entry) },
+                                onImported = {
+                                    if (entry.lifecycle.currentState == Lifecycle.State.RESUMED) {
+                                        // Présentation pas finie : elle reprend (elle est dessous) ; sinon, retour aux Séances.
+                                        if (onboardingDone == true) {
+                                            navController.popBackStack(SessionsRoute, inclusive = false)
+                                        } else {
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    }
+                    composable<OnboardingRoute> { entry ->
+                        Provide(this) {
+                            OnboardingScreen(
+                                onImport = { navController.navigate(ImportRoute) { launchSingleTop = true } },
+                                onFinish = {
+                                    onOnboardingFinished()
+                                    navController.popFrom(entry)
+                                },
+                            )
+                        }
+                    }
+                    composable<PermissionsRoute> { entry ->
+                        Provide(this) { PermissionsScreen(onBack = { navController.popFrom(entry) }) }
                     }
                     composable<EquipmentRoute> { entry ->
                         Provide(this) {

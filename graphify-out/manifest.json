@@ -1,0 +1,158 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1796638346.0753913,
+    "seen": 1796638347.6769469,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": ""
+  },
+  ".github/workflows/android.yml": {
+    "mtime": 1796638089.6177974,
+    "seen": 1796638347.6769524,
+    "ast_hash": "b2549ddfc16bd40fc1f9586504fb4995",
+    "semantic_hash": ""
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1796638089.6133506,
+    "seen": 1796638347.6769545,
+    "ast_hash": "0547d739ca553f1f784a722531d05f22",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/AppContainer.kt": {
+    "mtime": 1796636985.4886725,
+    "seen": 1796638347.676956,
+    "ast_hash": "0ad0d12c6faa3a13170b8d2a70129a86",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/KalistoApp.kt": {
+    "mtime": 1796636985.487121,
+    "seen": 1796638347.676957,
+    "ast_hash": "fb3fac1caaae1e8853cf290ff63a6f50",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/MainActivity.kt": {
+    "mtime": 1796636985.4916399,
+    "seen": 1796638347.6769578,
+    "ast_hash": "ef703a1b61c151612e643c711739df41",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/KalistoRoot.kt": {
+    "mtime": 1796637025.8475807,
+    "seen": 1796638347.676959,
+    "ast_hash": "7b618470c7f62d24f4777bf249a0c898",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/components/PlaceholderScreen.kt": {
+    "mtime": 1796637025.8490517,
+    "seen": 1796638347.6769598,
+    "ast_hash": "27a26b84abd27d100ea586e528dca70d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/navigation/TopLevelDestination.kt": {
+    "mtime": 1796637025.8461728,
+    "seen": 1796638347.6769605,
+    "ast_hash": "a8373a953f85f95b520e066ae043f55a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/sessions/SessionsScreen.kt": {
+    "mtime": 1796637025.8506827,
+    "seen": 1796638347.6769614,
+    "ast_hash": "36f7775783ce78954e7e5a30ffd9282d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/settings/SettingsScreen.kt": {
+    "mtime": 1796637025.8550384,
+    "seen": 1796638347.6769624,
+    "ast_hash": "4a517c3a875b3d9e96db99dfd360c745",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/stats/StatsScreen.kt": {
+    "mtime": 1796637025.8535292,
+    "seen": 1796638347.676963,
+    "ast_hash": "520e62bfd25d05c5d51f4c95f7493e38",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/theme/Color.kt": {
+    "mtime": 1796636985.4917312,
+    "seen": 1796638347.676964,
+    "ast_hash": "bf055953bb2aecf67f01710bbc7d052f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/theme/ReduceMotion.kt": {
+    "mtime": 1796636985.4963603,
+    "seen": 1796638347.6769652,
+    "ast_hash": "ee13b54c8bec3f62a8c0f14a2eb1db7a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/theme/Theme.kt": {
+    "mtime": 1796636985.4989018,
+    "seen": 1796638347.676966,
+    "ast_hash": "b88972e3011aba3517e72c0b1345f2d9",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/theme/Type.kt": {
+    "mtime": 1796636985.4948533,
+    "seen": 1796638347.6769667,
+    "ast_hash": "c7245c7bba2118a1517097f22b8b7fdd",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/tracking/TrackingScreen.kt": {
+    "mtime": 1796637025.8523476,
+    "seen": 1796638347.6769674,
+    "ast_hash": "23f8a2e2a4f4f4f7924edbd0b0538d5a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/update/AppVersion.kt": {
+    "mtime": 1796636985.490208,
+    "seen": 1796638347.676968,
+    "ast_hash": "ec8122fe78426f15c1fda0607a87cf2a",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/update/AppVersionTest.kt": {
+    "mtime": 1796637025.8564687,
+    "seen": 1796638347.6769693,
+    "ast_hash": "f957dcf79e6abbf1d532de9ce241726f",
+    "semantic_hash": ""
+  },
+  "build.gradle.kts": {
+    "mtime": 1796637727.3406596,
+    "seen": 1796638347.6769698,
+    "ast_hash": "24cb4026a7ecdeebd55aa34de7d29e26",
+    "semantic_hash": ""
+  },
+  "gradlew": {
+    "mtime": 1796637781.2317595,
+    "seen": 1796638347.6769705,
+    "ast_hash": "a43be8432bac3ffd05b3769aa42fe996",
+    "semantic_hash": ""
+  },
+  "settings.gradle.kts": {
+    "mtime": 1796636845.9068308,
+    "seen": 1796638347.6769714,
+    "ast_hash": "ad8d643822a3e0bf3151c13c12010428",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1796638346.0796604,
+    "seen": 1796638347.676973,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1796638096.2797709,
+    "seen": 1796638347.6769738,
+    "ast_hash": "bb62c233cd3de4448e278719f7ce2fd4",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796638346.0750349,
+    "seen": 1796638347.6769745,
+    "ast_hash": "f457e31297f243882602fdc442f64442",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796638123.3665066,
+    "seen": 1796638347.6769753,
+    "ast_hash": "760ae011bde2c6f92aa05aa8a4dd33f3",
+    "semantic_hash": ""
+  }
+}

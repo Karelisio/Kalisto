@@ -14,7 +14,7 @@ Maison » (dépôt voisin `../Calisthenie-Maison`, lecture seule). Locale, sans 
 export ANDROID_HOME=/chemin/vers/android-sdk   # ou sdk.dir dans local.properties
 ./gradlew assembleDebug assembleRelease lint testDebugUnitTest  # 429 de Maven Central : relancer
 node tools/extract_library.mjs    # bibliothèque de material-design → app/src/main/assets/library.json
-node tools/gen_pwa_fixture.mjs && node tools/gen_md_fixture.mjs  # vrais exports web et MD (Playwright)
+node tools/gen_pwa_fixture.mjs && node tools/gen_md_fixture.mjs  # vrais exports web/MD ; e2e : tools/e2e_*.mjs
 node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_md_golden.mjs && node tools/gen_flex_golden.mjs
 ./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```

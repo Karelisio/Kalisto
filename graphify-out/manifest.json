@@ -1210,5 +1210,23 @@
     "seen": 1796680701.6125443,
     "ast_hash": "bbf17069ce2310f249115bd852267021",
     "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/transfer/MdTransferE2ETest.kt": {
+    "mtime": 1796681139.2429793,
+    "seen": 1796681196.9854343,
+    "ast_hash": "1119cfba9f5774c35dfd54239e93ffb8",
+    "semantic_hash": ""
+  },
+  "tools/e2e_md_transfer.mjs": {
+    "mtime": 1796681114.5011034,
+    "seen": 1796681196.9854639,
+    "ast_hash": "4ec5bffcf72ffbbeed59bc9a72047126",
+    "semantic_hash": ""
+  },
+  "app/src/test/resources/fixtures/md_transfer_link.txt": {
+    "mtime": 1796681194.7429826,
+    "seen": 1796681196.9854784,
+    "ast_hash": "e883936af66d7fcf4aec727caf36be6d",
+    "semantic_hash": ""
   }
 }

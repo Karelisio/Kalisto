@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.ThemeMode
 import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.transfer.DataExport
 import com.karelisio.kalisto.ui.components.GroupPosition
@@ -60,6 +65,7 @@ data class SettingsActions(
     val onOpenReminders: () -> Unit = {},
     val onReplayOnboarding: () -> Unit = {},
     val onCheckUpdate: () -> Unit = {},
+    val onWhatsNew: () -> Unit = {},
 )
 
 /** Réglages : séance, équipement, données (export / import), autorisations, version et mises à jour. */
@@ -92,6 +98,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, appVersion: AppVersion, actions
         onPreviewSound = viewModel::preview,
         onWarmup = viewModel::setWarmup,
         onWarmupMode = viewModel::setWarmupMode,
+        onTheme = viewModel::setTheme,
         healthRow = {
             val enabled by viewModel.healthEnabled.collectAsStateWithLifecycle()
             HealthConnectRow(enabled = enabled, onEnabledChange = viewModel::setHealthEnabled)
@@ -134,6 +141,7 @@ private fun SettingsContent(
     onPreviewSound: (SoundProfile) -> Unit = {},
     onWarmup: (Boolean) -> Unit = {},
     onWarmupMode: (WarmupMode) -> Unit = {},
+    onTheme: (ThemeMode) -> Unit = {},
 ) {
     var soundSheet by rememberSaveable { mutableStateOf(false) }
     var warmupSheet by rememberSaveable { mutableStateOf(false) }
@@ -179,6 +187,10 @@ private fun SettingsContent(
                 )
                 NavRow("⏰", stringResource(R.string.settings_reminders), stringResource(R.string.settings_reminders_desc), GroupPosition.Last, actions.onOpenReminders, "settings-reminders")
             }
+            SectionTitle(stringResource(R.string.settings_section_appearance))
+            SettingsGroup {
+                ThemeRow(state.settings.theme, onTheme)
+            }
             SectionTitle(stringResource(R.string.settings_section_health))
             SettingsGroup { healthRow() }
             SectionTitle(stringResource(R.string.settings_section_equipment))
@@ -205,11 +217,35 @@ private fun SettingsContent(
                     position = GroupPosition.First,
                     trailing = { Text(version, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
                 )
+                NavRow("✨", stringResource(R.string.settings_whats_new), stringResource(R.string.settings_whats_new_desc, version), GroupPosition.Middle, actions.onWhatsNew, "settings-whats-new")
                 NavRow("🔄", stringResource(R.string.settings_check_update), stringResource(R.string.settings_check_update_desc), GroupPosition.Last, actions.onCheckUpdate, "settings-update")
             }
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+/** Thème clair / sombre / système (`THEME_LABELS`), appliqué à toute l'appli. */
+@Composable
+private fun ThemeRow(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
+    SettingsRow(
+        emoji = "🎨",
+        title = stringResource(R.string.settings_theme),
+        description = null,
+        position = GroupPosition.Single,
+        bottom = {
+            val modes = listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("settings-theme")) {
+                modes.forEachIndexed { i, (mode, label) ->
+                    SegmentedButton(
+                        selected = theme == mode,
+                        onClick = { onTheme(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = modes.size),
+                    ) { Text(stringResource(label), maxLines = 1) }
+                }
+            }
+        },
+    )
 }
 
 @Composable

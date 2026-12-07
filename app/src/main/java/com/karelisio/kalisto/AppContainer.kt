@@ -32,13 +32,18 @@ import com.karelisio.kalisto.transfer.ImportReader
 import com.karelisio.kalisto.ui.tracking.TrackingViewModel
 import com.karelisio.kalisto.ui.transfer.ImportViewModel
 import com.karelisio.kalisto.update.AppVersion
+import com.karelisio.kalisto.update.Changelog
+import com.karelisio.kalisto.update.WhatsNew
 import com.karelisio.kalisto.update.UpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.karelisio.kalisto.widget.KalistoWidgets
@@ -72,6 +77,36 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
     /** Mise à jour in-app depuis les GitHub Releases (vérification automatique en release seulement). */
     val updates: UpdateManager by lazy {
         UpdateManager(appContext, preferences, appVersion, scope, automatic = !BuildConfig.DEBUG)
+    }
+
+    /** CHANGELOG.md du dépôt, embarqué en asset au build (tâche Gradle `copyChangelogAsset`). */
+    private val changelogText: String by lazy {
+        runCatching { appContext.assets.open(CHANGELOG_ASSET).bufferedReader().use { it.readText() } }.getOrDefault("")
+    }
+
+    /** Notes de la version installée (section `## X.Y.Z` du changelog), null si absentes. */
+    fun whatsNewNotes(): String? = Changelog.section(changelogText, appVersion.toString())
+
+    private val _whatsNewPending = MutableStateFlow(false)
+
+    /** Vrai pour ouvrir « ✨ Nouveautés » d'elles-mêmes, une fois après une mise à jour. */
+    val whatsNewPending: StateFlow<Boolean> = _whatsNewPending.asStateFlow()
+
+    /**
+     * Au lancement (`prepareChangelogNotice`) : compare la version installée à la dernière vue,
+     * puis note la version installée. Une première installation ne déclenche rien.
+     */
+    fun checkWhatsNew() {
+        scope.launch {
+            val current = appVersion.toString()
+            val show = WhatsNew.shouldShow(preferences.lastSeenVersion(), current, usedBefore = preferences.onboardingDone.first())
+            preferences.setLastSeenVersion(current)
+            if (show && whatsNewNotes() != null) _whatsNewPending.value = true
+        }
+    }
+
+    fun dismissWhatsNew() {
+        _whatsNewPending.value = false
     }
 
     /** Données de l'appli : séances, exercices perso, suivi, réglages, import/export. */
@@ -147,5 +182,9 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
             initializer { TrackingViewModel(repository) }
             initializer { ImportViewModel(repository, importInbox, ImportReader(appContext.contentResolver)::read) }
         }
+    }
+
+    private companion object {
+        const val CHANGELOG_ASSET = "CHANGELOG.md"
     }
 }

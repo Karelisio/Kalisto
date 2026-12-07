@@ -162,6 +162,21 @@ class KalistoRepository(
         storage.replace(AppData(sessions = list.insertAt(index, session)))
     }
 
+    /**
+     * Déplace la séance [id] à la position [toIndex] (bornée), en une transaction : l'ordre est
+     * persistant et exporté tel quel (flèches ↑↓ de la version material-design, glisser).
+     * @return faux si la séance n'existe plus ou ne bouge pas.
+     */
+    suspend fun moveSession(id: String, toIndex: Int): Boolean = writeLock.withLock {
+        val list = storage.sessions.first()
+        val from = list.indexOfFirst { it.id == id }
+        if (from < 0) return@withLock false
+        val to = toIndex.coerceIn(0, list.lastIndex)
+        if (to == from) return@withLock false
+        storage.replace(AppData(sessions = list.toMutableList().apply { add(to, removeAt(from)) }))
+        true
+    }
+
     // ---------- Exercices perso ----------
 
     /**

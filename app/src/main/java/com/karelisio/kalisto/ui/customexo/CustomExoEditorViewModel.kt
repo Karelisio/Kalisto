@@ -28,6 +28,8 @@ data class CustomExoForm(
     val equip: String? = null,
     val muscles: List<String> = emptyList(),
     val tips: List<String> = emptyList(),
+    /** Unilatéral (`sides`) : proposé pour les exercices en durée seulement, comme la version material-design. */
+    val sides: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CATEGORY = "Haut du corps – Push"
@@ -56,6 +58,9 @@ data class CustomExoUiState(
     val saving: Boolean = false,
     val finished: Boolean = false,
     val equipmentLabels: Map<String, String> = emptyMap(),
+    /** `CUSTOM_CAT_OPTIONS` et `MUSCLE_OPTIONS` de la bibliothèque material-design. */
+    val categoryOptions: List<String> = CustomExoForm.CATEGORIES,
+    val muscleOptions: List<String> = emptyList(),
 ) {
     val isNew: Boolean get() = exoId == null
 }
@@ -82,7 +87,7 @@ class CustomExoEditorViewModel(
             original = exo?.let {
                 CustomExoForm(
                     name = it.name, cat = it.cat, type = it.type, icon = it.icon, sets = it.sets, value = it.value,
-                    rest = it.rest, equip = it.equip, muscles = it.muscles, tips = it.tips,
+                    rest = it.rest, equip = it.equip, muscles = it.muscles, tips = it.tips, sides = it.sides == true,
                 )
             } ?: CustomExoForm()
             _state.value = CustomExoUiState(
@@ -90,6 +95,8 @@ class CustomExoEditorViewModel(
                 exoId = exo?.id,
                 form = original,
                 equipmentLabels = repository.library.equipmentLabels,
+                categoryOptions = repository.library.customCatOptions.ifEmpty { CustomExoForm.CATEGORIES },
+                muscleOptions = repository.library.muscleOptions,
             )
         }
     }
@@ -122,6 +129,17 @@ class CustomExoEditorViewModel(
         val t = m.trim().take(CustomExoForm.MAX_MUSCLE_LEN)
         if (t.isEmpty() || t in f.muscles || f.muscles.size >= CustomExoForm.MAX_MUSCLES) f else f.copy(muscles = f.muscles + t)
     }
+
+    /** Puce de `MUSCLE_OPTIONS` : ajoute ou retire le muscle (`data-toggle-custom-muscle`). */
+    fun toggleMuscle(m: String) = update { f ->
+        when {
+            m in f.muscles -> f.copy(muscles = f.muscles - m)
+            f.muscles.size >= CustomExoForm.MAX_MUSCLES -> f
+            else -> f.copy(muscles = f.muscles + m)
+        }
+    }
+
+    fun setSides(on: Boolean) = update { it.copy(sides = on) }
 
     fun removeMuscle(index: Int) = update { f -> f.copy(muscles = f.muscles.filterIndexed { i, _ -> i != index }) }
 
@@ -158,9 +176,22 @@ class CustomExoEditorViewModel(
                     bandTip = base?.bandTip,
                     muscles = f.muscles,
                     tips = f.tips,
+                    sides = sidesToSave(f, base?.sides),
                 ),
             )
             _state.update { it.copy(saving = false, dirty = false, finished = true) }
         }
     }
+}
+
+/**
+ * `sides` enregistré (`saveCustomExo`) : `true` pour un exercice en durée marqué unilatéral ;
+ * sinon la clé reste absente, sauf si l'exercice l'avait déjà (import) : `false` en durée
+ * (décoché), valeur d'origine gardée pour un exercice à répétitions (option non proposée).
+ */
+fun sidesToSave(form: CustomExoForm, previous: Boolean?): Boolean? = when {
+    form.type == ExoType.TIME && form.sides -> true
+    previous == null -> null
+    form.type == ExoType.TIME -> false
+    else -> previous
 }

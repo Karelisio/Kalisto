@@ -23,13 +23,18 @@ data class EquipmentItemUi(
     val related: Int,
 )
 
-data class EquipmentUiState(val loading: Boolean = true, val items: List<EquipmentItemUi> = emptyList())
+data class EquipmentUiState(
+    val loading: Boolean = true,
+    val items: List<EquipmentItemUi> = emptyList(),
+    /** « Éviter les fentes » (`avoidLunges`). */
+    val avoidLunges: Boolean = false,
+)
 
 class EquipmentViewModel(private val repository: KalistoRepository) : ViewModel() {
 
     private val library = repository.library
 
-    val state: StateFlow<EquipmentUiState> = combine(repository.equipment, repository.customExos) { eq: Equipment, custom ->
+    val state: StateFlow<EquipmentUiState> = combine(repository.equipment, repository.customExos, repository.settings) { eq: Equipment, custom, settings ->
         val catalog = library.catalog(custom)
         val keys = library.equipmentLabels.keys.ifEmpty { EquipmentKeys.ALL }
         EquipmentUiState(
@@ -43,8 +48,13 @@ class EquipmentViewModel(private val repository: KalistoRepository) : ViewModel(
                     related = catalog.count { it.equip == key || (key == EquipmentKeys.BANDS && it.bandTip != null) },
                 )
             },
+            avoidLunges = settings.avoidLunges,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EquipmentUiState())
+
+    fun setAvoidLunges(on: Boolean) {
+        viewModelScope.launch { repository.updateSettings { it.copy(avoidLunges = on) } }
+    }
 
     fun setOwned(key: String, owned: Boolean) {
         viewModelScope.launch { repository.updateEquipment { it.with(key, owned) } }

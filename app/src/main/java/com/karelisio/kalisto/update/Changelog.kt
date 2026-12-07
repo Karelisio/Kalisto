@@ -15,6 +15,20 @@ object Changelog {
     private val LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
     private val EMPHASIS = Regex("""(\*\*|__|\*|`)""")
 
+    private val SECTION = Regex("""^##\s+v?(\S+)\s*$""")
+
+    /**
+     * Section `## X.Y.Z` de CHANGELOG.md (sans son titre), comme la publie le workflow de
+     * release ; null si la version n'y figure pas ou si la section est vide.
+     */
+    fun section(markdown: String, version: String): String? {
+        val lines = markdown.lines()
+        val start = lines.indexOfFirst { SECTION.matchEntire(it.trim())?.groupValues?.get(1) == version }
+        if (start < 0) return null
+        val end = (start + 1 until lines.size).firstOrNull { lines[it].trimStart().startsWith("## ") } ?: lines.size
+        return lines.subList(start + 1, end).joinToString("\n").trim().ifEmpty { null }
+    }
+
     fun parse(markdown: String): List<ChangelogLine> = markdown.lines().mapNotNull { raw ->
         val line = raw.trimEnd()
         when {

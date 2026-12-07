@@ -59,6 +59,13 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         store.edit { it[UPDATE_IGNORED] = tag }
     }
 
+    /** Dernière version dont les nouveautés ont été vues (`lastSeenBuild` de material-design), ou null. */
+    suspend fun lastSeenVersion(): String? = current()[LAST_SEEN_VERSION]
+
+    suspend fun setLastSeenVersion(version: String) {
+        store.edit { it[LAST_SEEN_VERSION] = version }
+    }
+
     /** Rappels d'entraînement (jours, heure, activés). */
     val reminders: Flow<ReminderSettings> = store.data.map { it.reminders() }
 
@@ -126,6 +133,7 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         private val REMINDER_HOUR = intPreferencesKey("reminderHour")
         private val REMINDER_MINUTE = intPreferencesKey("reminderMinute")
         private val HEALTH_CONNECT = booleanPreferencesKey("healthConnectEnabled")
+        private val LAST_SEEN_VERSION = stringPreferencesKey("lastSeenVersion")
 
         fun Preferences.reminders(): ReminderSettings {
             val d = ReminderSettings()

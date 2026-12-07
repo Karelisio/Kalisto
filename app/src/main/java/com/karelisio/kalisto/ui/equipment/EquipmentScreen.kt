@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.EquipmentKeys
 import com.karelisio.kalisto.ui.components.BackButton
+import com.karelisio.kalisto.ui.components.GroupPosition
 import com.karelisio.kalisto.ui.components.SettingsGroup
 import com.karelisio.kalisto.ui.components.SwitchRow
 import com.karelisio.kalisto.ui.components.groupPosition
@@ -46,12 +47,17 @@ private fun equipmentEmoji(key: String): String = when (key) {
 @Composable
 fun EquipmentScreen(viewModel: EquipmentViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    EquipmentContent(state, onBack, viewModel::setOwned)
+    EquipmentContent(state, onBack, viewModel::setOwned, viewModel::setAvoidLunges)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun EquipmentContent(state: EquipmentUiState, onBack: () -> Unit, onToggle: (String, Boolean) -> Unit) {
+private fun EquipmentContent(
+    state: EquipmentUiState,
+    onBack: () -> Unit,
+    onToggle: (String, Boolean) -> Unit,
+    onAvoidLunges: (Boolean) -> Unit = {},
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -89,6 +95,17 @@ private fun EquipmentContent(state: EquipmentUiState, onBack: () -> Unit, onTogg
                         position = groupPosition(i, state.items.size),
                     )
                 }
+            }
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SwitchRow(
+                    emoji = "🦵",
+                    title = stringResource(R.string.equipment_lunges),
+                    description = stringResource(R.string.equipment_lunges_desc),
+                    checked = state.avoidLunges,
+                    onCheckedChange = onAvoidLunges,
+                    position = GroupPosition.Single,
+                )
             }
         }
     }

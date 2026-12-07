@@ -5,6 +5,13 @@ Toutes les versions notables de Kalisto. Le workflow de release publie la sectio
 
 ## 0.3.0
 
+- Bibliothèque à trois onglets : 🔥 Échauffement, 💪 Exercices et 🧘 Étirements, avec leurs catégories, une recherche sans accents (chaque mot compte : « pompes triceps ») et des badges « ↔ unilatéral » et « 🦵 fente ».
+- Échauffements et étirements ajoutables à tes séances (recherche sur les trois onglets dans le sélecteur) ; un échauffement se fait en durée ou en répétitions, et « un côté puis l'autre » se règle exercice par exercice.
+- « Éviter les fentes » (Mon équipement) : en cas de gêne au genou, les fentes sont grisées dans la bibliothèque et retirées des séances au moment de les jouer, sans toucher aux séances enregistrées.
+- Exercices perso : muscles à choisir dans une liste (en plus de la saisie libre) et option « Unilatéral » pour les exercices en durée.
+- Thème clair, sombre ou système dans les Réglages.
+- Séances réordonnables par glisser (poignée de chaque carte) ou « Monter / Descendre » ; l'ordre est gardé et exporté.
+- « ✨ Nouveautés » : ce qui a changé s'affiche une fois après chaque mise à jour, et reste consultable dans les Réglages.
 - Échauffement et étirements automatiques avant et après chaque séance, choisis selon les muscles travaillés et ton équipement (Court ~3 min ou Long ~7 min, bouton 🔥 dans Séances et dans les Réglages) ; jamais enregistrés dans la séance ni dans le suivi.
 - Exercices unilatéraux : pause « Changez de côté » de 5 s à mi-temps (avec bips, passable), ou entre les deux côtés d'une série à répétitions.
 - « Rep max » : passer une série à répétitions demande combien tu en as fait, écrit tout de suite dans le bilan.

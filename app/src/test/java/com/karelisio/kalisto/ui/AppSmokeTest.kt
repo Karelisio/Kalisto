@@ -50,6 +50,8 @@ class AppSmokeTest {
             val app = ApplicationProvider.getApplicationContext<KalistoApp>()
             runBlocking {
                 app.container.preferences.setOnboardingDone(true)
+                // Nouveautés de cette version déjà vues : pas de feuille par-dessus les onglets.
+                app.container.preferences.setLastSeenVersion(app.container.appVersion.toString())
                 app.container.repository.updateSettings { it.copy(warmup = false) }
             }
         }
@@ -64,6 +66,14 @@ class AppSmokeTest {
     @OptIn(ExperimentalTestApi::class)
     private fun waitForText(text: String, timeoutMs: Long = 15_000) {
         compose.waitUntilAtLeastOneExists(hasText(text), timeoutMs)
+    }
+
+    /** Petit écran Robolectric : la liste défile jusqu'à l'exercice avant de le chercher. */
+    @OptIn(ExperimentalTestApi::class)
+    private fun libraryShows(name: String) {
+        compose.waitUntilAtLeastOneExists(hasTestTag("exercises-list"), 15_000)
+        compose.onNodeWithTag("exercises-list").performScrollToNode(hasText(name))
+        waitForText(name)
     }
 
     private fun tab(name: String): SemanticsNodeInteraction = compose.onNodeWithTag("tab-$name")
@@ -82,7 +92,14 @@ class AppSmokeTest {
 
         // ---- Chaque onglet s'affiche.
         tab("Exercises").performClick()
-        waitForText("Pompes")
+        libraryShows("Pompes")
+        // Bibliothèque à 3 onglets : échauffement et étirements de la version material-design.
+        compose.onNodeWithTag("libtab-WARMUP").performClick()
+        libraryShows("Montées de genoux")
+        compose.onNodeWithTag("libtab-STRETCH").performClick()
+        libraryShows("Étirement pectoraux (au mur)")
+        compose.onNodeWithTag("libtab-EXOS").performClick()
+        libraryShows("Pompes")
         tab("Tracking").performClick()
         waitForText("Aucune séance enregistrée")
         tab("Stats").performClick()

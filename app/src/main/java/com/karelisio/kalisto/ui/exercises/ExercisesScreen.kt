@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,13 +58,16 @@ import com.karelisio.kalisto.domain.Catalog
 import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
-import com.karelisio.kalisto.domain.allows
+import com.karelisio.kalisto.domain.LibTab
+import com.karelisio.kalisto.domain.Lock
 import com.karelisio.kalisto.ui.LibraryUi
 import com.karelisio.kalisto.ui.components.CascadeItem
 import com.karelisio.kalisto.ui.components.CategoryChips
 import com.karelisio.kalisto.ui.components.EmojiBadge
 import com.karelisio.kalisto.ui.components.EmptyState
 import com.karelisio.kalisto.ui.components.ExerciseBadges
+import com.karelisio.kalisto.ui.components.LibTabRow
+import com.karelisio.kalisto.ui.components.lockEmoji
 import com.karelisio.kalisto.ui.components.ResIcon
 import com.karelisio.kalisto.ui.components.SearchField
 import com.karelisio.kalisto.ui.components.rememberCascadeTracker
@@ -95,6 +99,7 @@ fun ExercisesScreen(
     ExercisesContent(
         state = state,
         snackbar = snackbar,
+        onTabChange = viewModel::setTab,
         onQueryChange = viewModel::setQuery,
         onOnlyAvailableChange = viewModel::setOnlyAvailable,
         onCategoryChange = viewModel::setCategory,
@@ -125,6 +130,7 @@ fun ExercisesScreen(
 private fun ExercisesContent(
     state: ExercisesUiState,
     snackbar: SnackbarHostState,
+    onTabChange: (LibTab) -> Unit,
     onQueryChange: (String) -> Unit,
     onOnlyAvailableChange: (Boolean) -> Unit,
     onCategoryChange: (String?) -> Unit,
@@ -139,31 +145,37 @@ private fun ExercisesContent(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.tab_exercises)) },
-                subtitle = if (state.loading) null else {
-                    { Text(pluralStringResource(R.plurals.exercises_count, state.total, state.total)) }
-                },
-                actions = {
-                    TextButton(onClick = onManageEquipment) { Text(stringResource(R.string.action_manage_equipment)) }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+            Column {
+                LargeFlexibleTopAppBar(
+                    title = { Text(stringResource(R.string.tab_exercises)) },
+                    subtitle = if (state.loading) null else {
+                        { Text(pluralStringResource(R.plurals.exercises_count, state.total, state.total)) }
+                    },
+                    actions = {
+                        TextButton(onClick = onManageEquipment) { Text(stringResource(R.string.action_manage_equipment)) }
+                    },
+                    scrollBehavior = scrollBehavior,
+                )
+                LibTabRow(selected = state.filters.tab, onSelect = onTabChange)
+            }
         },
         floatingActionButton = {
-            MediumExtendedFloatingActionButton(
-                onClick = onCreateCustom,
-                expanded = fabExpanded,
-                icon = { ResIcon(R.drawable.ic_add, null) },
-                text = { Text(stringResource(R.string.exercises_custom_fab)) },
-            )
+            // Exercices perso : seulement dans l'onglet Exercices (comme `openCustomExo`).
+            if (state.filters.tab == LibTab.EXOS) {
+                MediumExtendedFloatingActionButton(
+                    onClick = onCreateCustom,
+                    expanded = fabExpanded,
+                    icon = { ResIcon(R.drawable.ic_add, null) },
+                    text = { Text(stringResource(R.string.exercises_custom_fab)) },
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("exercises-list"),
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 104.dp,
@@ -190,6 +202,19 @@ private fun ExercisesContent(
                         onSelect = onCategoryChange,
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     )
+                    val intro = when (state.filters.tab) {
+                        LibTab.WARMUP -> R.string.lib_warmup_intro
+                        LibTab.STRETCH -> R.string.lib_stretch_intro
+                        LibTab.EXOS -> null
+                    }
+                    if (intro != null) {
+                        Text(
+                            stringResource(intro),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
             if (!state.loading && state.groups.isEmpty()) {
@@ -205,14 +230,14 @@ private fun ExercisesContent(
             state.groups.forEach { group ->
                 val base = offset
                 offset += group.exercises.size
-                stickyHeader(key = "h_${group.category}", contentType = "header") {
+                stickyHeader(key = "h_${state.filters.tab}_${group.category}", contentType = "header") {
                     CategoryHeader(group.category, group.exercises.size)
                 }
                 itemsIndexed(group.exercises, key = { _, e -> e.id }, contentType = { _, _ -> "exercise" }) { i, exo ->
                     CascadeItem(key = exo.id, index = base + i, tracker = tracker, modifier = Modifier.animateItem()) {
                         ExerciseRow(
                             exercise = exo,
-                            locked = !state.library.equipment.allows(exo),
+                            lock = state.library.lockOf(exo),
                             equipmentLabels = state.library.equipmentLabels,
                             onClick = { onOpen(exo) },
                         )
@@ -241,7 +266,7 @@ private fun CategoryHeader(category: String, count: Int) {
 @Composable
 fun ExerciseRow(
     exercise: Exercise,
-    locked: Boolean,
+    lock: Lock?,
     equipmentLabels: Map<String, String>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -253,14 +278,14 @@ fun ExerciseRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .alpha(if (locked) 0.55f else 1f),
+            .alpha(if (lock != null) 0.55f else 1f),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
             EmojiBadge(emoji = exercise.icon, seed = exercise.id, size = 52.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                ExerciseBadges(exercise, locked, equipmentLabels)
+                ExerciseBadges(exercise, lock, equipmentLabels)
                 if (exercise.muscles.isNotEmpty()) {
                     Text(
                         stringResource(R.string.exercise_muscles_line, exercise.muscles.joinToString(" · ")),
@@ -269,7 +294,7 @@ fun ExerciseRow(
                     )
                 }
             }
-            Text(if (locked) "🔒" else "💡", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+            Text(lockEmoji(lock), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
         }
     }
 }
@@ -290,6 +315,7 @@ private fun ExercisesPreview() {
                 groups = Catalog.groupByCategory(exos), total = exos.size,
             ),
             snackbar = SnackbarHostState(),
+            onTabChange = {},
             onQueryChange = {}, onOnlyAvailableChange = {}, onCategoryChange = {}, onOpen = {},
             onCreateCustom = {}, onManageEquipment = {},
         )

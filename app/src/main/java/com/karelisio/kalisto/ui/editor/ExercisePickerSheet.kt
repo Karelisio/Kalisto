@@ -52,19 +52,25 @@ import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.Catalog
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
-import com.karelisio.kalisto.domain.allows
+import com.karelisio.kalisto.domain.LibTab
+import com.karelisio.kalisto.domain.Lock
 import com.karelisio.kalisto.ui.LibraryUi
 import com.karelisio.kalisto.ui.components.BadgeTone
 import com.karelisio.kalisto.ui.components.CategoryChips
 import com.karelisio.kalisto.ui.components.EmojiBadge
+import com.karelisio.kalisto.ui.components.EmptyState
+import com.karelisio.kalisto.ui.components.LibTabRow
+import com.karelisio.kalisto.ui.components.libTabLabel
+import com.karelisio.kalisto.ui.components.lockEmoji
 import com.karelisio.kalisto.ui.components.ResIcon
 import com.karelisio.kalisto.ui.components.SearchField
 import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 
 /**
- * Sélecteur d'exercices (sheet `addExo`) : multi-sélection dans l'ordre des touchers,
- * recherche, filtre par catégorie ; les exercices verrouillés par l'équipement restent
- * visibles, grisés avec 🔒, et ne peuvent pas être choisis.
+ * Sélecteur d'exercices (sheet `addExo`) : onglets échauffement / exercices / étirements
+ * (`PICK_SOURCES`), multi-sélection dans l'ordre des touchers, recherche sur les trois onglets,
+ * filtre par catégorie ; les exercices verrouillés (matériel 🔒, fente évitée 🦵) restent
+ * visibles, grisés, et ne peuvent pas être choisis.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,16 +81,20 @@ fun ExercisePickerSheet(
     onManageEquipment: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var tab by rememberSaveable { mutableStateOf(LibTab.EXOS) }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val selected: SnapshotStateList<String> = rememberSaveable(
         saver = listSaver(save = { it.toList() }, restore = { mutableStateListOf(*it.toTypedArray()) }),
     ) { mutableStateListOf() }
 
-    val categories = remember(library.exercises) { Catalog.categories(library.exercises) }
-    val groups = remember(library, query, category) {
-        Catalog.groupByCategory(Catalog.filter(library.exercises, library.equipment, query, category = category))
-    }
-    val lockedCount = library.exercises.count { !library.equipment.allows(it) }
+    val searching = query.isNotBlank()
+    val categories = remember(library, tab) { Catalog.categories(Catalog.forTab(library.all, tab)) }
+    val groups = remember(library, query, tab, category) { Catalog.pickerGroups(library.all, tab, query, category) }
+    // Comptes de `renderSheet` : sur les onglets affichés (les trois en recherche).
+    val shownTabs = if (searching) LibTab.entries else listOf(tab)
+    val inScope = remember(library, tab, searching) { library.all.filter { Catalog.tabOf(it) in shownTabs } }
+    val lockedCount = inScope.count { library.lockOf(it) == Lock.EQUIPMENT }
+    val lungeCount = inScope.count { library.lockOf(it) == Lock.LUNGE }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -97,21 +107,38 @@ fun ExercisePickerSheet(
                 Spacer(Modifier.height(12.dp))
                 SearchField(query, { query = it })
             }
-            CategoryChips(
-                categories = categories,
-                selected = category,
-                onSelect = { category = it },
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            )
+            // Sous la recherche, pour que le champ ne bouge pas quand les onglets disparaissent à la frappe.
+            if (!searching) {
+                LibTabRow(selected = tab, onSelect = { if (it != tab) { tab = it; category = null } })
+                CategoryChips(
+                    categories = categories,
+                    selected = category,
+                    onSelect = { category = it },
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
+                if (groups.isEmpty()) {
+                    item(key = "empty") {
+                        EmptyState(
+                            emoji = "🔎",
+                            title = stringResource(R.string.exercises_empty_title),
+                            message = stringResource(R.string.exercises_empty_message),
+                        )
+                    }
+                }
                 groups.forEach { group ->
-                    stickyHeader(key = "h_${group.category}") {
+                    stickyHeader(key = "h_${group.tab}_${group.category}") {
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                group.category,
+                                if (searching) {
+                                    stringResource(R.string.picker_search_group, stringResource(libTabLabel(group.tab)), group.category)
+                                } else {
+                                    group.category
+                                },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -119,14 +146,28 @@ fun ExercisePickerSheet(
                         }
                     }
                     items(group.exercises, key = { it.id }) { exo ->
-                        val locked = !library.equipment.allows(exo)
+                        val lock = library.lockOf(exo)
                         val order = selected.indexOf(exo.id)
                         PickerRow(
                             exercise = exo,
-                            locked = locked,
-                            lockLabel = exo.equip?.let { library.equipmentLabels[it] ?: it },
+                            lock = lock,
+                            lockLabel = when (lock) {
+                                Lock.EQUIPMENT -> exo.equip?.let { "🔒 " + (library.equipmentLabels[it] ?: it) }
+                                Lock.LUNGE -> stringResource(R.string.badge_lunge_locked)
+                                null -> null
+                            },
                             selectionNumber = if (order >= 0) order + 1 else null,
                             onToggle = { if (order >= 0) selected.remove(exo.id) else selected.add(exo.id) },
+                        )
+                    }
+                }
+                if (lungeCount > 0) {
+                    item(key = "lunges") {
+                        Text(
+                            pluralStringResource(R.plurals.picker_lunge_locked, lungeCount, lungeCount),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
                 }
@@ -167,13 +208,14 @@ fun ExercisePickerSheet(
 @Composable
 private fun PickerRow(
     exercise: Exercise,
-    locked: Boolean,
+    lock: Lock?,
     lockLabel: String?,
     selectionNumber: Int?,
     onToggle: () -> Unit,
 ) {
     val reduceMotion = LocalReduceMotion.current
     val isSelected = selectionNumber != null
+    val locked = lock != null
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0.9f,
         animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.5f),
@@ -205,19 +247,27 @@ private fun PickerRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Valeurs ajoutées à la séance (`toSessionExo`), puis muscles principaux.
                 val defaults = if (exercise.type == ExoType.TIME) {
                     stringResource(R.string.badge_default_time, exercise.sets, exercise.value)
                 } else {
                     stringResource(R.string.badge_default_reps, exercise.sets, exercise.value)
                 }
+                val extra = listOfNotNull(
+                    if (exercise.sides) stringResource(R.string.badge_sides) else null,
+                    exercise.muscles.takeIf { it.isNotEmpty() }?.let { "🎯 " + it.take(3).joinToString(" · ") },
+                ).joinToString(" · ")
+                val line = if (extra.isEmpty()) defaults else "$defaults · $extra"
                 Text(
-                    if (locked && lockLabel != null) "$defaults · 🔒 $lockLabel" else defaults,
+                    if (lockLabel != null) "$line · $lockLabel" else line,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                 )
             }
             when {
-                locked -> Text("🔒", style = MaterialTheme.typography.titleMedium)
+                locked -> Text(lockEmoji(lock), style = MaterialTheme.typography.titleMedium)
                 isSelected -> ResIcon(R.drawable.ic_check, stringResource(R.string.picker_selected), Modifier.size(24.dp))
             }
         }

@@ -192,7 +192,7 @@ private fun CustomExoEditorContent(
 
             // ---- Catégorie ----
             SectionTitle(stringResource(R.string.custom_category_label))
-            val categories = if (f.cat in CustomExoForm.CATEGORIES) CustomExoForm.CATEGORIES else CustomExoForm.CATEGORIES + f.cat
+            val categories = if (f.cat in state.categoryOptions) state.categoryOptions else state.categoryOptions + f.cat
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 categories.forEach { cat ->
                     FilterChip(selected = f.cat == cat, onClick = { actions?.setCategory(cat) }, label = { Text(cat) })
@@ -209,6 +209,26 @@ private fun CustomExoEditorContent(
                         shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
                     ) { Text(stringResource(label)) }
                 }
+            }
+
+            // ---- Mouvement (durée seulement) ----
+            if (isTime) {
+                SectionTitle(stringResource(R.string.custom_movement_label))
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(false to R.string.custom_bilateral, true to R.string.custom_unilateral).forEachIndexed { i, (value, label) ->
+                        SegmentedButton(
+                            selected = f.sides == value,
+                            onClick = { actions?.setSides(value) },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+                Text(
+                    stringResource(R.string.custom_unilateral_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
 
             // ---- Valeurs par défaut ----
@@ -250,9 +270,28 @@ private fun CustomExoEditorContent(
 
             // ---- Muscles ----
             SectionTitle(stringResource(R.string.custom_muscles_label))
-            if (f.muscles.isNotEmpty()) {
+            Text(
+                stringResource(R.string.custom_muscles_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            // Puces `MUSCLE_OPTIONS`, puis les muscles saisis librement (hors liste).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.muscleOptions.forEach { m ->
+                    val on = m in f.muscles
+                    FilterChip(
+                        selected = on,
+                        onClick = { actions?.toggleMuscle(m) },
+                        label = { Text(m) },
+                        enabled = on || f.muscles.size < CustomExoForm.MAX_MUSCLES,
+                    )
+                }
+            }
+            val others = f.muscles.withIndex().filter { it.value !in state.muscleOptions }
+            if (others.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    f.muscles.forEachIndexed { i, m ->
+                    others.forEach { (i, m) ->
                         InputChip(
                             selected = false,
                             onClick = { actions?.removeMuscle(i) },
@@ -268,7 +307,7 @@ private fun CustomExoEditorContent(
                 AddField(
                     value = muscleInput,
                     onValueChange = { muscleInput = it.take(CustomExoForm.MAX_MUSCLE_LEN) },
-                    label = stringResource(R.string.custom_muscle_add),
+                    label = stringResource(R.string.custom_muscle_other),
                     singleLine = true,
                     onAdd = { actions?.addMuscle(muscleInput); muscleInput = "" },
                 )

@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.ui.components.BadgeTone
@@ -170,13 +171,14 @@ private fun Body(state: UpdateState, actions: UpdateSheetActions) {
     }
 }
 
+/** Changelog Markdown rendu en texte (titres, puces, paragraphes), défilant au-delà de [maxHeight]. */
 @Composable
-private fun ChangelogText(body: String) {
+internal fun ChangelogText(body: String, maxHeight: Dp = 280.dp) {
     val lines = remember(body) { Changelog.parse(body) }
     if (lines.isEmpty()) return
     Column(
         Modifier
-            .heightIn(max = 280.dp)
+            .heightIn(max = maxHeight)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
@@ -63,6 +64,8 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     trailing: @Composable (() -> Unit)? = null,
+    /** Contenu sous la ligne (ex. boutons segmentés du thème). */
+    bottom: @Composable (() -> Unit)? = null,
 ) {
     val shape = position.shape()
     Surface(
@@ -71,17 +74,23 @@ fun SettingsRow(
         // Découpe avant le modificateur cliquable : l'ondulation suit les coins arrondis.
         modifier = Modifier.fillMaxWidth().clip(shape).then(modifier),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            EmojiBadge(emoji = emoji, seed = title, size = 44.dp)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                description?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EmojiBadge(emoji = emoji, seed = title, size = 44.dp)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    description?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                trailing?.let {
+                    Spacer(Modifier.width(12.dp))
+                    it()
                 }
             }
-            trailing?.let {
-                Spacer(Modifier.width(12.dp))
+            bottom?.let {
+                Spacer(Modifier.height(12.dp))
                 it()
             }
         }

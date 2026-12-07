@@ -4,6 +4,7 @@ import android.content.Context
 import com.karelisio.kalisto.domain.CustomExo
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.flex.FlexCatalog
 import com.karelisio.kalisto.domain.flex.FlexCounts
@@ -169,7 +170,7 @@ class ExerciseLibrary private constructor(private val file: LibraryFile, val def
         return Exercise(
             id = e.id, name = e.name, cat = cats[e.cat] ?: e.cat, icon = e.icon, type = ExoType.TIME,
             sets = d.sets, value = e.value, rest = d.rest, muscles = e.muscles, tips = e.tips, equip = e.equip,
-            sides = e.sides, lunge = e.lunge,
+            sides = e.sides, lunge = e.lunge, flex = if (kind == WARMUP) FlexKind.WARMUP else FlexKind.STRETCH,
         )
     }
 

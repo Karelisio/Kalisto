@@ -161,6 +161,13 @@ enum class ThemeMode(val code: String) {
     DARK("dark"),
     ;
 
+    /** `resolvedTheme` : thème sombre ou non, selon le choix et le réglage du système. */
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        LIGHT -> false
+        DARK -> true
+        SYSTEM -> systemDark
+    }
+
     companion object {
         fun fromCode(code: String?): ThemeMode = entries.firstOrNull { it.code == code } ?: SYSTEM
     }

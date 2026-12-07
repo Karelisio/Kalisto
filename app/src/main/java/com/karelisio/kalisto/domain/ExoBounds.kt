@@ -18,6 +18,9 @@ object ExoBounds {
     /** Valeur par défaut d'un nouvel exercice perso (`saveCustomExo` de la PWA). */
     fun defaultValue(type: ExoType): Int = if (type == ExoType.TIME) 30 else 12
 
+    /** Saisie directe de la valeur : minimum du stepper (5 s en durée) et maximum de `cleanExo`. */
+    fun valueRange(type: ExoType): IntRange = stepperMinValue(type)..VALUE.last
+
     fun stepSets(sets: Int, delta: Int): Int = (sets + delta).coerceIn(SETS)
     fun stepRest(rest: Int, delta: Int): Int = (rest + delta).coerceIn(REST)
     fun stepValue(value: Int, delta: Int, type: ExoType): Int =

@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.domain.Feeling
 import com.karelisio.kalisto.domain.Log
+import com.karelisio.kalisto.domain.Lunges
 import com.karelisio.kalisto.domain.flex.Flex
 import com.karelisio.kalisto.domain.progression.Progression
 import com.karelisio.kalisto.domain.progression.ProgressionSuggestion
@@ -39,6 +40,9 @@ sealed interface PlayerUi {
 
     /** Séance supprimée ou vide. */
     data object Missing : PlayerUi
+
+    /** Séance faite uniquement de fentes, toutes retirées par « Éviter les fentes ». */
+    data object OnlyLunges : PlayerUi
 
     data class Running(val state: PlayerState) : PlayerUi
 
@@ -77,7 +81,7 @@ class PlayerViewModel(
 
     val sessionId: String = savedState.toRoute<PlayerRoute>().sessionId
 
-    private val missing = MutableStateFlow(false)
+    private val missing = MutableStateFlow<PlayerUi?>(null)
     private val answers = MutableStateFlow<List<ReviewAnswer>?>(null)
     private val saving = MutableStateFlow(false)
     private val exits = Channel<Boolean>(Channel.BUFFERED)
@@ -106,7 +110,7 @@ class PlayerViewModel(
 
     val ui: StateFlow<PlayerUi> = combine(player.state, answers, missing, saving, leaving) { state, answers, missing, saving, leaving ->
         when {
-            missing -> PlayerUi.Missing
+            missing != null -> missing
             state == null || state.session.id != sessionId -> PlayerUi.Loading
             state.isFinished -> PlayerUi.Review(state, answers ?: state.answers, saving)
             else -> PlayerUi.Running(state)
@@ -135,13 +139,20 @@ class PlayerViewModel(
                 return@launch
             }
             val session = repository.sessions.first().firstOrNull { it.id == sessionId }
-            val played = session?.let {
-                // Échauffement et étirements automatiques : ajoutés à une COPIE, jamais enregistrés.
-                val settings = repository.settings.first()
-                val byId = exerciseIndex(repository.library.lookup(repository.customExos.first()))
+            val settings = repository.settings.first()
+            val byId = exerciseIndex(repository.library.lookup(repository.customExos.first()))
+            // « Éviter les fentes » : fentes retirées de la COPIE jouée (bilan, suivi et
+            // échauffement ne voient que ce qui est joué).
+            val main = session?.let { Lunges.filter(it, settings.avoidLunges, byId::get) }
+            if (session != null && session.exos.isNotEmpty() && main?.exos?.isEmpty() == true) {
+                missing.value = PlayerUi.OnlyLunges
+                return@launch
+            }
+            // Échauffement et étirements automatiques : ajoutés à une COPIE, jamais enregistrés.
+            val played = main?.let {
                 Flex.withFlex(it, repository.library.flexCatalog, settings, repository.equipment.first(), byId::get, random)
             }
-            if (played != null && player.start(played)) startService() else missing.value = true
+            if (played != null && player.start(played)) startService() else missing.value = PlayerUi.Missing
         }
     }
 
@@ -235,13 +246,21 @@ class PlayerViewModel(
         }
     }
 
-    /** « Appliquer » une progression suggérée : modifie la séance (pas l'entrée du suivi). */
+    /**
+     * « Appliquer » une progression suggérée : modifie la séance (pas l'entrée du suivi).
+     * [ProgressionSuggestion.exoIndex] désigne l'exercice joué ; si des fentes ont été retirées,
+     * l'exercice de la séance enregistrée est retrouvé par [Lunges.savedIndex].
+     */
     fun applyProgression(suggestion: ProgressionSuggestion) {
         if (suggestion.exoIndex in applied.value) return
+        val state = player.state.value ?: return
         viewModelScope.launch {
+            val saved = repository.sessions.first().firstOrNull { it.id == sessionId } ?: return@launch
+            val main = state.session.copy(exos = state.session.exos.filter { it.meta == null })
+            val savedIndex = Lunges.savedIndex(saved, main, suggestion.exoIndex) ?: return@launch
             val ok = repository.applyProgression(
                 sessionId = sessionId,
-                exoIndex = suggestion.exoIndex,
+                exoIndex = savedIndex,
                 expectedName = suggestion.exo.name,
                 expectedValue = suggestion.exo.value,
                 newValue = suggestion.newValue,

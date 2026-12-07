@@ -129,6 +129,13 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
         when (val u = ui) {
             PlayerUi.Loading -> Unit
             PlayerUi.Missing -> MissingContent(onBack = { exit(false) })
+            PlayerUi.OnlyLunges -> MissingContent(
+                onBack = { exit(false) },
+                emoji = "🦵",
+                title = R.string.player_only_lunges_title,
+                message = R.string.player_only_lunges_message,
+                onManageEquipment = onManageEquipment,
+            )
             is PlayerUi.Running -> RunningContent(
                 state = u.state,
                 viewModel = viewModel,
@@ -217,17 +224,26 @@ private fun RequestNotificationPermissionOnce() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MissingContent(onBack: () -> Unit) {
+private fun MissingContent(
+    onBack: () -> Unit,
+    emoji: String = "🤷",
+    title: Int = R.string.player_missing_title,
+    message: Int = R.string.player_missing_message,
+    onManageEquipment: (() -> Unit)? = null,
+) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.player_title)) }, navigationIcon = { BackButton(onBack) }) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            EmptyState(
-                emoji = "🤷",
-                title = stringResource(R.string.player_missing_title),
-                message = stringResource(R.string.player_missing_message),
-            )
+        Column(
+            Modifier.fillMaxSize().padding(padding),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            EmptyState(emoji = emoji, title = stringResource(title), message = stringResource(message))
+            if (onManageEquipment != null) {
+                FilledTonalButton(onClick = onManageEquipment) { Text(stringResource(R.string.action_manage_equipment)) }
+            }
         }
     }
 }

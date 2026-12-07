@@ -29,6 +29,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -59,6 +64,7 @@ import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoBounds
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.domain.SessionExo
 import com.karelisio.kalisto.domain.SessionMath
 import com.karelisio.kalisto.ui.LibraryUi
@@ -110,6 +116,8 @@ fun SessionEditorScreen(
         onMove = viewModel::move,
         onStep = viewModel::step,
         onSet = viewModel::set,
+        onType = viewModel::setType,
+        onSides = viewModel::setSides,
         onStart = onStart,
         onManageEquipment = onManageEquipment,
     )
@@ -137,6 +145,8 @@ private fun SessionEditorContent(
     onSet: (Long, ExoField, Int) -> Unit,
     onStart: (String) -> Unit,
     onManageEquipment: () -> Unit,
+    onType: (Long, ExoType) -> Unit = { _, _ -> },
+    onSides: (Long, Boolean) -> Unit = { _, _ -> },
 ) {
     val haptic = LocalHapticFeedback.current
     val listState = rememberLazyListState()
@@ -224,10 +234,15 @@ private fun SessionEditorContent(
             }
             items(state.exos, key = { it.key }) { draft ->
                 ReorderableItem(reorderState, key = draft.key) { isDragging ->
+                    val source = library.exercise(draft.exo.libId)
                     ExoEditorCard(
                         draft = draft,
                         dragging = isDragging,
-                        equipmentLabel = library.exercise(draft.exo.libId)?.equip?.let { library.equipmentLabels[it] ?: it },
+                        equipmentLabel = source?.equip?.let { library.equipmentLabels[it] ?: it },
+                        isWarmup = source?.flex == FlexKind.WARMUP,
+                        canHaveSides = draft.exo.type == ExoType.TIME || draft.exo.sides == true || source?.sides == true,
+                        onType = { onType(draft.key, it) },
+                        onSides = { onSides(draft.key, it) },
                         onTips = { tipsFor = draft.exo },
                         onRemove = { onRemove(draft.key) },
                         onStep = { field, dir -> onStep(draft.key, field, dir) },
@@ -289,8 +304,8 @@ private fun SessionEditorContent(
         val (title, range) = when (edit.field) {
             ExoField.SETS -> stringResource(R.string.stepper_sets) to ExoBounds.SETS
             ExoField.VALUE -> {
-                val type = state.exos.firstOrNull { it.key == edit.key }?.exo?.type
-                stringResource(if (type == ExoType.TIME) R.string.stepper_seconds else R.string.stepper_reps) to ExoBounds.VALUE
+                val type = state.exos.firstOrNull { it.key == edit.key }?.exo?.type ?: ExoType.REPS
+                stringResource(if (type == ExoType.TIME) R.string.stepper_seconds else R.string.stepper_reps) to ExoBounds.valueRange(type)
             }
             ExoField.REST -> stringResource(R.string.stepper_rest) to ExoBounds.REST
         }
@@ -311,6 +326,10 @@ private fun ReorderableCollectionItemScope.ExoEditorCard(
     draft: DraftExo,
     dragging: Boolean,
     equipmentLabel: String?,
+    isWarmup: Boolean,
+    canHaveSides: Boolean,
+    onType: (ExoType) -> Unit,
+    onSides: (Boolean) -> Unit,
     onTips: () -> Unit,
     onRemove: () -> Unit,
     onStep: (ExoField, Int) -> Unit,
@@ -360,6 +379,40 @@ private fun ReorderableCollectionItemScope.ExoEditorCard(
                 }
                 IconButton(onClick = onRemove) {
                     ResIcon(R.drawable.ic_close, stringResource(R.string.editor_remove, e.name))
+                }
+            }
+            if (isWarmup || canHaveSides) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                ) {
+                    if (isWarmup) {
+                        // Échauffement : en durée ou en répétitions (`data-set-exo-type`).
+                        SingleChoiceSegmentedButtonRow {
+                            listOf(ExoType.TIME to R.string.editor_type_time, ExoType.REPS to R.string.editor_type_reps).forEachIndexed { i, (type, label) ->
+                                SegmentedButton(
+                                    selected = e.type == type,
+                                    onClick = { onType(type) },
+                                    shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
+                                ) { Text(stringResource(label)) }
+                            }
+                        }
+                    }
+                    if (canHaveSides) {
+                        val on = e.sides == true
+                        FilterChip(
+                            selected = on,
+                            onClick = { onSides(!on) },
+                            label = { Text(stringResource(R.string.editor_sides)) },
+                            leadingIcon = if (on) {
+                                { ResIcon(R.drawable.ic_check, null, Modifier.size(FilterChipDefaults.IconSize)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))

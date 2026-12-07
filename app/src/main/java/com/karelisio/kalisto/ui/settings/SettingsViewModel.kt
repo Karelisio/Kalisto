@@ -7,6 +7,7 @@ import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.EquipmentKeys
 import com.karelisio.kalisto.domain.Settings
 import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.ThemeMode
 import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.domain.owns
 import com.karelisio.kalisto.health.HealthConnectManager
@@ -55,6 +56,7 @@ class SettingsViewModel(
     fun setTts(on: Boolean) = update { it.copy(tts = on) }
     fun setSoundProfile(profile: SoundProfile) = update { it.copy(soundProfile = profile) }
     fun preview(profile: SoundProfile) = previewSound(profile)
+    fun setTheme(mode: ThemeMode) = update { it.copy(theme = mode) }
     fun setWarmup(on: Boolean) = update { it.copy(warmup = on) }
     fun setWarmupMode(mode: WarmupMode) = update { it.copy(warmupMode = mode) }
 

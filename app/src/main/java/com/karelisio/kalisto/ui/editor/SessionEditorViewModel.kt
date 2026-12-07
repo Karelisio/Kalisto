@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.domain.ExoBounds
+import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
+import com.karelisio.kalisto.domain.withFlexType
 import com.karelisio.kalisto.ui.LibraryUi
 import com.karelisio.kalisto.ui.libraryUi
 import com.karelisio.kalisto.ui.navigation.SessionEditorRoute
@@ -107,14 +109,26 @@ class SessionEditorViewModel(
         }
     }
 
-    /** Saisie directe, bornée comme `cleanExo` (1-99, 1-9999, 0-3600). */
+    /** Saisie directe, bornée comme `cleanExo` (1-99, 1-9999, 0-3600) et le stepper (≥ 5 s en durée). */
     fun set(key: Long, field: ExoField, value: Int) = updateExo(key) { e ->
         when (field) {
             ExoField.SETS -> e.copy(sets = value.coerceIn(ExoBounds.SETS))
-            ExoField.VALUE -> e.copy(value = value.coerceIn(ExoBounds.VALUE))
+            ExoField.VALUE -> e.copy(value = value.coerceIn(ExoBounds.valueRange(e.type)))
             ExoField.REST -> e.copy(rest = value.coerceIn(ExoBounds.REST))
         }
     }
+
+    /**
+     * « ⏱ Durée / 🔁 Reps » d'un échauffement : durée de référence de la bibliothèque, ou
+     * `FLEX_DEFAULT_REPS` répétitions.
+     */
+    fun setType(key: Long, type: ExoType) = updateExo(key) { e ->
+        val lib = library.value
+        e.withFlexType(type, lib.exercise(e.libId), lib.flexDefaultReps)
+    }
+
+    /** Unilatéral (un côté puis l'autre), repris de l'exercice source à l'ajout. */
+    fun setSides(key: Long, sides: Boolean) = updateExo(key) { it.copy(sides = sides) }
 
     fun save() {
         val s = _state.value

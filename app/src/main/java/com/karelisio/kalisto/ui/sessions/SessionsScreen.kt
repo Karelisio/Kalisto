@@ -76,6 +76,8 @@ import com.karelisio.kalisto.ui.navigation.sharedSessionBounds
 import com.karelisio.kalisto.ui.theme.KalistoTheme
 import com.karelisio.kalisto.ui.transfer.ImportUndoBanner
 import com.karelisio.kalisto.ui.transfer.ImportUndoMessages
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /** Onglet Séances : cartes (durée, séries, muscles), création, suppression annulable. */
 @Composable
@@ -113,6 +115,9 @@ fun SessionsScreen(
         onOpen = onOpen,
         onStart = onStart,
         onDelete = viewModel::delete,
+        onDragMove = viewModel::dragMove,
+        onDragEnd = viewModel::dragEnd,
+        onMoveBy = viewModel::moveBy,
         onWarmupChange = viewModel::setWarmup,
         onWarmupModeChange = viewModel::setWarmupMode,
     )
@@ -128,6 +133,9 @@ private fun SessionsContent(
     onOpen: (String) -> Unit,
     onStart: (String) -> Unit,
     onDelete: (String) -> Unit,
+    onDragMove: (String, String) -> Unit = { _, _ -> },
+    onDragEnd: (String) -> Unit = {},
+    onMoveBy: (String, Int) -> Unit = { _, _ -> },
     onWarmupChange: (Boolean) -> Unit = {},
     onWarmupModeChange: (WarmupMode) -> Unit = {},
 ) {
@@ -137,6 +145,14 @@ private fun SessionsContent(
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
+    val haptic = LocalHapticFeedback.current
+    // Glisser-réordonner (poignée de chaque carte) ; l'ordre est enregistré au lâcher.
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        val fromId = from.key as? String ?: return@rememberReorderableLazyListState
+        val toId = to.key as? String ?: return@rememberReorderableLazyListState
+        onDragMove(fromId, toId)
+        haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+    }
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     val tracker = rememberCascadeTracker()
     Scaffold(
@@ -191,14 +207,32 @@ private fun SessionsContent(
                     WarmupChip(state.warmup, state.warmupMode, onClick = { warmupSheet = true }, modifier = Modifier.animateItem())
                 }
                 itemsIndexed(state.cards, key = { _, c -> c.session.id }) { index, card ->
-                    CascadeItem(key = card.session.id, index = index, tracker = tracker, modifier = Modifier.animateItem()) {
-                        SwipeableSessionCard(
-                            card = card,
-                            index = index,
-                            onOpen = { onOpen(card.session.id) },
-                            onStart = { onStart(card.session.id) },
-                            onDelete = { onDelete(card.session.id) },
+                    val id = card.session.id
+                    ReorderableItem(reorderState, key = id) { dragging ->
+                        val handle = Modifier.draggableHandle(
+                            onDragStarted = { haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+                            onDragStopped = {
+                                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                onDragEnd(id)
+                            },
                         )
+                        CascadeItem(key = id, index = index, tracker = tracker) {
+                            SwipeableSessionCard(
+                                card = card,
+                                index = index,
+                                onOpen = { onOpen(id) },
+                                onStart = { onStart(id) },
+                                onDelete = { onDelete(id) },
+                                dragHandle = {
+                                    IconButton(onClick = {}, modifier = handle) {
+                                        ResIcon(R.drawable.ic_drag_handle, stringResource(R.string.session_reorder, card.session.name))
+                                    }
+                                },
+                                dragging = dragging,
+                                onMoveUp = if (index > 0) { { onMoveBy(id, -1) } } else null,
+                                onMoveDown = if (index < state.cards.lastIndex) { { onMoveBy(id, 1) } } else null,
+                            )
+                        }
                     }
                 }
             }
@@ -215,6 +249,10 @@ private fun SwipeableSessionCard(
     onOpen: () -> Unit,
     onStart: () -> Unit,
     onDelete: () -> Unit,
+    dragHandle: (@Composable () -> Unit)? = null,
+    dragging: Boolean = false,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
 ) {
     val haptic = LocalHapticFeedback.current
     val dismissState = rememberSwipeToDismissBoxState()
@@ -250,7 +288,10 @@ private fun SwipeableSessionCard(
             }
         },
     ) {
-        SessionCard(card = card, index = index, onOpen = onOpen, onStart = onStart, onDelete = onDelete)
+        SessionCard(
+            card = card, index = index, onOpen = onOpen, onStart = onStart, onDelete = onDelete,
+            dragHandle = dragHandle, dragging = dragging, onMoveUp = onMoveUp, onMoveDown = onMoveDown,
+        )
     }
 }
 
@@ -263,6 +304,11 @@ fun SessionCard(
     onStart: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Poignée du glisser-réordonner (null = pas de poignée). */
+    dragHandle: (@Composable () -> Unit)? = null,
+    dragging: Boolean = false,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
 ) {
     val s = card.session
     val shape = MaterialTheme.shapes.extraLarge
@@ -270,7 +316,10 @@ fun SessionCard(
     Card(
         onClick = onOpen,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(
+            containerColor = if (dragging) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 8.dp else 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .sharedSessionBounds(sessionSharedKey(s.id), shape),
@@ -301,6 +350,7 @@ fun SessionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                dragHandle?.invoke()
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         ResIcon(R.drawable.ic_more_vert, stringResource(R.string.action_more))
@@ -311,6 +361,20 @@ fun SessionCard(
                             leadingIcon = { ResIcon(R.drawable.ic_edit, null) },
                             onClick = { menuOpen = false; onOpen() },
                         )
+                        onMoveUp?.let { up ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.session_move_up)) },
+                                leadingIcon = { Text("↑") },
+                                onClick = { menuOpen = false; up() },
+                            )
+                        }
+                        onMoveDown?.let { down ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.session_move_down)) },
+                                leadingIcon = { Text("↓") },
+                                onClick = { menuOpen = false; down() },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_delete)) },
                             leadingIcon = { ResIcon(R.drawable.ic_delete, null) },

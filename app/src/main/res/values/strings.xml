@@ -147,7 +147,6 @@
     <string name="custom_type_time">Durée (temps)</string>
     <string name="custom_defaults_label">Valeurs par défaut</string>
     <string name="custom_muscles_label">Muscles</string>
-    <string name="custom_muscle_add">Ajouter un muscle</string>
     <string name="custom_tips_label">Conseils</string>
     <string name="custom_tip_add">Ajouter un conseil</string>
     <string name="custom_equipment_label">Matériel requis</string>
@@ -538,4 +537,50 @@
     </plurals>
     <string name="widget_preview_streak">12</string>
     <string name="widget_preview_session">💪 Haut du corps</string>
+
+    <!-- Jalon 11 : bibliothèque à 3 onglets, sélecteur, fentes, thème, nouveautés -->
+    <string name="lib_tab_warmup">🔥 Échauffement</string>
+    <string name="lib_tab_exos">💪 Exercices</string>
+    <string name="lib_tab_stretch">🧘 Étirements</string>
+    <string name="lib_warmup_intro">Mouvements dynamiques à faire avant l’effort. L’appli en choisit automatiquement selon les muscles de ta séance ; tu peux aussi les consulter ici, ou les ajouter à une séance depuis l’éditeur.</string>
+    <string name="lib_stretch_intro">Étirements statiques de fin de séance : garde chaque position sans à-coups, jusqu’à la sensation d’étirement, jamais à la douleur. Tu peux aussi les ajouter à une séance depuis l’éditeur.</string>
+    <string name="badge_lunge">🦵 fente</string>
+    <string name="badge_sides">↔ unilatéral</string>
+    <string name="badge_lunge_locked">🦵 Désactivé (genoux)</string>
+    <string name="badge_flex_warmup">%1$d s · dynamique</string>
+    <string name="badge_flex_stretch">%1$d s de maintien</string>
+    <string name="picker_search_group">%1$s · %2$s</string>
+    <plurals name="picker_lunge_locked">
+        <item quantity="one">🦵 %d exercice en fente désactivé (option « Éviter les fentes »).</item>
+        <item quantity="many">🦵 %d exercices en fente désactivés (option « Éviter les fentes »).</item>
+        <item quantity="other">🦵 %d exercices en fente désactivés (option « Éviter les fentes »).</item>
+    </plurals>
+    <string name="editor_type_time">⏱ Durée</string>
+    <string name="editor_type_reps">🔁 Reps</string>
+    <string name="editor_sides">↔ Un côté puis l’autre</string>
+    <string name="custom_muscles_hint">Sert à afficher les muscles travaillés de tes séances et à cibler l’échauffement et les étirements automatiques.</string>
+    <string name="custom_movement_label">Mouvement</string>
+    <string name="custom_bilateral">Bilatéral</string>
+    <string name="custom_unilateral">Unilatéral</string>
+    <string name="custom_unilateral_desc">Unilatéral : pause et bip pour changer de côté à la moitié du temps.</string>
+    <string name="custom_muscle_other">Autre muscle</string>
+    <string name="equipment_lunges">Éviter les fentes</string>
+    <string name="equipment_lunges_desc">Désactive les fentes (exercices, échauffement, étirements) en cas de gêne au genou.</string>
+    <string name="player_only_lunges_title">Uniquement des fentes</string>
+    <string name="player_only_lunges_message">Cette séance ne contient que des fentes, désactivées par l’option « Éviter les fentes » de Mon équipement.</string>
+    <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">⚙️ Système</string>
+    <string name="theme_light">☀️ Clair</string>
+    <string name="theme_dark">🌙 Sombre</string>
+    <string name="settings_whats_new">Nouveautés</string>
+    <string name="settings_whats_new_desc">Ce qui a changé dans la version %1$s</string>
+    <string name="whats_new_title">✨ Nouveautés</string>
+    <string name="whats_new_intro_auto">L’application vient d’être mise à jour en version %1$s. Voici ce qui a changé.</string>
+    <string name="whats_new_intro">Tu es en version %1$s.</string>
+    <string name="whats_new_empty">Pas de notes pour cette version.</string>
+    <string name="whats_new_ok">C’est noté</string>
+    <string name="session_move_up">Monter</string>
+    <string name="session_move_down">Descendre</string>
+    <string name="session_reorder">Déplacer %1$s</string>
 </resources>

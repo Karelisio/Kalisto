@@ -6,9 +6,13 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 
 ## Fonctionnalités
 
-- **Séances** : 6 séances par défaut, création et édition (glisser pour réordonner), durée
-  estimée et muscles travaillés ; bibliothèque de 43 exercices avec fiches conseils (plus
-  30 échauffements et 20 étirements), exercices perso, équipement qui filtre la bibliothèque.
+- **Séances** : 6 séances par défaut, création et édition (glisser pour réordonner les exercices
+  comme les séances), durée estimée et muscles travaillés.
+- **Bibliothèque à 3 onglets** (🔥 Échauffement · 💪 Exercices · 🧘 Étirements) : 43 exercices,
+  30 échauffements et 20 étirements avec fiches conseils, recherche sans accents, badges
+  unilatéral / fente / matériel ; tous ajoutables à une séance (échauffement en durée ou en
+  répétitions) ; exercices perso (catégorie, muscles, unilatéral) ; équipement et option
+  « Éviter les fentes » (gêne au genou) qui filtrent la bibliothèque et les séances jouées.
 - **Échauffement et étirements automatiques** (Court ~3 min / Long ~7 min) choisis selon les
   muscles de la séance et l'équipement, inclus dans la durée estimée.
 - **Lecteur** lisible de loin : anneau qui se vide en continu et pulse sur les 3 dernières
@@ -23,7 +27,8 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 - **Rappels** d'entraînement, **Health Connect** (facultatif), transfert depuis la version web
   (iPhone) et l'appli Android « material-design » sans perte, import / export, mises à jour
   dans l'appli.
-- Couleurs dynamiques (Android 12+), mode sombre, animations désactivées si « Supprimer les
+- Couleurs dynamiques (Android 12+), thème clair / sombre / système (**Réglages → Thème**),
+  « ✨ Nouveautés » après chaque mise à jour, animations désactivées si « Supprimer les
   animations » est activé dans l'accessibilité d'Android.
 
 ## Installation (proches)

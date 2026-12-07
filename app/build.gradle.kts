@@ -107,6 +107,36 @@ android {
     }
 }
 
+/**
+ * CHANGELOG.md du dépôt embarqué en asset (feuille « ✨ Nouveautés ») : copié dans un dossier
+ * généré, ajouté aux assets de chaque variante (pas de copie à maintenir à la main).
+ */
+abstract class CopyChangelogAsset : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val changelog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile
+        dir.mkdirs()
+        changelog.get().asFile.copyTo(dir.resolve("CHANGELOG.md"), overwrite = true)
+    }
+}
+
+val copyChangelogAsset = tasks.register<CopyChangelogAsset>("copyChangelogAsset") {
+    changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyChangelogAsset, CopyChangelogAsset::outputDir)
+    }
+}
+
 // Schémas Room exportés (commités) : base des futures migrations testées.
 room3 {
     schemaDirectory("$projectDir/schemas")

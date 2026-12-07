@@ -93,6 +93,7 @@ import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.TrackingScreen
 import com.karelisio.kalisto.ui.transfer.ImportScreen
 import com.karelisio.kalisto.ui.update.UpdateSheet
+import com.karelisio.kalisto.ui.update.WhatsNewSheet
 import com.karelisio.kalisto.ui.update.UpdateSheetActions
 import com.karelisio.kalisto.update.AppVersion
 import com.karelisio.kalisto.update.UpdateCheckResult
@@ -153,6 +154,9 @@ fun KalistoRoot(
     onOpenPlayerHandled: () -> Unit = {},
     reminderNav: ReminderNav? = null,
     onReminderNavHandled: () -> Unit = {},
+    whatsNewAuto: Boolean = false,
+    onWhatsNewDismissed: () -> Unit = {},
+    whatsNewNotes: () -> String? = { null },
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -260,6 +264,21 @@ fun KalistoRoot(
         }
     }
 
+    // « ✨ Nouveautés » : d'elles-mêmes après une mise à jour, ou depuis les Réglages.
+    var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
+    if ((whatsNewAuto || whatsNewOpen) && !currentDestination.defersUpdateSheet()) {
+        val notes = remember { whatsNewNotes() }
+        WhatsNewSheet(
+            version = appVersion.toString(),
+            notes = notes,
+            auto = whatsNewAuto && !whatsNewOpen,
+            onDismiss = {
+                whatsNewOpen = false
+                onWhatsNewDismissed()
+            },
+        )
+    }
+
     SharedTransitionLayout {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
             Scaffold(
@@ -364,6 +383,7 @@ fun KalistoRoot(
                                     onOpenReminders = { navController.navigate(RemindersRoute) },
                                     onReplayOnboarding = { navController.navigate(OnboardingRoute) { launchSingleTop = true } },
                                     onCheckUpdate = { updates?.checkNow() },
+                                    onWhatsNew = { whatsNewOpen = true },
                                 ),
                             )
                         }

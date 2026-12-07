@@ -21,17 +21,17 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
 - `KalistoApp` → `AppContainer` (DI manuelle, UNIQUE détenteur du DataStore `preferences`) :
   `repository`, `library`, `player`, `importInbox`, `updates`, `reminders`, `health`, `viewModelFactory`.
-- `domain/` pur (`stats/`, `progression/` par `sessionName`, `flex/` échauffement auto à hasard injecté) ; `library/` ;
-  `exchange/` format PWA (`Clean` = port exact) ; `data/` `KalistoRepository` (suivi : position + entrée).
+- `domain/` pur (`Catalog` 3 onglets `LibTab`/`Lock`, `Lunges`, `stats/`, `progression/` par `sessionName`, `flex/`
+  à hasard injecté) ; `library/` ; `exchange/` (`Clean` = port exact) ; `data/` `KalistoRepository` (`moveSession`).
 - `reminders/` : `ReminderSchedule` pur → `ReminderScheduler` (setAlarmClock / repli) → `ReminderReceiver`
   (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager` ;
   `widget/` : `WidgetData` pur → `KalistoWidget` Glance (rafraîchi par `AppContainer.syncWidgets`).
-- `player/engine/` moteur pur (côtés, Rep max, étapes `meta` hors bilan) ; `player/sound/` `BeepSynth` pur → `BeepPlayer` ;
-  `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`. Flex ajouté en copie par `PlayerViewModel`.
+- `player/engine/` moteur pur (côtés, Rep max, `meta` hors bilan), `sound/BeepSynth` ; `SessionPlayer`, `PlayerService`.
+  Copie jouée (`PlayerViewModel`) : `Lunges.filter` puis `Flex.withFlex` ; progression remappée par `Lunges.savedIndex`.
 - `transfer/` : `ImportIntents.parse` (pur : `kalisto://import` + extra ou `?payload=`, VIEW/SEND) → `ImportInbox`
-  → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`. `update/` : purs + `UpdateManager` → PackageInstaller.
-- `permissions/AppPermission` : liste lue par l'onboarding et l'écran Autorisations (relue à ON_RESUME,
-  + `refresh`). `ui/<ecran>/` écran + ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
+  → `ImportRoute` ; `ImportReader`, `DataExport`. `update/` : purs (`WhatsNew`, `Changelog.section` sur CHANGELOG.md
+  copié en asset par la tâche `copyChangelogAsset`) + `UpdateManager`. Thème : `ThemeMode.isDark` → `MainActivity`.
+- `permissions/AppPermission` (relue à ON_RESUME) ; `ui/<ecran>/` écran + ViewModel (`toRoute`), `ui/navigation/`, `ui/components/`.
 - Tests JVM purs + Robolectric (`ui/AppSmokeTest`, `ui/TransferFlowTest`, `KalistoMigrationTest`) ; `testTag`.
   Animations : états lus au dessin (`drawWithCache`, `graphicsLayer {}`), infinies via `withInfiniteAnimationFrameNanos`.
 ## Format d'échange (PWA web `main` + appli Android `material-design`, la référence)

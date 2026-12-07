@@ -37,7 +37,8 @@ object SessionReview {
 
     /**
      * Séance et réponses sans l'échauffement ni les étirements automatiques (`!e.meta`) : ce que
-     * le bilan affiche et enregistre. Les index retrouvent ceux de la séance enregistrée.
+     * le bilan affiche et enregistre. Si des fentes ont été retirées de la copie jouée, l'index
+     * dans la séance enregistrée se retrouve par [com.karelisio.kalisto.domain.Lunges.savedIndex].
      */
     fun withoutFlex(session: Session, answers: List<ReviewAnswer>): Pair<Session, List<ReviewAnswer>> {
         require(answers.size == session.exos.size) { "une réponse par exercice" }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.domain.Catalog
 import com.karelisio.kalisto.domain.CustomExo
+import com.karelisio.kalisto.domain.LibTab
 import com.karelisio.kalisto.ui.LibraryUi
 import com.karelisio.kalisto.ui.libraryUi
 import kotlinx.coroutines.channels.Channel
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ExerciseFilters(
+    /** Onglet affiché (`LIB_TABS`) ; la recherche et les catégories portent sur cet onglet. */
+    val tab: LibTab = LibTab.EXOS,
     val query: String = "",
     val onlyAvailable: Boolean = false,
     val category: String? = null,
@@ -38,12 +41,13 @@ class ExercisesViewModel(private val repository: KalistoRepository) : ViewModel(
     private val filters = MutableStateFlow(ExerciseFilters())
 
     val state: StateFlow<ExercisesUiState> = combine(repository.libraryUi(), filters) { lib, f ->
-        val visible = Catalog.filter(lib.exercises, lib.equipment, f.query, f.onlyAvailable, f.category)
+        val inTab = Catalog.forTab(lib.all, f.tab)
+        val visible = Catalog.filter(inTab, lib.equipment, f.query, f.onlyAvailable, f.category, lib.avoidLunges)
         ExercisesUiState(
             loading = false,
             library = lib,
             filters = f,
-            categories = Catalog.categories(lib.exercises),
+            categories = Catalog.categories(inTab),
             groups = Catalog.groupByCategory(visible),
             total = visible.size,
         )
@@ -52,6 +56,8 @@ class ExercisesViewModel(private val repository: KalistoRepository) : ViewModel(
     private val deletions = Channel<KalistoRepository.Removed<CustomExo>>(Channel.BUFFERED)
     val deleted: Flow<KalistoRepository.Removed<CustomExo>> = deletions.receiveAsFlow()
 
+    /** Changer d'onglet garde la recherche (comme `libSearch`) mais remet « Toutes » les catégories. */
+    fun setTab(tab: LibTab) = filters.update { if (it.tab == tab) it else it.copy(tab = tab, category = null) }
     fun setQuery(q: String) = filters.update { it.copy(query = q) }
     fun setOnlyAvailable(on: Boolean) = filters.update { it.copy(onlyAvailable = on) }
     fun setCategory(cat: String?) = filters.update { it.copy(category = cat) }

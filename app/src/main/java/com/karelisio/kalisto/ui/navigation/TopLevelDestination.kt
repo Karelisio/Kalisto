@@ -36,6 +36,9 @@ import kotlin.reflect.KClass
 /** Autorisations de l'appli (Réglages). */
 @Serializable data object PermissionsRoute
 
+/** Rappels d'entraînement (Réglages). */
+@Serializable data object RemindersRoute
+
 /** Les 5 onglets de la barre de navigation. */
 enum class TopLevelDestination(
     val route: Any,

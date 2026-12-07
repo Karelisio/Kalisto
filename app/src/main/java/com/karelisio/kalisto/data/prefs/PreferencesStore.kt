@@ -7,11 +7,13 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.reminders.ReminderSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -54,6 +56,25 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         store.edit { it[UPDATE_IGNORED] = tag }
     }
 
+    /** Rappels d'entraînement (jours, heure, activés). */
+    val reminders: Flow<ReminderSettings> = store.data.map { it.reminders() }
+
+    suspend fun setReminders(settings: ReminderSettings) {
+        store.edit {
+            it[REMINDER_ENABLED] = settings.enabled
+            it[REMINDER_DAYS] = ReminderSettings.encodeDays(settings.days)
+            it[REMINDER_HOUR] = settings.hour
+            it[REMINDER_MINUTE] = settings.minute
+        }
+    }
+
+    /** Envoi des séances enregistrées vers Health Connect (désactivé par défaut). */
+    val healthConnectEnabled: Flow<Boolean> = store.data.map { it[HEALTH_CONNECT] ?: false }
+
+    suspend fun setHealthConnectEnabled(enabled: Boolean) {
+        store.edit { it[HEALTH_CONNECT] = enabled }
+    }
+
     suspend fun current(): Preferences = store.data.first()
 
     suspend fun isInitialized(): Boolean = current()[INITIALIZED] ?: false
@@ -90,6 +111,21 @@ class PreferencesStore(private val store: DataStore<Preferences>) {
         private val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
         private val UPDATE_LAST_CHECK = longPreferencesKey("updateLastCheck")
         private val UPDATE_IGNORED = stringPreferencesKey("updateIgnoredTag")
+        private val REMINDER_ENABLED = booleanPreferencesKey("reminderEnabled")
+        private val REMINDER_DAYS = stringPreferencesKey("reminderDays")
+        private val REMINDER_HOUR = intPreferencesKey("reminderHour")
+        private val REMINDER_MINUTE = intPreferencesKey("reminderMinute")
+        private val HEALTH_CONNECT = booleanPreferencesKey("healthConnectEnabled")
+
+        fun Preferences.reminders(): ReminderSettings {
+            val d = ReminderSettings()
+            return ReminderSettings(
+                enabled = this[REMINDER_ENABLED] ?: d.enabled,
+                days = this[REMINDER_DAYS]?.let(ReminderSettings::decodeDays) ?: d.days,
+                hour = (this[REMINDER_HOUR] ?: d.hour).coerceIn(0, 23),
+                minute = (this[REMINDER_MINUTE] ?: d.minute).coerceIn(0, 59),
+            )
+        }
 
         fun Preferences.settings(): Settings {
             val d = Settings()

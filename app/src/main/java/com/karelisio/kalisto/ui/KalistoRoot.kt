@@ -73,6 +73,7 @@ import com.karelisio.kalisto.ui.navigation.PermissionsRoute
 import com.karelisio.kalisto.ui.navigation.LocalNavAnimatedVisibilityScope
 import com.karelisio.kalisto.ui.navigation.LocalSharedTransitionScope
 import com.karelisio.kalisto.ui.navigation.PlayerRoute
+import com.karelisio.kalisto.ui.navigation.RemindersRoute
 import com.karelisio.kalisto.ui.navigation.SessionEditorRoute
 import com.karelisio.kalisto.ui.navigation.SessionsRoute
 import com.karelisio.kalisto.ui.navigation.SettingsRoute
@@ -83,6 +84,7 @@ import com.karelisio.kalisto.ui.onboarding.OnboardingScreen
 import com.karelisio.kalisto.ui.permissions.PermissionsScreen
 import com.karelisio.kalisto.ui.permissions.openSettings
 import com.karelisio.kalisto.ui.player.PlayerScreen
+import com.karelisio.kalisto.ui.reminders.RemindersScreen
 import com.karelisio.kalisto.ui.sessions.SessionsScreen
 import com.karelisio.kalisto.ui.settings.SettingsActions
 import com.karelisio.kalisto.ui.settings.SettingsScreen
@@ -97,12 +99,19 @@ import com.karelisio.kalisto.update.UpdateCheckResult
 import com.karelisio.kalisto.update.UpdateManager
 import kotlinx.coroutines.launch
 
+/** Navigation demandée par un rappel (notification). */
+sealed interface ReminderNav {
+    data object OpenSessions : ReminderNav
+    data class StartSession(val sessionId: String) : ReminderNav
+}
+
 private fun NavDestination?.isTopLevel(): Boolean =
     this?.hierarchy?.any { d -> TopLevelDestination.entries.any { d.hasRoute(it.routeClass) } } == true
 
 /** Écrans empilés qui glissent latéralement (les autres utilisent la transformation de conteneur). */
 private fun NavDestination.slides(): Boolean =
-    hasRoute(EquipmentRoute::class) || hasRoute(CustomExoEditorRoute::class) || hasRoute(ImportRoute::class) || hasRoute(PermissionsRoute::class)
+    hasRoute(EquipmentRoute::class) || hasRoute(CustomExoEditorRoute::class) || hasRoute(ImportRoute::class) || hasRoute(PermissionsRoute::class) ||
+        hasRoute(RemindersRoute::class)
 
 /** Écrans où la feuille de mise à jour attend (séance en cours, présentation, import). */
 private fun NavDestination?.defersUpdateSheet(): Boolean =
@@ -142,6 +151,8 @@ fun KalistoRoot(
     updates: UpdateManager? = null,
     openPlayerSessionId: String? = null,
     onOpenPlayerHandled: () -> Unit = {},
+    reminderNav: ReminderNav? = null,
+    onReminderNavHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -171,6 +182,20 @@ fun KalistoRoot(
             navController.navigate(PlayerRoute(id)) { launchSingleTop = true }
         }
         onOpenPlayerHandled()
+    }
+
+    LaunchedEffect(reminderNav, currentDestination) {
+        val nav = reminderNav ?: return@LaunchedEffect
+        if (currentDestination == null) return@LaunchedEffect
+        when (nav) {
+            ReminderNav.OpenSessions -> if (!currentDestination.hasRoute(PlayerRoute::class)) {
+                navController.openTab(TopLevelDestination.Sessions)
+            }
+            is ReminderNav.StartSession -> if (!currentDestination.hasRoute(PlayerRoute::class)) {
+                navController.navigate(PlayerRoute(nav.sessionId)) { launchSingleTop = true }
+            }
+        }
+        onReminderNavHandled()
     }
 
     /** Après « Enregistrer dans le suivi » : confirmation, avec accès direct au suivi. */
@@ -326,7 +351,7 @@ fun KalistoRoot(
                         }
                     }
                     composable<TrackingRoute> { Provide(this) { TrackingScreen(viewModel = viewModel(factory = viewModelFactory)) } }
-                    composable<StatsRoute> { Provide(this) { StatsScreen() } }
+                    composable<StatsRoute> { Provide(this) { StatsScreen(viewModel = viewModel(factory = viewModelFactory)) } }
                     composable<SettingsRoute> {
                         Provide(this) {
                             SettingsScreen(
@@ -336,6 +361,7 @@ fun KalistoRoot(
                                     onOpenEquipment = { navController.navigate(EquipmentRoute) },
                                     onImport = { navController.navigate(ImportRoute) { launchSingleTop = true } },
                                     onOpenPermissions = { navController.navigate(PermissionsRoute) },
+                                    onOpenReminders = { navController.navigate(RemindersRoute) },
                                     onReplayOnboarding = { navController.navigate(OnboardingRoute) { launchSingleTop = true } },
                                     onCheckUpdate = { updates?.checkNow() },
                                 ),
@@ -373,6 +399,11 @@ fun KalistoRoot(
                     }
                     composable<PermissionsRoute> { entry ->
                         Provide(this) { PermissionsScreen(onBack = { navController.popFrom(entry) }) }
+                    }
+                    composable<RemindersRoute> { entry ->
+                        Provide(this) {
+                            RemindersScreen(viewModel = viewModel(factory = viewModelFactory), onBack = { navController.popFrom(entry) })
+                        }
                     }
                     composable<EquipmentRoute> { entry ->
                         Provide(this) {

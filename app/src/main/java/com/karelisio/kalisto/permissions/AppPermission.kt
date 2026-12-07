@@ -13,7 +13,9 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import com.karelisio.kalisto.KalistoApp
 import com.karelisio.kalisto.R
+import com.karelisio.kalisto.health.HealthConnectManager
 
 /** Façon de demander une autorisation. */
 sealed interface PermissionRequest {
@@ -22,6 +24,12 @@ sealed interface PermissionRequest {
 
     /** Autorisation accordée dans un écran des réglages système (revérifiée au retour). */
     class SystemSettings(val intent: (Context) -> Intent) : PermissionRequest
+
+    /**
+     * Health Connect : contrat de demande d'autorisation de Health Connect si l'appli est
+     * disponible, sinon sa page du Play Store (installation ou mise à jour).
+     */
+    data object HealthConnect : PermissionRequest
 }
 
 /**
@@ -38,6 +46,10 @@ class AppPermission(
     val request: PermissionRequest,
     @StringRes val tip: Int? = null,
     val isGranted: (Context) -> Boolean,
+    /** Relecture asynchrone du statut (Health Connect avant Android 14), après [isGranted]. */
+    val refresh: (suspend (Context) -> Boolean)? = null,
+    /** Appelé quand l'utilisateur vient de l'accorder depuis l'appli. */
+    val onGranted: (Context) -> Unit = {},
 )
 
 @SuppressLint("InlinedApi") // constantes lues seulement sur les versions qui les ont (minSdk de chaque entrée)
@@ -100,8 +112,23 @@ object AppPermissions {
         isGranted = { ctx -> ctx.getSystemService<PowerManager>()?.isIgnoringBatteryOptimizations(ctx.packageName) == true },
     )
 
+    // Health Connect existe à partir d'Android 9 (appli à installer jusqu'à Android 13).
+    // Accorder l'autorisation depuis l'appli active aussi l'option des Réglages.
+    val healthConnect = AppPermission(
+        id = "health_connect",
+        title = R.string.perm_health_title,
+        description = R.string.perm_health_desc,
+        tip = R.string.perm_health_tip,
+        icon = "❤️",
+        minSdk = Build.VERSION_CODES.P,
+        request = PermissionRequest.HealthConnect,
+        isGranted = { HealthConnectManager.isGranted(it) },
+        refresh = { HealthConnectManager.refreshGranted(it) },
+        onGranted = { ctx -> (ctx.applicationContext as? KalistoApp)?.container?.enableHealthConnect() },
+    )
+
     /** Toutes les autorisations, dans l'ordre de présentation. */
-    val all: List<AppPermission> = listOf(notifications, exactAlarms, installPackages, battery)
+    val all: List<AppPermission> = listOf(notifications, exactAlarms, installPackages, battery, healthConnect)
 
     /** Celles qui existent sur cette version d'Android. */
     fun available(sdk: Int = Build.VERSION.SDK_INT): List<AppPermission> = all.filter { sdk >= it.minSdk }

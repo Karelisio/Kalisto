@@ -1,5 +1,6 @@
 package com.karelisio.kalisto.ui.player
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -9,6 +10,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +35,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -59,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.SessionExo
+import com.karelisio.kalisto.domain.progression.ProgressionSuggestion
 import com.karelisio.kalisto.player.engine.PlayerEngine
 import com.karelisio.kalisto.player.review.ReviewAnswer
 import com.karelisio.kalisto.player.review.SessionReview
@@ -80,6 +86,7 @@ fun ReviewContent(
     onCompletedChange: (Int, Boolean) -> Unit,
     onSetsChange: (Int, String) -> Unit,
     onValueChange: (Int, String) -> Unit,
+    onApplyProgression: (ProgressionSuggestion) -> Unit,
     onSave: () -> Unit,
     onDiscard: () -> Unit,
     onClose: () -> Unit,
@@ -126,7 +133,18 @@ fun ReviewContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "header") { ReviewHeader(review) }
-                item(key = "progression") { ProgressionSuggestionsSlot(review) }
+                items(review.suggestions, key = { "progression-${it.exoIndex}" }) { suggestion ->
+                    ProgressionCard(
+                        suggestion = suggestion,
+                        applied = suggestion.exoIndex in review.applied,
+                        onApply = { onApplyProgression(suggestion) },
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = if (LocalReduceMotion.current) null else tween(PROGRESSION_FADE_MS),
+                            placementSpec = null,
+                            fadeOutSpec = if (LocalReduceMotion.current) null else tween(PROGRESSION_FADE_MS),
+                        ),
+                    )
+                }
                 itemsIndexed(session.exos, key = { i, _ -> "exo-$i" }) { i, exo ->
                     ReviewExoCard(
                         exo = exo,
@@ -254,10 +272,60 @@ private fun CountField(label: String, value: String, onChange: (String) -> Unit,
     )
 }
 
-/** Emplacement des progressions suggérées (jalon 7) : rien pour l'instant. */
-@Suppress("UNUSED_PARAMETER")
+/**
+ * Progression suggérée (exercice réussi deux fois de suite) : « +1 rep » ou « +5 s » sur la
+ * séance, appliquée seulement sur « Appliquer ».
+ */
 @Composable
-private fun ProgressionSuggestionsSlot(review: PlayerUi.Review) = Unit
+private fun ProgressionCard(suggestion: ProgressionSuggestion, applied: Boolean, onApply: () -> Unit, modifier: Modifier = Modifier) {
+    val exo = suggestion.exo
+    val reduceMotion = LocalReduceMotion.current
+    val deltaLabel = if (exo.type == ExoType.TIME) {
+        stringResource(R.string.progression_delta_time, suggestion.delta)
+    } else {
+        pluralStringResource(R.plurals.progression_delta_reps, suggestion.delta, suggestion.delta)
+    }
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+        modifier = modifier.fillMaxWidth().testTag("progression-${suggestion.exoIndex}"),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            EmojiBadge(emoji = "📈", seed = exo.libId.ifEmpty { exo.name }, size = 44.dp, tone = BadgeTone.Tertiary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.progression_title, deltaLabel, exo.name), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(
+                        R.string.progression_desc,
+                        setsByValue(exo.type, exo.sets, exo.value),
+                        setsByValue(exo.type, exo.sets, suggestion.newValue),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            AnimatedContent(
+                targetState = applied,
+                transitionSpec = {
+                    if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None else fadeIn() togetherWith fadeOut()
+                },
+                label = "progression-applied",
+            ) { done ->
+                if (done) {
+                    Text(stringResource(R.string.progression_applied), style = MaterialTheme.typography.labelLarge)
+                } else {
+                    FilledTonalButton(onClick = onApply, modifier = Modifier.testTag("progression-apply-${suggestion.exoIndex}")) {
+                        Text(stringResource(R.string.progression_apply))
+                    }
+                }
+            }
+        }
+    }
+}
 
 /** Emplacement de la célébration confettis par-dessus le bilan (jalon 8) : rien pour l'instant. */
 @Suppress("UNUSED_PARAMETER")
@@ -265,3 +333,4 @@ private fun ProgressionSuggestionsSlot(review: PlayerUi.Review) = Unit
 private fun CelebrationSlot(review: PlayerUi.Review) = Unit
 
 private const val COUNTER_MS = 900
+private const val PROGRESSION_FADE_MS = 300

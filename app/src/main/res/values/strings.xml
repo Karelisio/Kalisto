@@ -9,8 +9,6 @@
     <string name="tab_stats">Stats</string>
     <string name="tab_settings">Réglages</string>
 
-    <string name="placeholder_soon">Bientôt</string>
-    <string name="placeholder_stats">Progression, records et volumes.</string>
     <string name="version_label">Version %1$s</string>
 
     <!-- Commun -->
@@ -384,4 +382,94 @@
     <string name="update_error_incompatible">Cette mise à jour n’est pas compatible avec ce téléphone.</string>
     <string name="update_error_invalid">Le fichier de mise à jour est invalide.</string>
     <string name="update_error_storage">Espace de stockage insuffisant.</string>
+    <!-- Progression suggérée (bilan) -->
+    <plurals name="progression_delta_reps">
+        <item quantity="one">+%d rep</item>
+        <item quantity="many">+%d reps</item>
+        <item quantity="other">+%d reps</item>
+    </plurals>
+    <string name="progression_delta_time">+%1$d s</string>
+    <string name="progression_title">%1$s sur %2$s ?</string>
+    <string name="progression_desc">Réussi deux fois de suite : %1$s → %2$s</string>
+    <string name="progression_apply">Appliquer</string>
+    <string name="progression_applied">Appliqué ✓</string>
+
+    <!-- Stats -->
+    <string name="stats_empty_title">Pas encore de statistiques</string>
+    <string name="stats_empty_text">Termine une séance et enregistre-la dans ton suivi : jours d’affilée, calendrier, volume par muscle et records apparaîtront ici.</string>
+    <plurals name="stats_streak_days">
+        <item quantity="one">%d jour d’affilée</item>
+        <item quantity="many">%d jours d’affilée</item>
+        <item quantity="other">%d jours d’affilée</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="stats_streak_today">Séance faite aujourd’hui ✓</string>
+    <string name="stats_streak_keep">Une séance aujourd’hui prolonge ta série</string>
+    <string name="stats_streak_best">Record : %1$s · %2$s au total</string>
+    <string name="stats_calendar_title">Calendrier</string>
+    <string name="stats_calendar_desc">17 dernières semaines — touche un jour pour le détail</string>
+    <string name="stats_less">Moins</string>
+    <string name="stats_more">Plus</string>
+    <string name="stats_day_none">Aucune séance ce jour-là.</string>
+    <string name="stats_day_line">%1$s · %2$s</string>
+    <string name="stats_weekly_title">Séances par semaine</string>
+    <string name="stats_weekly_desc">12 dernières semaines</string>
+    <plurals name="stats_weekly_a11y">
+        <item quantity="one">Graphique des séances par semaine. Cette semaine : %d séance</item>
+        <item quantity="many">Graphique des séances par semaine. Cette semaine : %d séances</item>
+        <item quantity="other">Graphique des séances par semaine. Cette semaine : %d séances</item>
+    </plurals>
+    <string name="stats_muscles_title">Volume par muscle</string>
+    <string name="stats_muscles_desc">Séries réalisées sur les 4 dernières semaines</string>
+    <string name="stats_muscles_empty">Aucune série ces 4 dernières semaines.</string>
+    <string name="stats_muscle_value">%1$s · %2$d %%</string>
+    <string name="stats_records_title">Records perso</string>
+    <string name="stats_records_desc">Meilleure série par exercice</string>
+    <string name="stats_records_empty">Pas encore de record.</string>
+    <string name="stats_record_date">le %1$s</string>
+
+    <!-- Rappels -->
+    <string name="settings_reminders">Rappels d’entraînement</string>
+    <string name="settings_reminders_desc">Jours et heure de tes séances</string>
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_intro">Une notification aux jours et à l’heure choisis, avec un bouton pour démarrer ta prochaine séance.</string>
+    <string name="reminders_enable">Rappels d’entraînement</string>
+    <string name="reminders_on">Activés</string>
+    <string name="reminders_off">Désactivés</string>
+    <string name="reminders_no_day">Choisis au moins un jour</string>
+    <string name="reminders_days">Jours</string>
+    <string name="reminders_time">Heure</string>
+    <string name="reminders_time_row">Heure du rappel</string>
+    <string name="reminders_time_ok">OK</string>
+    <string name="reminders_next">Prochain rappel : %1$s</string>
+    <string name="reminders_need_notifications">Autorise les notifications pour recevoir les rappels.</string>
+    <string name="reminders_need_exact">Sans « Alarmes et rappels », le rappel peut arriver avec quelques minutes de retard.</string>
+    <string name="reminder_channel_name">Rappels</string>
+    <string name="reminder_channel_desc">Rappels d’entraînement aux jours et à l’heure choisis</string>
+    <string name="reminder_notif_title">C’est l’heure de ta séance 💪</string>
+    <string name="reminder_notif_text">Prochaine séance : %1$s</string>
+    <string name="reminder_notif_text_none">Ouvre Kalisto pour choisir ta séance.</string>
+    <string name="reminder_notif_start">Démarrer</string>
+
+    <!-- Health Connect -->
+    <string name="settings_section_health">Santé</string>
+    <string name="settings_health">Health Connect</string>
+    <string name="settings_health_on">Chaque séance enregistrée est ajoutée à Health Connect</string>
+    <string name="settings_health_off">Ajouter tes séances enregistrées à Health Connect</string>
+    <string name="settings_health_needs_permission">Autorisation à accorder pour envoyer tes séances</string>
+    <string name="settings_health_install">Installe ou mets à jour Health Connect pour l’activer</string>
+    <string name="settings_health_unavailable">Non disponible sur ce téléphone</string>
+    <string name="perm_health_title">Health Connect</string>
+    <string name="perm_health_desc">Ajoute chaque séance enregistrée à Health Connect (calisthénie, début et fin) pour la retrouver dans tes applis de santé.</string>
+    <string name="perm_health_tip">Facultatif : tu peux l’activer ou le couper à tout moment dans les Réglages.</string>
+    <string name="health_rationale_title">Kalisto et Health Connect</string>
+    <string name="health_rationale_intro">Kalisto peut ajouter tes séances à Health Connect, si tu l’actives dans les Réglages.</string>
+    <string name="health_rationale_write">Données écrites : uniquement les séances que tu enregistres depuis le bilan — type « calisthénie », nom de la séance, heure de début et de fin. Kalisto ne lit aucune donnée de santé.</string>
+    <string name="health_rationale_privacy">Tout reste sur ton téléphone : Kalisto n’a ni compte ni serveur et n’envoie tes données nulle part.</string>
+    <string name="health_rationale_revoke">Tu peux retirer l’autorisation à tout moment dans Health Connect, ou couper l’option dans les Réglages de Kalisto.</string>
+    <string name="health_rationale_ok">J’ai compris</string>
 </resources>

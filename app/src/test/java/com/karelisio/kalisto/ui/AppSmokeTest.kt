@@ -76,7 +76,7 @@ class AppSmokeTest {
         tab("Tracking").performClick()
         waitForText("Aucune séance enregistrée")
         tab("Stats").performClick()
-        waitForText("Bientôt")
+        waitForText("Pas encore de statistiques")
         tab("Settings").performClick()
         waitForText("Annonces vocales")
         tab("Sessions").performClick()
@@ -123,5 +123,10 @@ class AppSmokeTest {
         tab("Tracking").performClick()
         waitForText(fullBody.name)
         compose.onNodeWithText("Aucune séance enregistrée").assertDoesNotExist()
+
+        // ---- Stats : la séance du jour compte (série en cours, calendrier).
+        tab("Stats").performClick()
+        waitForText("Séance faite aujourd’hui ✓")
+        compose.onNodeWithTag("stats-streak").assertExists()
     }
 }

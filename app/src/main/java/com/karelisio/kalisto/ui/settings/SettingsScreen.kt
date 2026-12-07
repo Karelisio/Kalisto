@@ -51,6 +51,7 @@ data class SettingsActions(
     val onOpenEquipment: () -> Unit = {},
     val onImport: () -> Unit = {},
     val onOpenPermissions: () -> Unit = {},
+    val onOpenReminders: () -> Unit = {},
     val onReplayOnboarding: () -> Unit = {},
     val onCheckUpdate: () -> Unit = {},
 )
@@ -81,6 +82,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, appVersion: AppVersion, actions
         onSound = viewModel::setSound,
         onVibrate = viewModel::setVibrate,
         onTts = viewModel::setTts,
+        healthRow = {
+            val enabled by viewModel.healthEnabled.collectAsStateWithLifecycle()
+            HealthConnectRow(enabled = enabled, onEnabledChange = viewModel::setHealthEnabled)
+        },
         onExportFile = {
             scope.launch {
                 val uri = DataExport.writeFile(context, viewModel.exportText())
@@ -111,6 +116,7 @@ private fun SettingsContent(
     onSound: (Boolean) -> Unit,
     onVibrate: (Boolean) -> Unit,
     onTts: (Boolean) -> Unit,
+    healthRow: @Composable () -> Unit,
     onExportFile: () -> Unit,
     onCopyText: () -> Unit,
     actions: SettingsActions,
@@ -138,8 +144,11 @@ private fun SettingsContent(
             SettingsGroup {
                 SwitchRow("🔊", stringResource(R.string.settings_sound), state.settings.sound, onSound, GroupPosition.First, stringResource(R.string.settings_sound_desc))
                 SwitchRow("📳", stringResource(R.string.settings_vibrate), state.settings.vibrate, onVibrate, GroupPosition.Middle, stringResource(R.string.settings_vibrate_desc))
-                SwitchRow("🗣️", stringResource(R.string.settings_tts), state.settings.tts, onTts, GroupPosition.Last, stringResource(R.string.settings_tts_desc))
+                SwitchRow("🗣️", stringResource(R.string.settings_tts), state.settings.tts, onTts, GroupPosition.Middle, stringResource(R.string.settings_tts_desc))
+                NavRow("⏰", stringResource(R.string.settings_reminders), stringResource(R.string.settings_reminders_desc), GroupPosition.Last, actions.onOpenReminders, "settings-reminders")
             }
+            SectionTitle(stringResource(R.string.settings_section_health))
+            SettingsGroup { healthRow() }
             SectionTitle(stringResource(R.string.settings_section_equipment))
             SettingsGroup {
                 NavRow("🎒", stringResource(R.string.settings_equipment), stringResource(R.string.settings_equipment_desc, state.equipmentOwned, state.equipmentTotal), GroupPosition.Single, actions.onOpenEquipment)
@@ -187,6 +196,6 @@ private fun NavRow(emoji: String, title: String, description: String, position: 
 @Composable
 private fun SettingsPreview() {
     KalistoTheme(dynamicColor = false) {
-        SettingsContent(SettingsUiState(equipmentOwned = 2), "0.1.0", remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, SettingsActions())
+        SettingsContent(SettingsUiState(equipmentOwned = 2), "0.1.0", remember { SnackbarHostState() }, {}, {}, {}, {}, {}, {}, {}, SettingsActions())
     }
 }

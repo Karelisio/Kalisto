@@ -7,10 +7,12 @@ import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.EquipmentKeys
 import com.karelisio.kalisto.domain.Settings
 import com.karelisio.kalisto.domain.owns
+import com.karelisio.kalisto.health.HealthConnectManager
 import com.karelisio.kalisto.ui.transfer.ImportUndoActions
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,7 +22,19 @@ data class SettingsUiState(
     val equipmentTotal: Int = EquipmentKeys.ALL.size,
 )
 
-class SettingsViewModel(private val repository: KalistoRepository) : ViewModel() {
+class SettingsViewModel(
+    private val repository: KalistoRepository,
+    private val health: HealthConnectManager? = null,
+) : ViewModel() {
+
+    /** Option « Envoyer vers Health Connect » (l'autorisation est vérifiée à part). */
+    val healthEnabled: StateFlow<Boolean> = (health?.enabled ?: flowOf(false))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setHealthEnabled(on: Boolean) {
+        val h = health ?: return
+        viewModelScope.launch { h.setEnabled(on) }
+    }
 
     val state: StateFlow<SettingsUiState> = combine(repository.settings, repository.equipment) { s, e: Equipment ->
         SettingsUiState(settings = s, equipmentOwned = EquipmentKeys.ALL.count(e::owns))

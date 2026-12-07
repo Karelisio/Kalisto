@@ -38,7 +38,7 @@ class SessionPlayer(private val clock: () -> Long) {
     /** Démarre (ou remplace) la séance ; faux si elle n'a aucune série. */
     fun start(session: Session): Boolean {
         if (PlayerSteps.flatten(session).isEmpty()) return false
-        val e = PlayerEngine(session, clock)
+        val e = PlayerEngine(session, clock = clock)
         engine = e
         effects?.onStart()
         publish(e, e.begin())

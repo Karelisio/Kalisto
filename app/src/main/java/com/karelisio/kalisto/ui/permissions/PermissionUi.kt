@@ -7,8 +7,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -17,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.karelisio.kalisto.health.HealthAvailability
+import com.karelisio.kalisto.health.HealthConnectManager
 import com.karelisio.kalisto.permissions.AppPermission
 import com.karelisio.kalisto.permissions.AppPermissions
 import com.karelisio.kalisto.permissions.PermissionRequest
@@ -29,7 +33,19 @@ import com.karelisio.kalisto.permissions.PermissionRequest
 fun rememberPermissionStatus(permissions: List<AppPermission>): MutableState<Map<String, Boolean>> {
     val context = LocalContext.current
     val status = remember(permissions) { mutableStateOf(read(context, permissions)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { status.value = read(context, permissions) }
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        status.value = read(context, permissions)
+        resumes++
+    }
+    // Statuts qui ne se lisent qu'en asynchrone (Health Connect avant Android 14).
+    LaunchedEffect(permissions, resumes) {
+        permissions.forEach { p ->
+            val refresh = p.refresh ?: return@forEach
+            val granted = refresh(context)
+            if (status.value[p.id] != granted) status.value = status.value + (p.id to granted)
+        }
+    }
     return status
 }
 
@@ -53,6 +69,10 @@ fun rememberPermissionRequester(onChanged: () -> Unit): (AppPermission) -> Unit 
         pending = null
         changed()
     }
+    val healthLauncher = rememberLauncherForActivityResult(HealthConnectManager.requestContract()) { granted ->
+        if (HealthConnectManager.onPermissionResult(granted)) AppPermissions.healthConnect.onGranted(context)
+        changed()
+    }
     return { permission ->
         when (val request = permission.request) {
             is PermissionRequest.Runtime -> {
@@ -72,6 +92,14 @@ fun rememberPermissionRequester(onChanged: () -> Unit): (AppPermission) -> Unit 
                 }
             }
             is PermissionRequest.SystemSettings -> context.openSettings(request.intent(context))
+            PermissionRequest.HealthConnect -> when (HealthConnectManager.availability(context)) {
+                HealthAvailability.AVAILABLE -> try {
+                    healthLauncher.launch(HealthConnectManager.PERMISSIONS)
+                } catch (_: ActivityNotFoundException) {
+                    HealthConnectManager.openStore(context)
+                }
+                HealthAvailability.UPDATE_REQUIRED, HealthAvailability.UNAVAILABLE -> HealthConnectManager.openStore(context)
+            }
         }
     }
 }

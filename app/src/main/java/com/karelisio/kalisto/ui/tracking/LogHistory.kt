@@ -1,14 +1,10 @@
 package com.karelisio.kalisto.ui.tracking
 
 import com.karelisio.kalisto.domain.Log
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
+import com.karelisio.kalisto.domain.LogDates
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 import java.util.Locale
 
 /** Entrée du suivi prête à afficher ; [index] = position dans la liste stockée. */
@@ -24,17 +20,8 @@ object LogHistory {
     private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
     private const val UNKNOWN_KEY = "?"
 
-    /**
-     * Lit `dateISO` comme `new Date(iso)` pour les formes ISO : avec fuseau (Z ou ±hh:mm),
-     * sans fuseau (heure locale) ou date seule (minuit UTC). Null si illisible.
-     */
-    fun parse(raw: String, zone: ZoneId): ZonedDateTime? {
-        val text = raw.trim()
-        if (text.isEmpty()) return null
-        return attempt { OffsetDateTime.parse(text).atZoneSameInstant(zone) }
-            ?: attempt { LocalDateTime.parse(text).atZone(zone) }
-            ?: attempt { LocalDate.parse(text).atStartOfDay(ZoneOffset.UTC).withZoneSameInstant(zone) }
-    }
+    /** Voir [LogDates.parse]. */
+    fun parse(raw: String, zone: ZoneId): ZonedDateTime? = LogDates.parse(raw, zone)
 
     /** « Lundi 7 décembre 2026 à 10:00 » ; le texte brut si la date est illisible. */
     fun label(raw: String, zone: ZoneId): String = parse(raw, zone)?.let { capitalize(DAY.format(it)) } ?: raw
@@ -61,10 +48,4 @@ object LogHistory {
     }
 
     private fun capitalize(s: String): String = s.replaceFirstChar { it.titlecase(Locale.FRANCE) }
-
-    private inline fun <T> attempt(block: () -> T): T? = try {
-        block()
-    } catch (_: DateTimeParseException) {
-        null
-    }
 }

@@ -133,6 +133,7 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
                 onCompletedChange = viewModel::setCompleted,
                 onSetsChange = viewModel::setActualSets,
                 onValueChange = viewModel::setActualValue,
+                onApplyProgression = viewModel::applyProgression,
                 onSave = viewModel::save,
                 onDiscard = viewModel::discard,
                 onClose = { confirmDiscard = true },

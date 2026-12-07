@@ -12,7 +12,7 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
    navigateur (ou le gestionnaire de fichiers) : accepter, puis ouvrir l'APK et confirmer.
 3. Au premier lancement, une courte présentation propose de récupérer les données de la version
    web et d'accorder les autorisations utiles (notifications, alarmes exactes, installation des
-   mises à jour, exclusion de l'économie de batterie). Tout reste modifiable dans
+   mises à jour, exclusion de l'économie de batterie, Health Connect facultatif). Tout reste modifiable dans
    **Réglages → Autorisations** ; la présentation se relance depuis les Réglages.
 
 **Récupérer ses données de la version web** (https://karelisio.github.io/Calisthenie-Maison/) :
@@ -30,6 +30,11 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 « Mettre à jour » : téléchargement puis installation par-dessus, sans perte de données
 (**Réglages → Rechercher une mise à jour** pour forcer). La première fois, Android demande
 d'autoriser Kalisto à installer des applis. Sauvegarde : **Réglages → Exporter mes données**.
+
+**Stats, rappels, Health Connect** : l'onglet **Stats** montre les jours d'affilée, un calendrier
+des séances, les séances par semaine, le volume par muscle et les records. **Réglages → Rappels
+d'entraînement** programme une notification aux jours et à l'heure choisis (bouton « Démarrer »).
+**Réglages → Health Connect** (désactivé par défaut) ajoute chaque séance enregistrée à Health Connect.
 
 **Téléphones Honor / Huawei (MagicOS)** : pour que le minuteur continue écran éteint, ouvrir
 Paramètres → Batterie → Lancement des applis → Kalisto, passer en gestion **manuelle** et laisser
@@ -108,3 +113,26 @@ pousser sur `main`.
   demande confirmation ; le suivi est trié par date et groupé par mois (date illisible : affichée
   brute, en fin de liste) ; supprimer une entrée ou tout le suivi se fait sans question mais avec
   « Annuler » (l'entrée revient à sa place).
+- **Stats** : calculs purs et testés (`domain/stats/`) sur les entrées dont la date est lisible,
+  en jours calendaires du fuseau du téléphone. La série en cours tolère un aujourd'hui encore sans
+  séance. Le suivi ne porte que le nom des exercices : leurs muscles sont retrouvés via la séance
+  de même nom (son `libId` → bibliothèque ou exercice perso), sinon par nom dans le catalogue.
+  Graphe « séances par semaine » avec Vico ; le volume par muscle est un graphe à barres
+  horizontales en Compose, Vico 3.4 n'ayant pas d'orientation horizontale.
+- **Progression suggérée** : le suivi n'a pas d'id de séance (format PWA : `sessionName`
+  seulement). « La fois précédente » est donc la dernière entrée (date la plus récente) portant le
+  même nom de séance, et l'exercice y est retrouvé par son nom. Réussi cette fois et la précédente
+  → « +1 rep » ou « +5 s » proposé dans le bilan, appliqué à la séance seulement sur « Appliquer »
+  (bornes 1–9999). Une séance renommée repart de zéro.
+- **Rappels** : une seule alarme à la fois, reprogrammée à chaque déclenchement, au lancement, au
+  redémarrage (`BOOT_COMPLETED`), après une mise à jour et un changement d'heure ou de fuseau.
+  `setAlarmClock` (le type que Doze et MagicOS respectent le mieux) si « Alarmes et rappels » est
+  accordée, sinon `setAndAllowWhileIdle` (quelques minutes de retard possibles). Pas de
+  `LOCKED_BOOT_COMPLETED` : les réglages sont lisibles seulement après le déverrouillage. Heure
+  inexistante au passage à l'heure d'été : décalée d'une heure ; heure ambiguë : la première.
+- **Health Connect** (`connect-client` 1.1.0, optionnel) : seule l'écriture des séances
+  d'exercice est demandée. Chaque séance enregistrée depuis le bilan devient un
+  `ExerciseSessionRecord` « calisthénie » (titre = nom de séance, début et fin réels du lecteur,
+  `clientRecordId` = id de l'entrée du suivi pour ne jamais créer de doublon), « enregistrée
+  activement ». Un échec est journalisé sans jamais bloquer l'enregistrement local. Accorder
+  l'autorisation depuis l'appli active l'option.

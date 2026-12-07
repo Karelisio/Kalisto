@@ -83,6 +83,9 @@ data class PlayerState(
     val restDuration: Int?,
     val startedAt: Long,
     val finishedAt: Long? = null,
+    /** Début et fin en heure murale (ms epoch) : début / fin réels envoyés à Health Connect. */
+    val startedAtWallMs: Long = 0L,
+    val finishedAtWallMs: Long? = null,
 ) {
     val step: PlayerStep get() = steps[stepIndex]
     val nextStep: PlayerStep? get() = steps.getOrNull(stepIndex + 1)
@@ -117,8 +120,13 @@ data class PlayerState(
  *
  * Non thread-safe : à appeler depuis un seul fil (le fil principal dans l'appli).
  * @param clock horloge monotone en ms (`SystemClock.elapsedRealtime` dans l'appli).
+ * @param wallClock heure murale en ms epoch (début / fin réels de la séance).
  */
-class PlayerEngine(session: Session, private val clock: () -> Long) {
+class PlayerEngine(
+    session: Session,
+    private val wallClock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long,
+) {
 
     var state: PlayerState
         private set
@@ -136,6 +144,7 @@ class PlayerEngine(session: Session, private val clock: () -> Long) {
             countdown = if (first.isTimed) Countdown.waiting(first.exo.value) else null,
             restDuration = null,
             startedAt = clock(),
+            startedAtWallMs = wallClock(),
         )
     }
 
@@ -267,7 +276,7 @@ class PlayerEngine(session: Session, private val clock: () -> Long) {
     }
 
     private fun finish(): List<PlayerEvent> {
-        state = state.copy(phase = PlayerPhase.FINISHED, countdown = null, finishedAt = clock())
+        state = state.copy(phase = PlayerPhase.FINISHED, countdown = null, finishedAt = clock(), finishedAtWallMs = wallClock())
         return listOf(PlayerEvent.SessionFinished)
     }
 

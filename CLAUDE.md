@@ -20,16 +20,17 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs  # goldens cleanDa
 ```
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
 - `KalistoApp` → `AppContainer` (DI manuelle, UNIQUE détenteur du DataStore `preferences`) :
-  `repository`, `library`, `player`, `importInbox`, `updates`, `viewModelFactory`.
-- `domain/` pur ; `library/` ; `exchange/` format PWA (`Clean` = port exact du bloc VALIDATION) ;
-  `data/` `KalistoRepository` (écritures en transaction ; suivi désigné par position + entrée).
+  `repository`, `library`, `player`, `importInbox`, `updates`, `reminders`, `health`, `viewModelFactory`.
+- `domain/` pur (`stats/` Stats, `progression/` par `sessionName`, `LogDates`) ; `library/` ; `exchange/`
+  format PWA (`Clean` = port exact) ; `data/` `KalistoRepository` (suivi désigné par position + entrée).
+- `reminders/` : `ReminderSchedule` pur → `ReminderScheduler` (setAlarmClock / repli) → `ReminderReceiver`
+  (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager`.
 - `player/engine/` moteur pur ; `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`.
 - `transfer/` : `ImportIntents.parse` (pur : lien `kalisto://import` + extra `payload`, VIEW/SEND
   fichier ou texte) → `ImportInbox` → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`, `PWA_URL`.
-- `update/` : `ReleaseParser`, `UpdatePolicy` (6 h, version ignorée), `Changelog` purs ;
-  `UpdateManager` (auto en release seulement) → PackageInstaller → `InstallResultReceiver`.
-- `permissions/AppPermission` : liste extensible (Health Connect = une entrée), lue par l'onboarding
-  (flag `onboardingDone`) et l'écran Autorisations ; statut relu à ON_RESUME. `ui/<ecran>/` écran +
+- `update/` : `ReleaseParser`, `UpdatePolicy`, `Changelog` purs ; `UpdateManager` → PackageInstaller.
+- `permissions/AppPermission` : liste (dont Health Connect), lue par l'onboarding et l'écran
+  Autorisations ; statut relu à ON_RESUME (+ `refresh` asynchrone). `ui/<ecran>/` écran +
   ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
 - Tests JVM purs + Robolectric (`ui/AppSmokeTest` onboarding marqué fait, `ui/TransferFlowTest`
   lien → import → onboarding) ; nœuds par `testTag`. Animations infinies : `withInfiniteAnimationFrameNanos`.
@@ -46,7 +47,6 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs  # goldens cleanDa
 - `VERSION` = `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`. Release : incrémenter `VERSION`,
   ajouter `## X.Y.Z` au `CHANGELOG.md`, pousser sur `main`. Signature locale : `KEYSTORE_*`, `KEY_*`.
 - AGP 9 (Kotlin intégré, pas de plugin kotlin.android), KSP 2.3, compileSdk 37.2, targetSdk 36, minSdk 26.
-
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

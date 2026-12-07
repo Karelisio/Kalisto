@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.karelisio.kalisto.data.KalistoRepository
+import com.karelisio.kalisto.domain.Log
+import com.karelisio.kalisto.domain.progression.Progression
+import com.karelisio.kalisto.domain.progression.ProgressionSuggestion
 import com.karelisio.kalisto.player.SessionPlayer
 import com.karelisio.kalisto.player.engine.PlayerEngine
 import com.karelisio.kalisto.player.engine.PlayerState
@@ -35,8 +38,17 @@ sealed interface PlayerUi {
 
     data class Running(val state: PlayerState) : PlayerUi
 
-    /** Bilan (`renderReviewExo`) : une réponse par exercice. */
-    data class Review(val state: PlayerState, val answers: List<ReviewAnswer>, val saving: Boolean) : PlayerUi
+    /**
+     * Bilan (`renderReviewExo`) : une réponse par exercice ; [suggestions] = progressions
+     * proposées, [applied] = index des exercices dont la progression a été appliquée.
+     */
+    data class Review(
+        val state: PlayerState,
+        val answers: List<ReviewAnswer>,
+        val saving: Boolean,
+        val suggestions: List<ProgressionSuggestion> = emptyList(),
+        val applied: Set<Int> = emptySet(),
+    ) : PlayerUi
 }
 
 /**
@@ -50,6 +62,8 @@ class PlayerViewModel(
     savedState: SavedStateHandle,
     private val startService: () -> Unit,
     private val now: () -> Instant = Instant::now,
+    /** Après l'enregistrement local (Health Connect) : entrée, début et fin réels ; ne doit pas bloquer. */
+    private val onLogSaved: (Log, Instant, Instant) -> Unit = { _, _, _ -> },
 ) : ViewModel() {
 
     val sessionId: String = savedState.toRoute<PlayerRoute>().sessionId
@@ -58,6 +72,10 @@ class PlayerViewModel(
     private val answers = MutableStateFlow<List<ReviewAnswer>?>(null)
     private val saving = MutableStateFlow(false)
     private val exits = Channel<Boolean>(Channel.BUFFERED)
+
+    /** Suivi tel qu'avant cette séance (progression : « la fois précédente »). */
+    private val previousLogs = MutableStateFlow<List<Log>?>(null)
+    private val applied = MutableStateFlow<Set<Int>>(emptySet())
 
     /** Sortie du lecteur : vrai si la séance vient d'être enregistrée dans le suivi. */
     val exit: Flow<Boolean> = exits.receiveAsFlow()
@@ -69,17 +87,29 @@ class PlayerViewModel(
     private val leaving = MutableStateFlow(false)
     private var lastShown: PlayerUi = PlayerUi.Loading
 
+    private val progression = combine(previousLogs, applied) { logs, applied -> logs to applied }
+
     val ui: StateFlow<PlayerUi> = combine(player.state, answers, missing, saving, leaving) { state, answers, missing, saving, leaving ->
-        val next = when {
+        when {
             missing -> PlayerUi.Missing
             state == null || state.session.id != sessionId -> PlayerUi.Loading
             state.isFinished -> PlayerUi.Review(state, answers ?: SessionReview.initialAnswers(state.session), saving)
             else -> PlayerUi.Running(state)
+        } to leaving
+    }.combine(progression) { (next, leaving), (logs, applied) ->
+        val shown = if (next is PlayerUi.Review && logs != null) {
+            next.copy(
+                suggestions = Progression.suggest(next.state.session, next.answers.map { it.completed }, logs),
+                applied = applied,
+            )
+        } else {
+            next
         }
-        if (leaving && next == PlayerUi.Loading) lastShown else next.also { lastShown = it }
+        if (leaving && shown == PlayerUi.Loading) lastShown else shown.also { lastShown = it }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, PlayerUi.Loading)
 
     init {
+        viewModelScope.launch { previousLogs.value = repository.logs.first() }
         viewModelScope.launch {
             val current = player.state.value
             if (current != null && current.session.id == sessionId) {
@@ -126,11 +156,32 @@ class PlayerViewModel(
         saving.value = true
         viewModelScope.launch {
             try {
-                repository.addLog(SessionReview.buildLog(review.state.session, review.answers, now()))
+                val end = now()
+                val log = SessionReview.buildLog(review.state.session, review.answers, end)
+                repository.addLog(log)
+                val state = review.state
+                val finished = state.finishedAtWallMs?.let(Instant::ofEpochMilli) ?: end
+                val started = state.elapsedMs?.let { finished.minusMillis(it) } ?: finished
+                onLogSaved(log, if (state.startedAtWallMs > 0) Instant.ofEpochMilli(state.startedAtWallMs) else started, finished)
                 leave(saved = true)
             } finally {
                 saving.value = false
             }
+        }
+    }
+
+    /** « Appliquer » une progression suggérée : modifie la séance (pas l'entrée du suivi). */
+    fun applyProgression(suggestion: ProgressionSuggestion) {
+        if (suggestion.exoIndex in applied.value) return
+        viewModelScope.launch {
+            val ok = repository.applyProgression(
+                sessionId = sessionId,
+                exoIndex = suggestion.exoIndex,
+                expectedName = suggestion.exo.name,
+                expectedValue = suggestion.exo.value,
+                newValue = suggestion.newValue,
+            )
+            if (ok) applied.update { it + suggestion.exoIndex }
         }
     }
 

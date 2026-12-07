@@ -3,6 +3,13 @@
 Toutes les versions notables de Kalisto. Le workflow de release publie la section
 `## X.Y.Z` correspondant au fichier `VERSION` comme notes de la GitHub Release.
 
+## 0.3.0
+
+- Stats : jours d'affilée et record, calendrier des 17 dernières semaines (touche un jour pour le détail), séances par semaine, volume par muscle sur 4 semaines, records perso par exercice ; graphiques animés.
+- Progression suggérée dans le bilan : « +1 rep » ou « +5 s » sur un exercice réussi deux fois de suite, appliquée seulement si tu l'acceptes.
+- Rappels d'entraînement : jours et heure au choix, notification avec « Démarrer » la prochaine séance, reprogrammés après un redémarrage ou un changement d'heure.
+- Health Connect (optionnel, désactivé par défaut) : chaque séance enregistrée y est ajoutée ; nouvelle page dans la présentation et l'écran Autorisations.
+
 ## 0.2.0
 
 Première version utilisable, à parité avec la version web.

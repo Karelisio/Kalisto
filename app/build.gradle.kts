@@ -136,6 +136,8 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.reorderable)
+    implementation(libs.vico.compose.m3)
+    implementation(libs.androidx.health.connect.client)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     // Activité hôte des tests Compose (manifeste de debug seulement).

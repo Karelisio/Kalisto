@@ -6,6 +6,7 @@ import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.Log
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.progression.Progression
 import com.karelisio.kalisto.exchange.Clean
 import com.karelisio.kalisto.exchange.ExchangeFormat
 import com.karelisio.kalisto.exchange.ExchangeMapper
@@ -128,6 +129,22 @@ class KalistoRepository(
         )
         storage.replace(AppData(sessions = list.upsert(cleaned) { it.id == id }))
         id
+    }
+
+    /**
+     * Progression acceptée dans le bilan : nouvelle valeur (bornée 1–9999) pour l'exercice
+     * [exoIndex] de la séance [sessionId], s'il est toujours celui attendu ([expectedName] et
+     * [expectedValue] : la séance a pu être modifiée entre-temps).
+     * @return vrai si la séance a été modifiée.
+     */
+    suspend fun applyProgression(sessionId: String, exoIndex: Int, expectedName: String, expectedValue: Int, newValue: Int): Boolean {
+        val session = storage.sessions.first().firstOrNull { it.id == sessionId } ?: return false
+        val exo = session.exos.getOrNull(exoIndex) ?: return false
+        if (exo.name != expectedName || exo.value != expectedValue) return false
+        val value = Progression.clamp(newValue)
+        if (value == exo.value) return false
+        saveSession(session.copy(exos = session.exos.mapIndexed { i, e -> if (i == exoIndex) e.copy(value = value) else e }))
+        return true
     }
 
     /** Supprime une séance ; renvoie ce qu'il faut pour [restoreSession] (null si absente). */

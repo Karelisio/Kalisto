@@ -11,11 +11,15 @@ import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.data.RoomDataStorage
 import com.karelisio.kalisto.data.db.KalistoDatabase
 import com.karelisio.kalisto.data.prefs.PreferencesStore
+import com.karelisio.kalisto.health.HealthConnectManager
 import com.karelisio.kalisto.domain.Settings
 import com.karelisio.kalisto.library.ExerciseLibrary
 import com.karelisio.kalisto.player.PlayerFeedback
 import com.karelisio.kalisto.player.PlayerService
 import com.karelisio.kalisto.player.SessionPlayer
+import com.karelisio.kalisto.reminders.Reminders
+import com.karelisio.kalisto.ui.reminders.RemindersViewModel
+import com.karelisio.kalisto.ui.stats.StatsViewModel
 import com.karelisio.kalisto.ui.customexo.CustomExoEditorViewModel
 import com.karelisio.kalisto.ui.editor.SessionEditorViewModel
 import com.karelisio.kalisto.ui.equipment.EquipmentViewModel
@@ -33,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
@@ -72,6 +77,17 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
         )
     }
 
+    /** Rappels d'entraînement (alarme exacte → notification, reprogrammés au redémarrage). */
+    val reminders: Reminders by lazy { Reminders(appContext, preferences) { repository } }
+
+    /** Health Connect (optionnel) : envoi des séances enregistrées. */
+    val health: HealthConnectManager by lazy { HealthConnectManager(appContext, preferences) }
+
+    /** Autorisation Health Connect accordée depuis l'appli : l'option des Réglages s'active. */
+    fun enableHealthConnect() {
+        scope.launch { health.setEnabled(true) }
+    }
+
     /** Réglages courants, lus sans attendre par le retour sonore du lecteur (chargés dès le lancement). */
     private val settings: StateFlow<Settings> = repository.settings.stateIn(scope, SharingStarted.Eagerly, Settings())
 
@@ -93,12 +109,20 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
                 SessionEditorViewModel(repository, createSavedStateHandle(), appContext.getString(R.string.editor_default_name))
             }
             initializer {
-                PlayerViewModel(repository, player, createSavedStateHandle(), startService = { PlayerService.start(appContext) })
+                PlayerViewModel(
+                    repository,
+                    player,
+                    createSavedStateHandle(),
+                    startService = { PlayerService.start(appContext) },
+                    onLogSaved = { log, start, end -> scope.launch { health.exportIfEnabled(log, start, end) } },
+                )
             }
             initializer { ExercisesViewModel(repository) }
             initializer { CustomExoEditorViewModel(repository, createSavedStateHandle()) }
             initializer { EquipmentViewModel(repository) }
-            initializer { SettingsViewModel(repository) }
+            initializer { SettingsViewModel(repository, health) }
+            initializer { StatsViewModel(repository) }
+            initializer { RemindersViewModel(reminders) }
             initializer { TrackingViewModel(repository) }
             initializer { ImportViewModel(repository, importInbox, ImportReader(appContext.contentResolver)::read) }
         }

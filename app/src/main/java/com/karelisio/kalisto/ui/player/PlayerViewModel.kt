@@ -5,19 +5,145 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.karelisio.kalisto.data.KalistoRepository
-import com.karelisio.kalisto.domain.Session
+import com.karelisio.kalisto.player.SessionPlayer
+import com.karelisio.kalisto.player.engine.PlayerEngine
+import com.karelisio.kalisto.player.engine.PlayerState
+import com.karelisio.kalisto.player.review.ReviewAnswer
+import com.karelisio.kalisto.player.review.SessionReview
+import com.karelisio.kalisto.ui.LibraryUi
+import com.karelisio.kalisto.ui.libraryUi
 import com.karelisio.kalisto.ui.navigation.PlayerRoute
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Instant
 
-/** Lecteur provisoire (jalon 4) : expose seulement la séance à jouer. */
-class PlayerViewModel(repository: KalistoRepository, savedState: SavedStateHandle) : ViewModel() {
+/** Ce que montre l'écran du lecteur. */
+sealed interface PlayerUi {
+    data object Loading : PlayerUi
+
+    /** Séance supprimée ou vide. */
+    data object Missing : PlayerUi
+
+    data class Running(val state: PlayerState) : PlayerUi
+
+    /** Bilan (`renderReviewExo`) : une réponse par exercice. */
+    data class Review(val state: PlayerState, val answers: List<ReviewAnswer>, val saving: Boolean) : PlayerUi
+}
+
+/**
+ * Écran du lecteur : démarre la séance de la route dans [SessionPlayer] (ou s'y rattache si
+ * elle tourne déjà, après une recréation de l'activité), lance [com.karelisio.kalisto.player.PlayerService],
+ * relaie les commandes et gère le bilan puis l'enregistrement dans le suivi.
+ */
+class PlayerViewModel(
+    private val repository: KalistoRepository,
+    private val player: SessionPlayer,
+    savedState: SavedStateHandle,
+    private val startService: () -> Unit,
+    private val now: () -> Instant = Instant::now,
+) : ViewModel() {
 
     val sessionId: String = savedState.toRoute<PlayerRoute>().sessionId
 
-    val session: StateFlow<Session?> = repository.sessions
-        .map { list -> list.firstOrNull { it.id == sessionId } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val missing = MutableStateFlow(false)
+    private val answers = MutableStateFlow<List<ReviewAnswer>?>(null)
+    private val saving = MutableStateFlow(false)
+    private val exits = Channel<Boolean>(Channel.BUFFERED)
+
+    /** Sortie du lecteur : vrai si la séance vient d'être enregistrée dans le suivi. */
+    val exit: Flow<Boolean> = exits.receiveAsFlow()
+
+    val library: StateFlow<LibraryUi> = repository.libraryUi()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUi())
+
+    /** Vrai une fois la sortie demandée : l'écran garde son dernier contenu pendant la transition. */
+    private val leaving = MutableStateFlow(false)
+    private var lastShown: PlayerUi = PlayerUi.Loading
+
+    val ui: StateFlow<PlayerUi> = combine(player.state, answers, missing, saving, leaving) { state, answers, missing, saving, leaving ->
+        val next = when {
+            missing -> PlayerUi.Missing
+            state == null || state.session.id != sessionId -> PlayerUi.Loading
+            state.isFinished -> PlayerUi.Review(state, answers ?: SessionReview.initialAnswers(state.session), saving)
+            else -> PlayerUi.Running(state)
+        }
+        if (leaving && next == PlayerUi.Loading) lastShown else next.also { lastShown = it }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, PlayerUi.Loading)
+
+    init {
+        viewModelScope.launch {
+            val current = player.state.value
+            if (current != null && current.session.id == sessionId) {
+                // Séance déjà en cours (activité recréée, retour par la notification).
+                if (!current.isFinished) startService()
+                return@launch
+            }
+            val session = repository.sessions.first().firstOrNull { it.id == sessionId }
+            if (session != null && player.start(session)) startService() else missing.value = true
+        }
+    }
+
+    /** Horloge monotone du moteur, pour l'animation continue de l'anneau. */
+    fun clock(): Long = player.now()
+
+    fun tick() = player.tick()
+    fun togglePause() = player.togglePause()
+    fun skip() = player.skip()
+    fun completeSet() = player.completeSet()
+    fun restart() = player.restart()
+    fun restMinus() = player.adjustRest(-PlayerEngine.REST_ADJUST_STEP)
+    fun restPlus() = player.adjustRest(PlayerEngine.REST_ADJUST_STEP)
+
+    /** Quitter en cours de séance (après confirmation) : rien n'est enregistré. */
+    fun abandon() = leave(saved = false)
+
+    // ---------- Bilan ----------
+
+    private fun editAnswer(index: Int, transform: (ReviewAnswer) -> ReviewAnswer) {
+        val state = player.state.value ?: return
+        answers.update { list ->
+            (list ?: SessionReview.initialAnswers(state.session)).mapIndexed { i, a -> if (i == index) transform(a) else a }
+        }
+    }
+
+    fun setCompleted(index: Int, completed: Boolean) = editAnswer(index) { it.copy(completed = completed) }
+    fun setActualSets(index: Int, text: String) = editAnswer(index) { it.copy(actualSets = text.filter(Char::isDigit).take(MAX_DIGITS)) }
+    fun setActualValue(index: Int, text: String) = editAnswer(index) { it.copy(actualVal = text.filter(Char::isDigit).take(MAX_DIGITS)) }
+
+    /** « Enregistrer dans le suivi » : entrée au format de la PWA, puis fin du lecteur. */
+    fun save() {
+        val review = ui.value as? PlayerUi.Review ?: return
+        if (saving.value) return
+        saving.value = true
+        viewModelScope.launch {
+            try {
+                repository.addLog(SessionReview.buildLog(review.state.session, review.answers, now()))
+                leave(saved = true)
+            } finally {
+                saving.value = false
+            }
+        }
+    }
+
+    /** « Ne pas enregistrer ». */
+    fun discard() = leave(saved = false)
+
+    private fun leave(saved: Boolean) {
+        leaving.value = true
+        player.stop()
+        exits.trySend(saved)
+    }
+
+    private companion object {
+        const val MAX_DIGITS = 4
+    }
 }

@@ -24,11 +24,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
@@ -44,6 +53,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.karelisio.kalisto.R
 import com.karelisio.kalisto.ui.customexo.CustomExoEditorScreen
 import com.karelisio.kalisto.ui.editor.SessionEditorScreen
 import com.karelisio.kalisto.ui.equipment.EquipmentScreen
@@ -67,6 +77,7 @@ import com.karelisio.kalisto.ui.stats.StatsScreen
 import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 import com.karelisio.kalisto.ui.tracking.TrackingScreen
 import com.karelisio.kalisto.update.AppVersion
+import kotlinx.coroutines.launch
 
 private fun NavDestination?.isTopLevel(): Boolean =
     this?.hierarchy?.any { d -> TopLevelDestination.entries.any { d.hasRoute(it.routeClass) } } == true
@@ -79,17 +90,59 @@ private fun NavHostController.popFrom(entry: NavBackStackEntry) {
     if (entry.lifecycle.currentState == Lifecycle.State.RESUMED) popBackStack()
 }
 
+/** Ouvre un onglet comme la barre de navigation (pile de l'onglet conservée). */
+private fun NavHostController.openTab(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 /**
  * Squelette de l'appli : barre de navigation à 5 onglets (masquée sur les écrans empilés),
  * NavHost dans un SharedTransitionLayout (transformation carte de séance → éditeur / lecteur).
+ *
+ * [openPlayerSessionId] : séance en cours à afficher (toucher de la notification du lecteur) ;
+ * [onOpenPlayerHandled] est appelé une fois la demande traitée.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Factory) {
+fun KalistoRoot(
+    appVersion: AppVersion,
+    viewModelFactory: ViewModelProvider.Factory,
+    openPlayerSessionId: String? = null,
+    onOpenPlayerHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBar = currentDestination == null || currentDestination.isTopLevel()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+
+    LaunchedEffect(openPlayerSessionId, currentDestination) {
+        val id = openPlayerSessionId ?: return@LaunchedEffect
+        if (currentDestination == null) return@LaunchedEffect // graphe pas encore prêt
+        if (!currentDestination.hasRoute(PlayerRoute::class)) {
+            navController.navigate(PlayerRoute(id)) { launchSingleTop = true }
+        }
+        onOpenPlayerHandled()
+    }
+
+    /** Après « Enregistrer dans le suivi » : confirmation, avec accès direct au suivi. */
+    fun confirmSaved() {
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                message = resources.getString(R.string.review_saved),
+                actionLabel = resources.getString(R.string.review_saved_action),
+                withDismissAction = true,
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) navController.openTab(TopLevelDestination.Tracking)
+        }
+    }
 
     val reduceMotion = LocalReduceMotion.current
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -131,13 +184,8 @@ fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Fact
                                 val selected = currentDestination?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
                                 NavigationBarItem(
                                     selected = selected,
-                                    onClick = {
-                                        navController.navigate(destination.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onClick = { navController.openTab(destination) },
+                                    modifier = Modifier.testTag("tab-${destination.name}"),
                                     icon = {
                                         Icon(
                                             painter = painterResource(if (selected) destination.selectedIcon else destination.unselectedIcon),
@@ -150,6 +198,7 @@ fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Fact
                         }
                     }
                 },
+                snackbarHost = { SnackbarHost(snackbar) },
             ) { innerPadding ->
                 NavHost(
                     navController = navController,
@@ -184,7 +233,14 @@ fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Fact
                     }
                     composable<PlayerRoute> { entry ->
                         Provide(this) {
-                            PlayerScreen(viewModel = viewModel(factory = viewModelFactory), onBack = { navController.popFrom(entry) })
+                            PlayerScreen(
+                                viewModel = viewModel(factory = viewModelFactory),
+                                onExit = { saved ->
+                                    navController.popFrom(entry)
+                                    if (saved) confirmSaved()
+                                },
+                                onManageEquipment = { navController.navigate(EquipmentRoute) },
+                            )
                         }
                     }
                     composable<ExercisesRoute> {
@@ -202,7 +258,7 @@ fun KalistoRoot(appVersion: AppVersion, viewModelFactory: ViewModelProvider.Fact
                             CustomExoEditorScreen(viewModel = viewModel(factory = viewModelFactory), onClose = { navController.popFrom(entry) })
                         }
                     }
-                    composable<TrackingRoute> { Provide(this) { TrackingScreen() } }
+                    composable<TrackingRoute> { Provide(this) { TrackingScreen(viewModel = viewModel(factory = viewModelFactory)) } }
                     composable<StatsRoute> { Provide(this) { StatsScreen() } }
                     composable<SettingsRoute> {
                         Provide(this) {

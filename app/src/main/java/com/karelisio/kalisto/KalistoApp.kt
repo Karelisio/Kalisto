@@ -17,7 +17,7 @@ class KalistoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = AppContainer(this, applicationScope)
         // Séances par défaut au premier lancement (une seule fois).
         applicationScope.launch { container.repository.ensureInitialized() }
     }

@@ -10,7 +10,6 @@
     <string name="tab_settings">Réglages</string>
 
     <string name="placeholder_soon">Bientôt</string>
-    <string name="placeholder_tracking">Ton historique et ton calendrier d’entraînement.</string>
     <string name="placeholder_stats">Progression, records et volumes.</string>
     <string name="version_label">Version %1$s</string>
 
@@ -169,7 +168,114 @@
     <string name="settings_section_about">À propos</string>
     <string name="settings_version">Version de l’appli</string>
 
-    <!-- Lecteur (jalon 4) -->
+    <!-- Lecteur -->
     <string name="player_title">Lecteur</string>
-    <string name="player_placeholder">Le lecteur de séance arrive bientôt : minuteur, séries, repos et annonces.</string>
+    <string name="player_phase_work">EN COURS</string>
+    <string name="player_phase_rest">REPOS</string>
+    <string name="player_set_of">Série %1$d / %2$d</string>
+    <string name="player_step_of">%1$d/%2$d</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_resume">Reprendre</string>
+    <string name="player_start_timer">Démarrer</string>
+    <string name="player_skip">Passer</string>
+    <string name="player_skip_rest">Passer le repos</string>
+    <string name="player_restart">Recommencer</string>
+    <string name="player_set_done">Série faite</string>
+    <string name="player_rest_minus">−%1$d s</string>
+    <string name="player_rest_plus">+%1$d s</string>
+    <plurals name="player_rest_minus_desc">
+        <item quantity="one">Raccourcir le repos de %1$d seconde</item>
+        <item quantity="many">Raccourcir le repos de %1$d secondes</item>
+        <item quantity="other">Raccourcir le repos de %1$d secondes</item>
+    </plurals>
+    <plurals name="player_rest_plus_desc">
+        <item quantity="one">Allonger le repos de %1$d seconde</item>
+        <item quantity="many">Allonger le repos de %1$d secondes</item>
+        <item quantity="other">Allonger le repos de %1$d secondes</item>
+    </plurals>
+    <plurals name="reps_unit">
+        <item quantity="one">répétition</item>
+        <item quantity="many">répétitions</item>
+        <item quantity="other">répétitions</item>
+    </plurals>
+    <plurals name="reps_count">
+        <item quantity="one">%d répétition</item>
+        <item quantity="many">%d répétitions</item>
+        <item quantity="other">%d répétitions</item>
+    </plurals>
+    <string name="player_next_exo">Prochain : %1$s</string>
+    <string name="player_next_set">Série suivante : %1$s</string>
+    <string name="player_last_stretch">Dernière ligne droite ✨</string>
+    <string name="player_then_rest">Ensuite : repos %1$d s</string>
+    <string name="player_then_finish">Ensuite : fin de la séance 🎉</string>
+    <string name="player_tips">Conseils et sécurité</string>
+    <string name="player_time_left">Temps restant : %1$s</string>
+    <string name="player_quit">Quitter la séance</string>
+    <string name="player_quit_title">Quitter la séance en cours ?</string>
+    <string name="player_quit_message">Ta progression ne sera pas enregistrée.</string>
+    <string name="player_quit_confirm">Quitter</string>
+    <string name="player_quit_keep">Continuer</string>
+    <string name="player_missing_title">Séance introuvable</string>
+    <string name="player_missing_message">Elle a peut-être été supprimée, ou elle ne contient aucune série.</string>
+
+    <!-- Bilan de fin de séance -->
+    <string name="review_title">Séance terminée !</string>
+    <string name="review_subtitle">%1$s — comment ça s’est passé ?</string>
+    <string name="review_sets">Séries</string>
+    <string name="review_duration">Durée</string>
+    <string name="review_exercises">Exercices</string>
+    <string name="review_goal">Objectif %1$s</string>
+    <string name="review_done">Réussi</string>
+    <string name="review_sets_done">Séries réussies</string>
+    <string name="review_reps_max">Reps max</string>
+    <string name="review_time_max">Temps max (s)</string>
+    <string name="review_save">Enregistrer dans le suivi</string>
+    <string name="review_skip">Ne pas enregistrer</string>
+    <string name="review_discard_title">Ne pas enregistrer cette séance ?</string>
+    <string name="review_discard_message">Le bilan sera perdu.</string>
+    <string name="review_discard_keep">Revenir au bilan</string>
+    <string name="review_saved">Séance enregistrée dans ton suivi ✓</string>
+    <string name="review_saved_action">Voir</string>
+    <string name="sets_by_reps">%1$d×%2$d</string>
+    <string name="sets_by_seconds">%1$d×%2$ds</string>
+
+    <!-- Suivi -->
+    <string name="tracking_empty_title">Aucune séance enregistrée</string>
+    <string name="tracking_empty_message">Termine une séance pour voir apparaître ton suivi ici.</string>
+    <plurals name="tracking_count">
+        <item quantity="one">%d séance enregistrée</item>
+        <item quantity="many">%d séances enregistrées</item>
+        <item quantity="other">%d séances enregistrées</item>
+    </plurals>
+    <string name="tracking_clear">Tout supprimer</string>
+    <string name="tracking_clear_title">Effacer tout l’historique de suivi ?</string>
+    <plurals name="tracking_clear_message">
+        <item quantity="one">%d entrée sera supprimée. Tu pourras annuler juste après.</item>
+        <item quantity="many">%d entrées seront supprimées. Tu pourras annuler juste après.</item>
+        <item quantity="other">%d entrées seront supprimées. Tu pourras annuler juste après.</item>
+    </plurals>
+    <string name="tracking_cleared">Historique effacé</string>
+    <string name="tracking_deleted">Entrée « %1$s » supprimée</string>
+    <string name="tracking_delete_desc">Supprimer « %1$s » du suivi</string>
+    <string name="tracking_goal">obj. %1$s</string>
+    <string name="tracking_unknown_date">Date inconnue</string>
+
+    <!-- Notification du lecteur -->
+    <string name="notif_channel_name">Séance en cours</string>
+    <string name="notif_channel_desc">Minuteur et commandes de la séance en cours</string>
+    <string name="notif_title_idle">Séance en cours</string>
+    <string name="notif_title_rest">😮‍💨 Repos</string>
+    <string name="notif_next">Ensuite : %1$s</string>
+    <string name="notif_reps">%1$s · %2$s</string>
+    <string name="notif_paused">En pause · %1$s</string>
+    <string name="notif_waiting">Prêt · %1$s</string>
+
+    <!-- Annonces vocales -->
+    <string name="tts_last_set">Dernière série</string>
+    <string name="tts_finished">Séance terminée</string>
+    <plurals name="tts_rest">
+        <item quantity="one">Repos %d seconde</item>
+        <item quantity="many">Repos %d secondes</item>
+        <item quantity="other">Repos %d secondes</item>
+    </plurals>
 </resources>

@@ -10,4 +10,7 @@
 
     <!-- Fenêtre avant Compose. -->
     <color name="window_background">#FFFFF8F6</color>
+
+    <!-- Accent de la notification du lecteur. -->
+    <color name="notification_accent">#FFFF7A45</color>
 </resources>

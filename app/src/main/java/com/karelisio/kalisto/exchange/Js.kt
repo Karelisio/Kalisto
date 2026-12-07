@@ -31,6 +31,27 @@ internal object Js {
         return s.substring(start, end)
     }
 
+    /**
+     * `parseInt(s)` sans base : espaces de tête ignorés, signe, préfixe `0x` (base 16), puis
+     * chiffres jusqu'au premier caractère invalide. NaN s'il n'y a aucun chiffre.
+     */
+    fun parseInt(s: String): Double {
+        var t = trim(s)
+        var sign = 1.0
+        if (t.startsWith("-") || t.startsWith("+")) {
+            if (t[0] == '-') sign = -1.0
+            t = t.substring(1)
+        }
+        var radix = 10
+        if (t.length >= 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X')) {
+            radix = 16
+            t = t.substring(2)
+        }
+        val digits = t.takeWhile { Character.digit(it, radix) >= 0 && it.code < 128 }
+        if (digits.isEmpty()) return Double.NaN
+        return sign * BigInteger(digits, radix).toDouble()
+    }
+
     /** `s.slice(0, max)` : découpe en unités UTF-16, comme JS. */
     fun slice(s: String, max: Int): String = if (s.length > max) s.substring(0, max) else s
 

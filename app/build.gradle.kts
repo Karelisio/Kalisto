@@ -95,6 +95,8 @@ android {
     }
 
     testOptions {
+        // Robolectric : ressources, manifeste et assets fusionnés disponibles dans les tests JVM.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->
             // Régénère les goldens écrits par Kotlin : -Pkalisto.updateGolden=true
             test.systemProperty(
@@ -127,6 +129,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.room3.runtime)
@@ -135,6 +138,11 @@ dependencies {
     implementation(libs.reorderable)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Activité hôte des tests Compose (manifeste de debug seulement).
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
+    testImplementation(composeBom)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
 }

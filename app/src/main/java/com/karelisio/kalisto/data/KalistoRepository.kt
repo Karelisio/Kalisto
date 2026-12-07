@@ -175,6 +175,46 @@ class KalistoRepository(
         storage.replace(AppData(customExos = list.insertAt(index, exo)))
     }
 
+    // ---------- Suivi ----------
+    // Les entrées n'ont pas d'id fiable (vide ou dupliqué possible) : on les désigne par leur
+    // position, vérifiée contre l'entrée attendue.
+
+    /** Ajoute une entrée à la fin (bornes de `cleanLog`, comme `logs.push` + `saveLogs`). */
+    suspend fun addLog(log: Log) = writeLock.withLock {
+        val cleaned = ExchangeMapper.logFromJson(clean.cleanLog(ExchangeMapper.logToJson(log), strict = false))
+        storage.replace(AppData(logs = storage.logs.first() + cleaned))
+    }
+
+    /**
+     * Supprime l'entrée [expected], attendue à [index] (sinon sa première occurrence).
+     * @return ce qu'il faut pour [restoreLog], null si elle n'existe plus.
+     */
+    suspend fun deleteLog(index: Int, expected: Log): Removed<Log>? = writeLock.withLock {
+        val list = storage.logs.first()
+        val at = if (list.getOrNull(index) == expected) index else list.indexOf(expected)
+        if (at < 0) return@withLock null
+        storage.replace(AppData(logs = list.filterIndexed { i, _ -> i != at }))
+        Removed(list[at], at)
+    }
+
+    /** « Annuler » : remet l'entrée à sa position (bornée à la taille actuelle). */
+    suspend fun restoreLog(log: Log, index: Int) = writeLock.withLock {
+        storage.replace(AppData(logs = storage.logs.first().insertAt(index, log)))
+    }
+
+    /** « Tout supprimer » : vide le suivi ; renvoie l'ancien contenu pour [restoreLogs]. */
+    suspend fun clearLogs(): List<Log> = writeLock.withLock {
+        val list = storage.logs.first()
+        if (list.isNotEmpty()) storage.replace(AppData(logs = emptyList()))
+        list
+    }
+
+    /** Annule [clearLogs] : l'ancien suivi revient, devant les entrées ajoutées depuis. */
+    suspend fun restoreLogs(previous: List<Log>) = writeLock.withLock {
+        if (previous.isEmpty()) return@withLock
+        storage.replace(AppData(logs = previous + storage.logs.first()))
+    }
+
     // ---------- Réglages et équipement ----------
 
     suspend fun updateSettings(transform: (Settings) -> Settings) = writeLock.withLock {

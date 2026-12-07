@@ -15,6 +15,10 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 
 Transfert des données depuis la PWA : **à venir**.
 
+**Téléphones Honor / Huawei (MagicOS)** : pour que le minuteur continue écran éteint, ouvrir
+Paramètres → Batterie → Lancement des applis → Kalisto, passer en gestion **manuelle** et laisser
+« Exécution en arrière-plan » activée ; autoriser aussi les notifications de Kalisto.
+
 ## Étapes manuelles
 
 Pour que le workflow publie des APK signés, ajouter dans
@@ -61,3 +65,21 @@ pousser sur `main`.
 - **Stockage** : Room 3 (listes, une transaction par import, schémas exportés pour des
   migrations testées) et DataStore (réglages, équipement, indicateurs). Séances par défaut semées
   une seule fois, comme la PWA : une liste vidée ne se re-remplit pas.
+- **Lecteur de séance** : moteur pur (`player/engine/`) porté du bloc PLAYER de la PWA, sur une
+  horloge monotone (`elapsedRealtime`) : le temps restant se calcule depuis l'heure de fin, la pause
+  garde les millisecondes exactes (aucune dérive) et un changement d'heure n'a pas d'effet. Des
+  tests golden rejouent la séance JS réelle (`tools/gen_player_golden.mjs`) sur les 6 séances.
+- **Minuteur en arrière-plan** : la séance vit dans le processus (`SessionPlayer`), menée par un
+  service de premier plan `specialUse` (« Minuteur de séance d'entraînement ») qui fait les ticks,
+  tient un WakeLock partiel borné à la durée de l'étape (+10 s) et affiche une notification à
+  décompte natif avec Pause/Reprendre, Passer, Série faite. Sans permission de notification, le
+  minuteur fonctionne quand même. Hors Play Store, le type `specialUse` n'a pas à être justifié.
+- **Sons et voix** : bips `ToneGenerator` sur le flux d'alarme (audibles écran éteint, même avec
+  le volume média à zéro), vibrations aux mêmes moments que la PWA, annonces vocales fr-FR
+  (« Dernière série », « Repos N secondes », « Séance terminée ») qui baissent la musique
+  (focus audio transitoire *may duck*) ; chacun suit son réglage.
+- **Écarts assumés avec la PWA** : ±15 s sur le repos réarment les bips 3-2-1 ; « Recommencer »
+  relance l'étape en cours ; les valeurs réelles du bilan sont plafonnées à 9999 ; quitter le bilan
+  demande confirmation ; le suivi est trié par date et groupé par mois (date illisible : affichée
+  brute, en fin de liste) ; supprimer une entrée ou tout le suivi se fait sans question mais avec
+  « Annuler » (l'entrée revient à sa place).

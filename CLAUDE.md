@@ -7,45 +7,45 @@ Maison » (dépôt voisin `../Calisthenie-Maison`, lecture seule). Locale, sans 
 - Kotlin + Compose, Material 3 Expressive ; couleurs dynamiques, repli orange/corail (`ui/theme`).
 - Textes visibles en français dans `res/values/strings.xml` ; respecter `LocalReduceMotion`.
 - Dépendances UNIQUEMENT via `gradle/libs.versions.toml`, versions stables (exception justifiée).
-- Edge-to-edge : Scaffold racine = bas/côtés, LargeTopAppBar = haut. APK via GitHub Releases.
-- Ne JAMAIS perdre de données : migrations Room testées (schémas `app/schemas` commités), pas de
-  `fallbackToDestructiveMigration`, import sauvegardé puis annulable. Même keystore toujours ;
-  rien de sensible commité (keystore, mots de passe, local.properties).
+- Edge-to-edge : Scaffold racine = bas/côtés, barre d'application = haut. APK via GitHub Releases.
+- Ne JAMAIS perdre de données : migrations Room testées (`app/schemas` commités), pas de
+  `fallbackToDestructiveMigration`, import et suppressions annulables. Même keystore toujours.
 
 ## Commandes
 ```bash
 export ANDROID_HOME=/chemin/vers/android-sdk   # ou sdk.dir dans local.properties
-./gradlew assembleDebug assembleRelease lint testDebugUnitTest
-node tools/extract_library.mjs   # EXO_LIB… de la PWA → app/src/main/assets/library.json
-node tools/gen_pwa_fixture.mjs   # export réel de la PWA (Playwright) → test/resources/fixtures
-node tools/gen_golden.mjs        # sorties du cleanData JS → test/resources/golden
+./gradlew assembleDebug assembleRelease lint testDebugUnitTest  # 429 de Maven Central : relancer
+node tools/extract_library.mjs    # EXO_LIB… de la PWA → app/src/main/assets/library.json
+node tools/gen_pwa_fixture.mjs    # export réel de la PWA (Playwright) → test/resources/fixtures
+node tools/gen_golden.mjs         # cleanData JS → test/resources/golden
+node tools/gen_player_golden.mjs  # lecteur JS (bloc PLAYER, saveReview) → golden/player_traces.json
 ./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```
-Release signée en local : `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
-- `KalistoApp` → `AppContainer` (DI manuelle) : `repository`, `library`, `viewModelFactory`.
-- `domain/` pur (`SessionMath` = calculs de `renderHome`, `Catalog` filtres, `ExoBounds`) ;
-  `library/` ; `exchange/` format PWA (`Clean` = port exact du bloc VALIDATION) ; `data/`
-  `KalistoRepository` (save/delete/restore en transaction), Room 3, DataStore, sauvegarde d'import.
-- `ui/<ecran>/` écran + ViewModel (args de route : `SavedStateHandle.toRoute`) ; `ui/navigation/`
-  routes typées + `sharedSessionBounds` ; `ui/components/`. À venir `transfer/`, `player/`.
+- `KalistoApp` → `AppContainer` (DI manuelle) : `repository`, `library`, `player`, `viewModelFactory`.
+- `domain/` pur ; `library/` ; `exchange/` format PWA (`Clean` = port exact du bloc VALIDATION) ;
+  `data/` `KalistoRepository` (écritures en transaction ; suivi désigné par position + entrée).
+- `player/engine/` moteur pur du lecteur (port de la PWA, horloge monotone injectée) ; `player/`
+  `SessionPlayer` (séance unique du processus, fil principal), `PlayerService` (FGS specialUse :
+  ticks, WakeLock, notification), `PlayerFeedback` (bips, vibrations, TTS), `review/` (bilan → Log).
+- `ui/<ecran>/` écran + ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
+- Tests JVM + Robolectric (`ui/AppSmokeTest` : seule exécution de l'UI, un seul test car DataStore
+  est un singleton) ; cibler les nœuds par `testTag`. Animations infinies : `withInfiniteAnimationFrameNanos`.
 
 ## Format d'échange avec la PWA
 - Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms),
   sessions, customExos, settings:{sound,vibrate}, equipment, logs}`, clés dans cet ordre.
-- Import : JSON brut ou base64url(gzip(JSON)), puis `cleanData` strict (refus en bloc, message
-  « séance n°2 : aucun exercice ») ; relecture/annulation en non strict. Sections absentes ignorées.
+- Import : JSON brut ou base64url(gzip(JSON)), `cleanData` strict (refus en bloc) ; annulation non stricte.
 - Séance `{id,name,restBetween?,exos:[{libId,name,icon,type,sets,val,rest}]}` ; perso
   `{id,name,cat,type,icon,sets,val,rest,custom:true,equip?,level?,bandTip?,muscles?,tips?}` ;
-  suivi `{id,sessionName,dateISO,exercises:[{name,icon,type,plannedSets,plannedVal,completed,
-  actualSets,actualVal}]}` : id de suivi vide ou dupliqué possible, `dateISO` gardé brut.
-- PWA modifiée : relancer les scripts `tools/` ; tout écart JS/Kotlin casse `GoldenCleanTest`.
+  suivi `{id:'log_'+ms,sessionName,dateISO,exercises:[{name,icon,type,plannedSets,plannedVal,
+  completed,actualSets,actualVal}]}` : id vide ou dupliqué possible, `dateISO` gardé brut.
+- PWA modifiée : relancer les scripts `tools/` ; tout écart JS/Kotlin casse les tests golden.
 
 ## Versions et release
 - `VERSION` = `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`. Release : incrémenter `VERSION`,
-  ajouter `## X.Y.Z` au `CHANGELOG.md`, pousser sur `main` (le workflow signe, tague et publie).
-- AGP 9 (Kotlin intégré : ne pas appliquer `org.jetbrains.kotlin.android`), KSP 2.3, Gradle 9,
-  compileSdk 37.2, targetSdk 36, minSdk 26.
+  ajouter `## X.Y.Z` au `CHANGELOG.md`, pousser sur `main`. Signature locale : `KEYSTORE_*`, `KEY_*`.
+- AGP 9 (Kotlin intégré, pas de plugin kotlin.android), KSP 2.3, compileSdk 37.2, targetSdk 36, minSdk 26.
 
 ## graphify
 

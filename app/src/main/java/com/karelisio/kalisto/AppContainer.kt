@@ -1,6 +1,7 @@
 package com.karelisio.kalisto
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
@@ -10,7 +11,11 @@ import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.data.RoomDataStorage
 import com.karelisio.kalisto.data.db.KalistoDatabase
 import com.karelisio.kalisto.data.prefs.PreferencesStore
+import com.karelisio.kalisto.domain.Settings
 import com.karelisio.kalisto.library.ExerciseLibrary
+import com.karelisio.kalisto.player.PlayerFeedback
+import com.karelisio.kalisto.player.PlayerService
+import com.karelisio.kalisto.player.SessionPlayer
 import com.karelisio.kalisto.ui.customexo.CustomExoEditorViewModel
 import com.karelisio.kalisto.ui.editor.SessionEditorViewModel
 import com.karelisio.kalisto.ui.equipment.EquipmentViewModel
@@ -18,7 +23,12 @@ import com.karelisio.kalisto.ui.exercises.ExercisesViewModel
 import com.karelisio.kalisto.ui.player.PlayerViewModel
 import com.karelisio.kalisto.ui.sessions.SessionsViewModel
 import com.karelisio.kalisto.ui.settings.SettingsViewModel
+import com.karelisio.kalisto.ui.tracking.TrackingViewModel
 import com.karelisio.kalisto.update.AppVersion
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import java.io.File
 
 /**
@@ -27,7 +37,7 @@ import java.io.File
  * L'import/export (transfer/) et la vérification de mise à jour (update/) y seront
  * ajoutés au fil des jalons.
  */
-class AppContainer(context: Context) {
+class AppContainer(context: Context, private val scope: CoroutineScope) {
 
     val appContext: Context = context.applicationContext
 
@@ -48,6 +58,16 @@ class AppContainer(context: Context) {
         )
     }
 
+    /** Réglages courants, lus sans attendre par le retour sonore du lecteur (chargés dès le lancement). */
+    private val settings: StateFlow<Settings> = repository.settings.stateIn(scope, SharingStarted.Eagerly, Settings())
+
+    /** Séance en cours (unique) : moteur du lecteur, piloté par l'écran et [PlayerService]. */
+    val player: SessionPlayer by lazy {
+        SessionPlayer(SystemClock::elapsedRealtime).also { p ->
+            p.effects = PlayerFeedback(appContext) { settings.value }
+        }
+    }
+
     /**
      * Fabrique des ViewModels d'écran. Les arguments de route sont lus dans le
      * SavedStateHandle de l'entrée de navigation (`toRoute`).
@@ -58,11 +78,14 @@ class AppContainer(context: Context) {
             initializer {
                 SessionEditorViewModel(repository, createSavedStateHandle(), appContext.getString(R.string.editor_default_name))
             }
-            initializer { PlayerViewModel(repository, createSavedStateHandle()) }
+            initializer {
+                PlayerViewModel(repository, player, createSavedStateHandle(), startService = { PlayerService.start(appContext) })
+            }
             initializer { ExercisesViewModel(repository) }
             initializer { CustomExoEditorViewModel(repository, createSavedStateHandle()) }
             initializer { EquipmentViewModel(repository) }
             initializer { SettingsViewModel(repository) }
+            initializer { TrackingViewModel(repository) }
         }
     }
 }

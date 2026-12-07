@@ -1,74 +1,450 @@
 package com.karelisio.kalisto.ui.player
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
+import com.karelisio.kalisto.domain.Exercise
+import com.karelisio.kalisto.player.engine.PlayerEngine
+import com.karelisio.kalisto.player.engine.PlayerPhase
+import com.karelisio.kalisto.player.engine.PlayerState
 import com.karelisio.kalisto.ui.components.BackButton
-import com.karelisio.kalisto.ui.components.BadgeTone
-import com.karelisio.kalisto.ui.components.EmojiBadge
+import com.karelisio.kalisto.ui.components.EmptyState
+import com.karelisio.kalisto.ui.components.Pill
+import com.karelisio.kalisto.ui.components.ResIcon
+import com.karelisio.kalisto.ui.exercises.ExerciseTipsSheet
 import com.karelisio.kalisto.ui.navigation.sessionSharedKey
 import com.karelisio.kalisto.ui.navigation.sharedSessionBounds
+import com.karelisio.kalisto.ui.theme.LocalReduceMotion
 
-/** Lecteur provisoire : la vraie lecture (minuteur, séries, repos) arrive au jalon 4. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Lecteur de séance (`renderPlayer`), lisible à 2 m : anneau qui se vide en continu, chiffres
+ * énormes, gros boutons ; puis bilan (`renderReviewExo`). Écran gardé allumé pendant la séance.
+ *
+ * @param onExit appelé à la sortie (vrai si la séance vient d'être enregistrée dans le suivi).
+ */
 @Composable
-fun PlayerScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
-    val session by viewModel.session.collectAsStateWithLifecycle()
+fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, onManageEquipment: () -> Unit) {
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val library by viewModel.library.collectAsStateWithLifecycle()
+    val exit by rememberUpdatedState(onExit)
+    LaunchedEffect(viewModel) { viewModel.exit.collect { exit(it) } }
+    RequestNotificationPermissionOnce()
+
+    var confirmQuit by rememberSaveable { mutableStateOf(false) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    var tipsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler {
+        when (ui) {
+            is PlayerUi.Running -> confirmQuit = true
+            is PlayerUi.Review -> confirmDiscard = true
+            else -> exit(false)
+        }
+    }
+
     val shape = MaterialTheme.shapes.extraLarge
-    Scaffold(
-        modifier = Modifier.sharedSessionBounds(sessionSharedKey(viewModel.sessionId), shape),
-        topBar = {
-            TopAppBar(
-                title = { Text(session?.name ?: stringResource(R.string.player_title)) },
-                navigationIcon = { BackButton(onBack) },
+    val running = ui is PlayerUi.Running
+    Box(
+        Modifier
+            .fillMaxSize()
+            .sharedSessionBounds(sessionSharedKey(viewModel.sessionId), shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .then(if (running) Modifier.keepScreenOn() else Modifier),
+    ) {
+        when (val u = ui) {
+            PlayerUi.Loading -> Unit
+            PlayerUi.Missing -> MissingContent(onBack = { exit(false) })
+            is PlayerUi.Running -> RunningContent(
+                state = u.state,
+                viewModel = viewModel,
+                onQuit = { confirmQuit = true },
+                onTips = { tipsFor = u.state.step.exo.libId },
             )
-        },
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-    ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            EmojiBadge(
-                emoji = session?.exos?.firstOrNull()?.icon ?: "▶️",
-                seed = viewModel.sessionId,
-                size = 160.dp,
-                shape = MaterialShapes.SoftBurst,
-                tone = BadgeTone.Tertiary,
+            is PlayerUi.Review -> ReviewContent(
+                review = u,
+                onCompletedChange = viewModel::setCompleted,
+                onSetsChange = viewModel::setActualSets,
+                onValueChange = viewModel::setActualValue,
+                onSave = viewModel::save,
+                onDiscard = viewModel::discard,
+                onClose = { confirmDiscard = true },
             )
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.placeholder_soon), style = MaterialTheme.typography.displaySmall)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.player_placeholder),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+        }
+    }
+
+    if (confirmQuit) {
+        AlertDialog(
+            onDismissRequest = { confirmQuit = false },
+            title = { Text(stringResource(R.string.player_quit_title)) },
+            text = { Text(stringResource(R.string.player_quit_message)) },
+            confirmButton = {
+                TextButton(onClick = { confirmQuit = false; viewModel.abandon() }) { Text(stringResource(R.string.player_quit_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmQuit = false }) { Text(stringResource(R.string.player_quit_keep)) } },
+        )
+    }
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text(stringResource(R.string.review_discard_title)) },
+            text = { Text(stringResource(R.string.review_discard_message)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDiscard = false; viewModel.discard() }) { Text(stringResource(R.string.review_skip)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.review_discard_keep)) } },
+        )
+    }
+    val runningState = (ui as? PlayerUi.Running)?.state
+    tipsFor?.let { libId ->
+        val exo = runningState?.session?.exos?.firstOrNull { it.libId == libId }
+        if (exo == null) {
+            tipsFor = null
+        } else {
+            // Exercice introuvable (perso supprimé) : nom et emoji de la séance, conseils génériques.
+            val exercise = library.exercise(libId) ?: Exercise(
+                id = libId, name = exo.name, cat = "", icon = exo.icon, type = exo.type,
+                sets = exo.sets, value = exo.value, rest = exo.rest,
+            )
+            ExerciseTipsSheet(
+                exercise = exercise,
+                context = library.tipsContext,
+                onDismiss = { tipsFor = null },
+                onManageEquipment = { tipsFor = null; onManageEquipment() },
             )
         }
     }
 }
+
+/** Demande l'autorisation de notifier (Android 13+) une fois par séance ; le minuteur marche sans. */
+@Composable
+private fun RequestNotificationPermissionOnce() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!granted && !asked) {
+            asked = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MissingContent(onBack: () -> Unit) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.player_title)) }, navigationIcon = { BackButton(onBack) }) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            EmptyState(
+                emoji = "🤷",
+                title = stringResource(R.string.player_missing_title),
+                message = stringResource(R.string.player_missing_message),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RunningContent(state: PlayerState, viewModel: PlayerViewModel, onQuit: () -> Unit, onTips: () -> Unit) {
+    val rest = state.phase == PlayerPhase.REST
+    val colors = phaseColors(rest)
+    val reduceMotion = LocalReduceMotion.current
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(state.session.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    IconButton(onClick = onQuit) { ResIcon(R.drawable.ic_close, stringResource(R.string.player_quit)) }
+                },
+                actions = {
+                    Pill(
+                        stringResource(R.string.player_step_of, state.stepIndex + 1, state.steps.size),
+                        modifier = Modifier.padding(end = 12.dp),
+                    )
+                },
+            )
+        },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { padding ->
+        val stepProgress by animateFloatAsState(
+            targetValue = state.stepIndex.toFloat() / state.steps.size,
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "steps",
+        )
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val landscape = maxWidth > maxHeight
+            val progressBar: @Composable () -> Unit = {
+                if (reduceMotion) {
+                    LinearProgressIndicator(progress = { stepProgress }, modifier = Modifier.fillMaxWidth(), color = colors.accent)
+                } else {
+                    LinearWavyProgressIndicator(progress = { stepProgress }, modifier = Modifier.fillMaxWidth(), color = colors.accent)
+                }
+            }
+            val ring: @Composable (Modifier) -> Unit = { m ->
+                TimerRing(
+                    countdown = state.countdown,
+                    repsTarget = if (state.awaitsSetDone) state.step.exo.value else null,
+                    colors = colors,
+                    clock = viewModel::clock,
+                    onFrame = viewModel::tick,
+                    modifier = m.testTag("player-ring"),
+                )
+            }
+            if (landscape) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ring(Modifier.fillMaxHeight().weight(1f))
+                    Spacer(Modifier.width(24.dp))
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                    ) {
+                        progressBar()
+                        StepHeader(state, colors, onTips)
+                        Controls(state, viewModel)
+                        NextLabel(state)
+                    }
+                }
+            } else {
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    progressBar()
+                    Spacer(Modifier.height(16.dp))
+                    StepHeader(state, colors, onTips)
+                    ring(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp))
+                    Controls(state, viewModel)
+                    Spacer(Modifier.height(12.dp))
+                    NextLabel(state)
+                }
+            }
+        }
+    }
+}
+
+/** Emoji dans sa forme, phase, nom de l'exercice, « Série X / Y », bouton conseils. */
+@Composable
+private fun StepHeader(state: PlayerState, colors: PhaseColors, onTips: () -> Unit) {
+    val rest = state.phase == PlayerPhase.REST
+    val step = state.step
+    val reduceMotion = LocalReduceMotion.current
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        MorphBadge(emoji = if (rest) "😮‍💨" else step.exo.icon, rest = rest, colors = colors, size = 76.dp)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Pill(
+                stringResource(if (rest) R.string.player_phase_rest else R.string.player_phase_work),
+                container = colors.container,
+                content = colors.onContainer,
+            )
+            Spacer(Modifier.height(4.dp))
+            AnimatedContent(
+                targetState = step.exo.name,
+                transitionSpec = {
+                    if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None else fadeIn() togetherWith fadeOut()
+                },
+                label = "exoName",
+            ) { name ->
+                Text(name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Text(
+                stringResource(R.string.player_set_of, step.setIndex + 1, step.exo.sets),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onTips) { ResIcon(R.drawable.ic_lightbulb, stringResource(R.string.player_tips)) }
+    }
+}
+
+/** Boutons larges : « Série faite » géant (répétitions), Pause/Reprendre, Recommencer, Passer, Repos ±. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ColumnScope.Controls(state: PlayerState, viewModel: PlayerViewModel) {
+    val haptic = LocalHapticFeedback.current
+    val step = PlayerEngine.REST_ADJUST_STEP
+    if (state.awaitsSetDone) {
+        val height = ButtonDefaults.ExtraLargeContainerHeight
+        Button(
+            onClick = { haptic.performHapticFeedback(HapticFeedbackType.Confirm); viewModel.completeSet() },
+            shapes = ButtonDefaults.shapesFor(height),
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+            modifier = Modifier.fillMaxWidth().heightIn(min = height).testTag("player-set-done"),
+        ) {
+            ResIcon(R.drawable.ic_check, null, Modifier.size(ButtonDefaults.iconSizeFor(height)))
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.player_set_done), style = ButtonDefaults.textStyleFor(height))
+        }
+        Spacer(Modifier.height(12.dp))
+        FilledTonalButton(
+            onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick); viewModel.skip() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
+            ResIcon(R.drawable.ic_skip_next, null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.player_skip), style = MaterialTheme.typography.titleMedium)
+        }
+        return
+    }
+    if (state.phase == PlayerPhase.REST) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); viewModel.restMinus() },
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            ) {
+                Text(
+                    stringResource(R.string.player_rest_minus, step),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semanticsLabel(pluralStringResource(R.plurals.player_rest_minus_desc, step, step)),
+                )
+            }
+            OutlinedButton(
+                onClick = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); viewModel.restPlus() },
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            ) {
+                Text(
+                    stringResource(R.string.player_rest_plus, step),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semanticsLabel(pluralStringResource(R.plurals.player_rest_plus_desc, step, step)),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+    val height = ButtonDefaults.LargeContainerHeight
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalIconButton(
+            onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick); viewModel.restart() },
+            modifier = Modifier.size(height),
+        ) {
+            ResIcon(R.drawable.ic_replay, stringResource(R.string.player_restart))
+        }
+        val running = state.running
+        val label = when {
+            running -> R.string.player_pause
+            state.notStarted -> R.string.player_start_timer
+            else -> R.string.player_resume
+        }
+        Button(
+            onClick = {
+                haptic.performHapticFeedback(if (running) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                viewModel.togglePause()
+            },
+            shapes = ButtonDefaults.shapesFor(height),
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+            modifier = Modifier.weight(1f).heightIn(min = height).testTag("player-toggle"),
+        ) {
+            ResIcon(if (running) R.drawable.ic_pause else R.drawable.ic_play, null, Modifier.size(ButtonDefaults.iconSizeFor(height)))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(label), style = ButtonDefaults.textStyleFor(height), maxLines = 1)
+        }
+        FilledTonalIconButton(
+            onClick = { haptic.performHapticFeedback(HapticFeedbackType.ContextClick); viewModel.skip() },
+            modifier = Modifier.size(height),
+        ) {
+            ResIcon(
+                R.drawable.ic_skip_next,
+                stringResource(if (state.phase == PlayerPhase.REST) R.string.player_skip_rest else R.string.player_skip),
+            )
+        }
+    }
+}
+
+/** Étape suivante annoncée (repos : prochain exercice ou série ; travail : repos qui suit). */
+@Composable
+private fun NextLabel(state: PlayerState) {
+    val next = state.nextStep
+    val text = when {
+        state.phase == PlayerPhase.REST && next == null -> stringResource(R.string.player_last_stretch)
+        state.phase == PlayerPhase.REST && next != null -> {
+            val label = "${next.exo.icon} ${next.exo.name}"
+            stringResource(if (next.exoIndex != state.step.exoIndex) R.string.player_next_exo else R.string.player_next_set, label)
+        }
+        else -> state.restAfterCurrent?.let { stringResource(R.string.player_then_rest, it) } ?: stringResource(R.string.player_then_finish)
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** Libellé lu par TalkBack à la place du texte affiché (« −15 s » → phrase complète). */
+private fun Modifier.semanticsLabel(label: String): Modifier = semantics { contentDescription = label }

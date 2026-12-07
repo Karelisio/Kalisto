@@ -53,6 +53,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,7 +155,7 @@ private fun SessionsContent(
             }
             else -> LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().testTag("sessions-list"),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -307,7 +308,7 @@ fun SessionCard(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onStart, modifier = Modifier.padding(end = 12.dp).fillMaxWidth()) {
+            Button(onClick = onStart, modifier = Modifier.padding(end = 12.dp).fillMaxWidth().testTag("start-${s.id}")) {
                 ResIcon(R.drawable.ic_play, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.action_start))

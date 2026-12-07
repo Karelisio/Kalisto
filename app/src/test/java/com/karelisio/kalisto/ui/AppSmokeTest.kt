@@ -86,7 +86,7 @@ class AppSmokeTest {
         compose.onNodeWithText("−15 s").performClick()
         compose.onNodeWithContentDescription("Passer le repos").performClick()
         waitForText("Série 2 / 3")
-        assertEquals(2, compose.runOnIdle { player.state.value!!.stepIndex })
+        assertEquals(1, compose.runOnIdle { player.state.value!!.stepIndex }) // une étape par série (travail + repos)
 
         // ---- Quitter avec confirmation : la séance est abandonnée.
         compose.onNodeWithContentDescription("Quitter la séance").performClick()

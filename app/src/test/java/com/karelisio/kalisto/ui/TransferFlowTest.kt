@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -91,6 +92,7 @@ class TransferFlowTest {
             assertEquals(names, runBlocking { app.container.repository.sessions.first() }.map { it.name })
 
             // ---- « Garder » masque le bandeau.
+            compose.onNodeWithTag("sessions-list").performScrollToIndex(0) // le bandeau est le 1er élément
             compose.onNodeWithTag("import-keep").performClick()
             compose.waitUntil(5_000) { compose.onAllNodesWithTag("import-undo-banner").fetchSemanticsNodes().isEmpty() }
         }

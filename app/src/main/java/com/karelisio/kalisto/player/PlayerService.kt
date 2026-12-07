@@ -77,7 +77,7 @@ class PlayerService : Service() {
     private suspend fun observe() {
         scope.launch {
             // Minuteur : relancé à chaque nouveau décompte (étape, reprise, réglage du repos).
-            player.state.map { it?.countdown?.endAt }.distinctUntilChanged().collectLatest { endAt ->
+            player.state.map { it?.timerEndAt }.distinctUntilChanged().collectLatest { endAt ->
                 if (endAt == null) return@collectLatest
                 while (true) {
                     val wait = player.millisToNextTick() ?: break
@@ -97,7 +97,10 @@ class PlayerService : Service() {
 
     private fun update(state: PlayerState) {
         val cd = state.countdown
-        val key = listOf(state.stepIndex, state.phase, cd?.endAt, if (cd?.running == true) null else cd?.remainingMs)
+        val key = listOf(
+            state.stepIndex, state.phase, cd?.endAt, if (cd?.running == true) null else cd?.remainingMs,
+            state.sideBreak != null, state.awaitingSideSwitch, state.sideHalf, state.enteringRepCount, state.resumeDelay?.endAt,
+        )
         if (key == shownKey) return
         shownKey = key
         val now = player.now()

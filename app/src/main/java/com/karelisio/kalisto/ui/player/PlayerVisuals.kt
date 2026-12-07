@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -85,6 +86,8 @@ fun TimerRing(
     clock: () -> Long,
     onFrame: () -> Unit,
     modifier: Modifier = Modifier,
+    caption: String? = null,
+    centerEmoji: String? = null,
 ) {
     val reduceMotion = LocalReduceMotion.current
     val cd by rememberUpdatedState(countdown)
@@ -151,7 +154,15 @@ fun TimerRing(
             )
             val inner = diameter * 0.66f
             if (countdown != null) {
-                BigDigits(timeText, Modifier.size(width = inner, height = inner * 0.5f))
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    BigDigits(timeText, Modifier.size(width = inner, height = inner * (if (caption != null) 0.4f else 0.5f)))
+                    caption?.let { RingCaption(it, inner) }
+                }
+            } else if (centerEmoji != null) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(centerEmoji, style = TextStyle(fontSize = (inner.value * 0.3f).sp), maxLines = 1)
+                    caption?.let { RingCaption(it, inner) }
+                }
             } else if (repsTarget != null) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     BigDigits(repsTarget.toString(), Modifier.size(width = inner * 0.8f, height = inner * 0.5f))
@@ -164,6 +175,19 @@ fun TimerRing(
             }
         }
     }
+}
+
+/** Libellé sous les chiffres de l'anneau (« Changez de côté », reprise après les conseils). */
+@Composable
+private fun RingCaption(text: String, width: Dp) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        modifier = Modifier.width(width),
+    )
 }
 
 /** Chiffres énormes à chasse fixe (`tnum`), ajustés à la place disponible. */

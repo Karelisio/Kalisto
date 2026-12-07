@@ -2,6 +2,7 @@ package com.karelisio.kalisto.player.review
 
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Feeling
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
 import com.karelisio.kalisto.exchange.ExchangeMapper
@@ -67,7 +68,8 @@ class SessionReviewTest {
     @Test
     fun `entrees de suivi - identiques a celles du vrai saveReview de material-design (golden node)`() {
         val scenarios = TestSupport.resourceJson("/golden/md_golden.json").jsonObject.getValue("review").jsonArray
-        assertTrue(scenarios.size >= 4)
+        assertTrue(scenarios.size >= 5)
+        assertTrue(scenarios.any { it.jsonObject.containsKey("played") })
         val fullBody = TestSupport.library.defaultSessions.first { it.id == "s_full" }
         scenarios.forEach { s ->
             val o = s.jsonObject
@@ -75,8 +77,31 @@ class SessionReviewTest {
                 val ans = a.jsonObject
                 ReviewAnswer(ans.getValue("detailed").jsonPrimitive.boolean, ans.getValue("reps").jsonArray.map { it.jsonPrimitive.content })
             }
+            // Séance jouée avec échauffement / étirements (`toFlexExo` : libId null, srcId, meta).
+            val played = o["played"]?.jsonObject?.let { p ->
+                fullBody.copy(
+                    exos = p.getValue("exos").jsonArray.map { it.jsonObject }.map { e ->
+                        val meta = e["meta"]?.jsonPrimitive?.contentOrNull
+                        if (meta == null) {
+                            fullBody.exos.first { it.libId == e.getValue("libId").jsonPrimitive.content }
+                        } else {
+                            SessionExo(
+                                libId = e.getValue("srcId").jsonPrimitive.content,
+                                name = e.getValue("name").jsonPrimitive.content,
+                                icon = e.getValue("icon").jsonPrimitive.content,
+                                type = ExoType.TIME,
+                                sets = e.getValue("sets").jsonPrimitive.content.toInt(),
+                                value = e.getValue("val").jsonPrimitive.content.toInt(),
+                                rest = e.getValue("rest").jsonPrimitive.content.toInt(),
+                                sides = e.getValue("sides").jsonPrimitive.boolean,
+                                meta = FlexKind.entries.first { it.code == meta },
+                            )
+                        }
+                    },
+                )
+            }
             val log = SessionReview.buildLog(
-                fullBody,
+                played ?: fullBody,
                 answers,
                 Instant.ofEpochMilli(o.getValue("at").jsonPrimitive.long),
                 Feeling.fromCode(o.getValue("feeling").jsonPrimitive.contentOrNull),
@@ -129,6 +154,21 @@ class SessionReviewTest {
         assertEquals(listOf(true, false, true), SessionReview.completed(session, listOf(
             ReviewAnswer(false, emptyList()), ReviewAnswer(true, listOf("30", "x", "30")), ReviewAnswer(true, listOf("10")),
         )))
+    }
+
+    @Test
+    fun `echauffement et etirements - reponses preparees mais hors bilan et hors suivi`() {
+        val warm = SessionExo("w_jacks", "Jumping Jacks", "✖️", ExoType.TIME, 1, 30, 12, sides = false, meta = FlexKind.WARMUP)
+        val cool = SessionExo("s_quads", "Étirement quadriceps", "🦵", ExoType.TIME, 1, 30, 15, sides = true, meta = FlexKind.STRETCH)
+        val played = session.copy(exos = listOf(warm) + session.exos + cool)
+        val answers = SessionReview.initialAnswers(played)
+        assertEquals(5, answers.size)
+        val log = SessionReview.buildLog(played, answers, instant)
+        assertEquals(session.exos.map { it.name }, log.exercises.map { it.name })
+        assertEquals(3 + 3 + 1, SessionReview.setsDone(played, answers))
+        val (main, mainAnswers) = SessionReview.withoutFlex(played, answers)
+        assertEquals(session, main)
+        assertEquals(SessionReview.initialAnswers(session), mainAnswers)
     }
 
     @Test

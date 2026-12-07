@@ -5,6 +5,13 @@ Toutes les versions notables de Kalisto. Le workflow de release publie la sectio
 
 ## 0.3.0
 
+- Échauffement et étirements automatiques avant et après chaque séance, choisis selon les muscles travaillés et ton équipement (Court ~3 min ou Long ~7 min, bouton 🔥 dans Séances et dans les Réglages) ; jamais enregistrés dans la séance ni dans le suivi.
+- Exercices unilatéraux : pause « Changez de côté » de 5 s à mi-temps (avec bips, passable), ou entre les deux côtés d'une série à répétitions.
+- « Rep max » : passer une série à répétitions demande combien tu en as fait, écrit tout de suite dans le bilan.
+- Bilan : ressenti (😌 Trop facile, 👌 Parfait, 🥵 Trop dur) et note libre, visibles dans le suivi.
+- Conseils consultables en pleine séance : le chrono se met en pause puis repart 3 s après (au repos, ceux du prochain exercice).
+- Cinq sonorités de bips au choix (Classique, Grave, Aigu, Doux, Net), à écouter dans les Réglages.
+- Durée estimée des séances incluant l'échauffement et les étirements.
 - Import sans perte depuis l'appli Android « material-design » : exercices unilatéraux, détail des répétitions série par série, ressenti et note du bilan, réglages (sonorité, thème, échauffement, éviter les fentes) ; l'export reste lisible par la version web et par l'appli Android.
 - Bibliothèque de l'appli Android : 43 exercices (5 nouveaux), 30 échauffements et 20 étirements reconnus dans les séances importées.
 - Bilan détaillé série par série (« Fait comme prévu » ou une case par série) ; le suivi affiche « 12 · 10 · 8 ».

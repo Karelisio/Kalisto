@@ -24,8 +24,15 @@ object SessionMath {
         return max(0.0, total - lastRest)
     }
 
-    /** `Math.round(secondes / 60)` (arrondi JS : demi vers le haut). */
-    fun estimatedMinutes(session: Session): Int = jsRound(estimatedSeconds(session) / 60).toInt()
+    /**
+     * `Math.round((secondes + flexSeconds) / 60)` (arrondi JS : demi vers le haut) ;
+     * [flexSeconds] = échauffement + étirements estimés (`estimateFlexSeconds`), 0 sans.
+     */
+    fun estimatedMinutes(session: Session, flexSeconds: Int = 0): Int =
+        jsRound((estimatedSeconds(session) + flexSeconds) / 60).toInt()
+
+    /** `Math.round(flexSec / 60)` : minutes d'échauffement + étirements annoncées sur la carte. */
+    fun flexMinutes(flexSeconds: Int): Int = jsRound(flexSeconds / 60.0).toInt()
 
     /**
      * `getSessionMuscles` : union ordonnée (première apparition) des muscles des exercices

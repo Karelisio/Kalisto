@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/AppContainer.kt": {
-    "mtime": 1796661799.5043817,
-    "seen": 1796662007.7304235,
-    "ast_hash": "a61ff35133a7bb58920bf73bd6416fe8",
+    "mtime": 1796678599.8247828,
+    "seen": 1796679173.7864666,
+    "ast_hash": "fd76bacb90c5cde109e2ed63b039ef8b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/KalistoApp.kt": {
@@ -48,15 +48,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/sessions/SessionsScreen.kt": {
-    "mtime": 1796648631.5504768,
-    "seen": 1796649574.3801234,
-    "ast_hash": "818e6ffa491fa67a781e4831212144f1",
+    "mtime": 1796678560.2902908,
+    "seen": 1796679173.7865775,
+    "ast_hash": "ac6faa56d549e144296495354acd5544",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/settings/SettingsScreen.kt": {
-    "mtime": 1796659943.115454,
-    "seen": 1796660966.6734955,
-    "ast_hash": "70bb7addbc2f3535564ff6c5bc7c5fa7",
+    "mtime": 1796678599.8065083,
+    "seen": 1796679173.7865818,
+    "ast_hash": "2e4f19d1cf6d232ce653a760b428e152",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/stats/StatsScreen.kt": {
@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796664639.408335,
-    "seen": 1796665113.1893237,
-    "ast_hash": "461150871f7b476d3ef10a2dd9b20e61",
+    "mtime": 1796679085.6820803,
+    "seen": 1796679173.7867146,
+    "ast_hash": "1cdcee4b8c4bca32b3934ea51fcb0030",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796664668.9136949,
-    "seen": 1796665113.1893249,
-    "ast_hash": "5646b2fdfd05ca7f0250db207ecd0b54",
+    "mtime": 1796679121.065946,
+    "seen": 1796679173.7867162,
+    "ast_hash": "d825494781f89709a7cdc30f8560cb2f",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796664639.407911,
-    "seen": 1796665113.1893258,
-    "ast_hash": "bfa901c9b7f5c16acd8b74d99768f7cb",
+    "mtime": 1796679085.6826952,
+    "seen": 1796679173.7867177,
+    "ast_hash": "ddbd3f27345f129bab9351083cec91a4",
     "semantic_hash": ""
   },
   "app/schemas/com.karelisio.kalisto.data.db.KalistoDatabase/1.json": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/domain/Models.kt": {
-    "mtime": 1796662826.1189337,
-    "seen": 1796665113.189176,
-    "ast_hash": "4aa09f0b9493411d038d5528b542b2dd",
+    "mtime": 1796678073.9912696,
+    "seen": 1796679173.7864895,
+    "ast_hash": "53b5165f0d3b2d873c602563850222ed",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/exchange/Clean.kt": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/library/ExerciseLibrary.kt": {
-    "mtime": 1796662868.8144453,
-    "seen": 1796665113.189194,
-    "ast_hash": "db3590ada883d8428f1e9303dc749231",
+    "mtime": 1796678118.5877032,
+    "seen": 1796679173.7865138,
+    "ast_hash": "670ad4fb4eefef00d664239ed45e1c64",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/data/InMemoryStorage.kt": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/domain/SessionMath.kt": {
-    "mtime": 1796640716.8966331,
-    "seen": 1796642323.9836876,
-    "ast_hash": "730caa5a76bf471962a09f51c4900fce",
+    "mtime": 1796678118.588628,
+    "seen": 1796679173.7864916,
+    "ast_hash": "acb1181dda0ac2af6df8024f013a7369",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/LibraryUi.kt": {
@@ -516,27 +516,27 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/player/PlayerScreen.kt": {
-    "mtime": 1796663182.3057818,
-    "seen": 1796665113.1892395,
-    "ast_hash": "639e94a51468fb4ea93c4eecb990ea5c",
+    "mtime": 1796678502.3672688,
+    "seen": 1796679173.7865708,
+    "ast_hash": "5e4e5e5223e7eec5f0eebe94f6b92515",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/player/PlayerViewModel.kt": {
-    "mtime": 1796663182.3051713,
-    "seen": 1796665113.1892407,
-    "ast_hash": "ed00e90e34a97bd2ac7d48de5486fbdf",
+    "mtime": 1796678429.0130744,
+    "seen": 1796679173.786572,
+    "ast_hash": "95f2aa30b0f2fb93d6cde40b2a26c560",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/sessions/SessionsViewModel.kt": {
-    "mtime": 1796663052.7484283,
-    "seen": 1796665113.1892462,
-    "ast_hash": "7d3d88b96dac765b0ab1aecc0ff94deb",
+    "mtime": 1796678537.5913403,
+    "seen": 1796679173.7865787,
+    "ast_hash": "6c47c460cd709c932070972d1b7f2534",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/settings/SettingsViewModel.kt": {
-    "mtime": 1796659943.1144688,
-    "seen": 1796660966.6734962,
-    "ast_hash": "b6de8541483dcbddf13ce8b26c42d6aa",
+    "mtime": 1796678599.8059742,
+    "seen": 1796679173.786583,
+    "ast_hash": "ed35a41a2753c2bde56d074075b4fcb2",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/data/EditRepositoryTest.kt": {
@@ -558,39 +558,39 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/PlayerActionReceiver.kt": {
-    "mtime": 1796643307.106947,
-    "seen": 1796646827.9276164,
-    "ast_hash": "49e02cb4ac59d1dbec1323958a537e52",
+    "mtime": 1796678401.8386898,
+    "seen": 1796679173.7865176,
+    "ast_hash": "15fea432dfa7790ca56becdbc928595e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/PlayerFeedback.kt": {
-    "mtime": 1796643252.0359552,
-    "seen": 1796646827.9276175,
-    "ast_hash": "f04b6f7b0a6254826bb04fc95cbc1267",
+    "mtime": 1796678384.1652613,
+    "seen": 1796679173.7865195,
+    "ast_hash": "89cc9ad8c1241d7205258ac35d4896e4",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/PlayerNotifications.kt": {
-    "mtime": 1796643281.0341566,
-    "seen": 1796646827.9276183,
-    "ast_hash": "681b7f0561186c77ee2624c59120dc74",
+    "mtime": 1796678401.8373413,
+    "seen": 1796679173.7865207,
+    "ast_hash": "d3e8e835d5254f21b3d761ed413abc69",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/PlayerService.kt": {
-    "mtime": 1796643297.895957,
-    "seen": 1796646827.9276192,
-    "ast_hash": "e74d2c8e34c426a8659444a7a9f4952b",
+    "mtime": 1796678401.8408363,
+    "seen": 1796679173.7865222,
+    "ast_hash": "790bd75781982a27f8e534452e8d43cb",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/SessionPlayer.kt": {
-    "mtime": 1796660468.4472344,
-    "seen": 1796660966.6734524,
-    "ast_hash": "ad72f50b7477ad90a6be8cdfca5294c1",
+    "mtime": 1796678318.1868377,
+    "seen": 1796679173.7865233,
+    "ast_hash": "1948484edea56111e30445457c0d3515",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/engine/PlayerEngine.kt": {
-    "mtime": 1796660468.441433,
-    "seen": 1796660966.6734533,
-    "ast_hash": "ca583d7f2d347dc86256020717678036",
+    "mtime": 1796678302.3814108,
+    "seen": 1796679173.7865252,
+    "ast_hash": "ee0f9f9075c46bac0e9284869ac10844",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/engine/PlayerSteps.kt": {
@@ -600,21 +600,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/player/review/SessionReview.kt": {
-    "mtime": 1796663148.1024551,
-    "seen": 1796665113.1892047,
-    "ast_hash": "f36a34fc02b7b581dcd929a57c93576c",
+    "mtime": 1796678318.1598618,
+    "seen": 1796679173.7865276,
+    "ast_hash": "d542299341121f94684bc8181661393b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/player/PlayerVisuals.kt": {
-    "mtime": 1796661882.9187922,
-    "seen": 1796662007.7306118,
-    "ast_hash": "89aa4487bedaf20065bd6b6abe7124a6",
+    "mtime": 1796678471.540921,
+    "seen": 1796679173.7865734,
+    "ast_hash": "fe15dec2ac374d0be568d83d81ca9fa9",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/player/ReviewContent.kt": {
-    "mtime": 1796663182.3067615,
-    "seen": 1796665113.1892426,
-    "ast_hash": "1e3b05f007910797a91672b79830b3db",
+    "mtime": 1796678522.6479554,
+    "seen": 1796679173.7865741,
+    "ast_hash": "3ac94e58b4421ccf9b84f5b8b6db6228",
     "semantic_hash": ""
   },
   "app/src/main/java/com/karelisio/kalisto/ui/tracking/LogHistory.kt": {
@@ -648,21 +648,21 @@
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/player/engine/PlayerGoldenTest.kt": {
-    "mtime": 1796646654.4003985,
-    "seen": 1796646827.9276822,
-    "ast_hash": "ffcc4449a39d5f83dfd6cfe75aad27f2",
+    "mtime": 1796678748.6259482,
+    "seen": 1796679173.7866507,
+    "ast_hash": "73344059d90cfee1cdf718a82c868088",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/player/review/SessionReviewTest.kt": {
-    "mtime": 1796663678.9864743,
-    "seen": 1796665113.1892922,
-    "ast_hash": "d1502f3cc71ae46e50f325eafce79b28",
+    "mtime": 1796678900.2064009,
+    "seen": 1796679173.7866518,
+    "ast_hash": "d847b1638713fa015890a3a3cac01e17",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/ui/AppSmokeTest.kt": {
-    "mtime": 1796664698.7506878,
-    "seen": 1796665113.1892965,
-    "ast_hash": "5a1e377d8f151ff7b7a1b0c9d61152ba",
+    "mtime": 1796678920.606193,
+    "seen": 1796679173.7866592,
+    "ast_hash": "61805965a3dabd315007b70e689715d4",
     "semantic_hash": ""
   },
   "app/src/test/java/com/karelisio/kalisto/ui/tracking/LogHistoryTest.kt": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "app/src/test/resources/golden/md_golden.json": {
-    "mtime": 1796663836.4984798,
-    "seen": 1796665113.1893082,
-    "ast_hash": "2f8112def5ea56ffbe21a91940cd61fb",
+    "mtime": 1796678887.5868456,
+    "seen": 1796679173.7866793,
+    "ast_hash": "13ba84ecc0c4c29cf4a4826f86a9c20e",
     "semantic_hash": ""
   },
   "tools/gen_md_fixture.mjs": {
@@ -1092,9 +1092,75 @@
     "semantic_hash": ""
   },
   "tools/gen_md_golden.mjs": {
-    "mtime": 1796663650.4864733,
-    "seen": 1796665113.1893191,
-    "ast_hash": "f4d4b9abdac0f34b747631c360fe0fc4",
+    "mtime": 1796678887.406875,
+    "seen": 1796679173.7867074,
+    "ast_hash": "10a7430014583c3a60c06d8ef5c0fe14",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/domain/flex/Flex.kt": {
+    "mtime": 1796678104.558799,
+    "seen": 1796679173.7864938,
+    "ast_hash": "0856327dfa85a83d16f341a60e08aa05",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/player/sound/BeepPlayer.kt": {
+    "mtime": 1796678384.113983,
+    "seen": 1796679173.7865288,
+    "ast_hash": "e5347925ef821641ca4df454ef586999",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/player/sound/BeepSynth.kt": {
+    "mtime": 1796678359.002814,
+    "seen": 1796679173.7865298,
+    "ast_hash": "2ec46be428b0c1de40eaf906877c2f42",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/sessions/WarmupSheet.kt": {
+    "mtime": 1796678560.274826,
+    "seen": 1796679173.7865794,
+    "ast_hash": "55318698d6b767f3c21575947f8878c5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/karelisio/kalisto/ui/settings/SoundProfileSheet.kt": {
+    "mtime": 1796678599.7925293,
+    "seen": 1796679173.7865844,
+    "ast_hash": "3fd2381d4907f2c69c6571487697f4d4",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/domain/flex/FlexGoldenTest.kt": {
+    "mtime": 1796678197.2908046,
+    "seen": 1796679173.7866247,
+    "ast_hash": "b3064e468efa6f90f49672501c19ae5d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/domain/flex/Mulberry32.kt": {
+    "mtime": 1796678171.4709432,
+    "seen": 1796679173.786626,
+    "ast_hash": "4b88a336397e679cc214a3e899db3e9c",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/player/engine/PlayerEngineMdTest.kt": {
+    "mtime": 1796678947.7198472,
+    "seen": 1796679173.7866478,
+    "ast_hash": "5351556f4a8ef5e4f1fbea02814f6d60",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/karelisio/kalisto/player/sound/BeepSynthTest.kt": {
+    "mtime": 1796679024.064897,
+    "seen": 1796679173.786653,
+    "ast_hash": "816a71ca409fdbce238269be82f5cf2d",
+    "semantic_hash": ""
+  },
+  "app/src/test/resources/golden/flex_golden.json": {
+    "mtime": 1796678165.1668026,
+    "seen": 1796679173.7866778,
+    "ast_hash": "037883966f7972c8bba4da78f59a16d1",
+    "semantic_hash": ""
+  },
+  "tools/gen_flex_golden.mjs": {
+    "mtime": 1796678165.1018145,
+    "seen": 1796679173.7867029,
+    "ast_hash": "9ec98adbdf7bc88d6171f6d9180a15ba",
     "semantic_hash": ""
   }
 }

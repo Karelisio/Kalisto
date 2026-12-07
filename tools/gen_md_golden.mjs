@@ -62,6 +62,26 @@ const review = scenarios.map(([name, at, feeling, note, answers]) => {
   return { name, session: 's_full', at, feeling, note, answers: full, log: JSON.parse(JSON.stringify(log)) };
 });
 
+// Séance jouée avec échauffement et étirements automatiques (exercices `meta`, `toFlexExo`) :
+// ils ont une réponse dans player.review mais ne sont pas enregistrés ; « Rep max » sur une série.
+const flex = (srcId, meta, name, icon, val, rest, sides) => ({ libId: null, srcId, meta, name, icon, type: 'time', sets: 1, val, rest, sides });
+const played = {
+  ...fullBody,
+  exos: [
+    flex('w_jacks', 'warmup', 'Jumping Jacks', '✖️', 30, 12, false),
+    flex('w_ankles', 'warmup', 'Rotations de chevilles', '🦶', 20, 12, true),
+    ...fullBody.exos,
+    flex('s_quads', 'stretch', 'Étirement quadriceps', '🦵', 30, 15, true),
+  ],
+};
+{
+  const answers = played.exos.map((e) => planned(e));
+  answers[2] = detail('20', '14', '20'); // Rep max sur la 2e série de squats
+  answers[7] = detail('30', '30', '12'); // jumping jacks (durée) : 3e série écourtée
+  const log = md.run(played, JSON.parse(JSON.stringify(answers)), 'good', ' Échauffement utile ', 1796634700456);
+  review.push({ name: 'avec_echauffement', session: 's_full', played, at: 1796634700456, feeling: 'good', note: ' Échauffement utile ', answers, log: JSON.parse(JSON.stringify(log)) });
+}
+
 // ---------- Import d'un export Kotlin puis export material-design ----------
 const nativeText = readFileSync(path.join(GOLDEN_DIR, 'native_export.json'), 'utf8');
 const native = JSON.parse(nativeText);

@@ -5,6 +5,9 @@ import com.karelisio.kalisto.domain.CustomExo
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Exercise
 import com.karelisio.kalisto.domain.Session
+import com.karelisio.kalisto.domain.flex.FlexCatalog
+import com.karelisio.kalisto.domain.flex.FlexCounts
+import com.karelisio.kalisto.domain.flex.FlexEntry
 import com.karelisio.kalisto.domain.toExercise
 import com.karelisio.kalisto.exchange.ExchangeMapper
 import kotlinx.serialization.SerialName
@@ -56,11 +59,17 @@ data class FlexExo(
     val sides: Boolean = false,
     val lunge: Boolean = false,
     val equip: String? = null,
-)
+) {
+    fun toEntry() = FlexEntry(
+        id = id, name = name, icon = icon, cat = cat, value = value, muscles = muscles, sides = sides, lunge = lunge, equip = equip,
+    )
+}
 
 /** Nombre de mouvements retenus par l'échauffement / les étirements automatiques (`FLEX_PLAN`). */
 @Serializable
-data class FlexPlan(val raise: Int, val mobilise: Int, val potentiate: Int, val stretches: Int)
+data class FlexPlan(val raise: Int, val mobilise: Int, val potentiate: Int, val stretches: Int) {
+    fun toCounts() = FlexCounts(raise = raise, mobilise = mobilise, potentiate = potentiate, stretches = stretches)
+}
 
 /** Séries et repos d'un échauffement / étirement ajouté à une séance (`FLEX_SESSION_DEFAULTS`). */
 @Serializable
@@ -123,6 +132,19 @@ class ExerciseLibrary private constructor(private val file: LibraryFile, val def
     val equipmentNotes: Map<String, String> get() = file.equipmentNotes
 
     val exerciseIds: List<String> = exercises.map { it.id }
+
+    /** Échauffement et étirements automatiques (`FLEX_PLAN`, `FLEX_REST`), valeurs de la PWA par défaut. */
+    val flexCatalog: FlexCatalog by lazy {
+        val d = FlexCatalog(emptyList(), emptyList())
+        FlexCatalog(
+            warmup = warmup.map { it.toEntry() },
+            stretches = stretches.map { it.toEntry() },
+            short = flexPlan["short"]?.toCounts() ?: d.short,
+            long = flexPlan["long"]?.toCounts() ?: d.long,
+            warmupRest = flexRest[WARMUP] ?: d.warmupRest,
+            stretchRest = flexRest[STRETCH] ?: d.stretchRest,
+        )
+    }
 
     /**
      * Ids interdits aux exercices perso (`uniqueIds`) : EXO_LIB, échauffement et étirements,

@@ -18,7 +18,8 @@ import org.junit.Test
 /**
  * Différentiel JS ↔ Kotlin : le VRAI code du lecteur de la PWA a été exécuté sur les 6 séances
  * par défaut (`node tools/gen_player_golden.mjs`) ; le moteur Kotlin rejoue les mêmes
- * scénarios et doit produire la même trace (étapes, instants, bips, vibrations).
+ * scénarios et doit produire la même trace (étapes, instants, bips, vibrations). Sans
+ * exercice `sides` ni échauffement (désactivé), le moteur material-design reste identique.
  */
 class PlayerGoldenTest {
 
@@ -140,6 +141,10 @@ class PlayerGoldenTest {
                 PlayerEvent.SetCompleted -> { beep(1200, 220); vibrate(80) }
                 PlayerEvent.SessionFinished -> { beep(660, 150); beep(880, 150); beep(1100, 220); vibrate(100, 50, 100, 50, 150) }
                 is PlayerEvent.ExerciseStarted, PlayerEvent.LastSet, is PlayerEvent.RestStarted -> Unit // annonces natives
+                // Version material-design seulement : jamais émis par ces séances (ni `sides` ni échauffement).
+                is PlayerEvent.FlexStarted, PlayerEvent.SideSwitch, is PlayerEvent.SideBreakBeep, PlayerEvent.SideBreakEnded,
+                is PlayerEvent.ResumeBeep,
+                -> error("événement inattendu sans sides ni échauffement : $e")
             }
         }
 

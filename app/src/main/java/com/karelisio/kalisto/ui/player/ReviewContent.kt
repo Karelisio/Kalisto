@@ -14,6 +14,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -36,6 +37,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -57,12 +60,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoType
+import com.karelisio.kalisto.domain.Feeling
 import com.karelisio.kalisto.domain.SessionExo
 import com.karelisio.kalisto.domain.progression.ProgressionSuggestion
 import com.karelisio.kalisto.player.engine.PlayerEngine
@@ -73,6 +78,7 @@ import com.karelisio.kalisto.ui.components.EmojiBadge
 import com.karelisio.kalisto.ui.components.Pill
 import com.karelisio.kalisto.ui.components.ResIcon
 import com.karelisio.kalisto.ui.theme.LocalReduceMotion
+import com.karelisio.kalisto.ui.tracking.feelingLabel
 import com.karelisio.kalisto.ui.tracking.setsByValue
 
 /**
@@ -86,6 +92,8 @@ fun ReviewContent(
     review: PlayerUi.Review,
     onAsPlannedChange: (Int, Boolean) -> Unit,
     onRepChange: (index: Int, set: Int, text: String) -> Unit,
+    onFeeling: (Feeling) -> Unit,
+    onNoteChange: (String) -> Unit,
     onApplyProgression: (ProgressionSuggestion) -> Unit,
     onSave: () -> Unit,
     onDiscard: () -> Unit,
@@ -145,7 +153,9 @@ fun ReviewContent(
                         ),
                     )
                 }
-                itemsIndexed(session.exos, key = { i, _ -> "exo-$i" }) { i, exo ->
+                // Échauffement et étirements automatiques : hors bilan (`e.meta`).
+                val rows = session.exos.withIndex().filter { it.value.meta == null }
+                items(rows, key = { "exo-${it.index}" }) { (i, exo) ->
                     ReviewExoCard(
                         exo = exo,
                         answer = review.answers[i],
@@ -154,6 +164,7 @@ fun ReviewContent(
                         onRepChange = { set, text -> onRepChange(i, set, text) },
                     )
                 }
+                item(key = "feeling") { FeelingCard(review.feeling, review.note, onFeeling, onNoteChange) }
             }
         }
         Celebration(key = "review-${session.id}")
@@ -180,7 +191,7 @@ private fun ReviewHeader(review: PlayerUi.Review) {
             val seconds = ((review.state.elapsedMs ?: 0L) / 1000).toInt()
             CounterTile(stringResource(R.string.review_sets), SessionReview.setsDone(session, review.answers), Modifier.weight(1f)) { it.toString() }
             CounterTile(stringResource(R.string.review_duration), seconds, Modifier.weight(1f), PlayerEngine::formatTime)
-            CounterTile(stringResource(R.string.review_exercises), session.exos.size, Modifier.weight(1f)) { it.toString() }
+            CounterTile(stringResource(R.string.review_exercises), session.exos.count { it.meta == null }, Modifier.weight(1f)) { it.toString() }
         }
     }
 }
@@ -269,6 +280,50 @@ private fun ReviewExoCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Ressenti (3 boutons, re-toucher désélectionne) et note libre (`renderPlayer`, phase review). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeelingCard(feeling: Feeling?, note: String, onFeeling: (Feeling) -> Unit, onNoteChange: (String) -> Unit) {
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.review_feeling_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Feeling.entries.forEach { f ->
+                    FilterChip(
+                        selected = feeling == f,
+                        onClick = { onFeeling(f) },
+                        label = { Text(stringResource(feelingLabel(f))) },
+                        colors = if (f == Feeling.HARD) {
+                            FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        } else {
+                            FilterChipDefaults.filterChipColors()
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("review-feeling-${f.code}"),
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = note,
+                onValueChange = onNoteChange,
+                label = { Text(stringResource(R.string.review_note_label)) },
+                placeholder = { Text(stringResource(R.string.review_note_placeholder)) },
+                minLines = 3,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth().testTag("review-note"),
+            )
         }
     }
 }

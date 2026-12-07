@@ -40,11 +40,18 @@ class AppSmokeTest {
 
     val compose = createAndroidComposeRule<MainActivity>()
 
-    /** Avant l'activité : présentation déjà vue (DataStore de cette application de test). */
+    /**
+     * Avant l'activité : présentation déjà vue (DataStore de cette application de test) et
+     * échauffement automatique désactivé (activé par défaut, comme la version material-design) :
+     * le parcours du lecteur démarre ainsi directement sur la première série de la séance.
+     */
     private val onboardingDone = object : ExternalResource() {
         override fun before() {
             val app = ApplicationProvider.getApplicationContext<KalistoApp>()
-            runBlocking { app.container.preferences.setOnboardingDone(true) }
+            runBlocking {
+                app.container.preferences.setOnboardingDone(true)
+                app.container.repository.updateSettings { it.copy(warmup = false) }
+            }
         }
     }
 
@@ -66,6 +73,8 @@ class AppSmokeTest {
         // ---- Onglet Séances : les 6 séances par défaut, semées au premier lancement.
         val defaults = TestSupport.library.defaultSessions
         waitForText(defaults.first().name)
+        // Puce 🔥 de l'échauffement automatique (désactivé pour ce test) ; durée sans échauffement.
+        waitForText("🔥 Échauff. + étir. · OFF")
         defaults.forEach { s ->
             compose.onNodeWithTag("sessions-list").performScrollToNode(hasText(s.name))
             compose.onNodeWithText(s.name).assertIsDisplayed()

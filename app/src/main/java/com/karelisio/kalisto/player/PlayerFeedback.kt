@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -16,16 +15,23 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.karelisio.kalisto.R
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.SoundProfile
 import com.karelisio.kalisto.player.engine.PlayerEvent
 import com.karelisio.kalisto.player.engine.PlayerState
+import com.karelisio.kalisto.player.sound.BeepPlayer
+import com.karelisio.kalisto.player.sound.BeepProfile
+import com.karelisio.kalisto.player.sound.Beeps
+import com.karelisio.kalisto.player.sound.Tone
 import java.util.Locale
 
 /**
  * Sons, vibrations et annonces vocales du lecteur, selon les réglages (son, vibration, voix).
  *
- * - Bips : [ToneGenerator] sur le flux alarme (audible même téléphone en mode vibreur, comme un
- *   minuteur ; désactivables dans les réglages).
+ * - Bips : synthèse PCM ([com.karelisio.kalisto.player.sound.BeepSynth]) jouée par [BeepPlayer]
+ *   sur l'usage alarme (audible même téléphone en mode vibreur, comme un minuteur), avec la
+ *   sonorité choisie (`SOUND_PROFILES`) ; désactivables dans les réglages.
  * - Voix : [TextToSpeech] en fr-FR, attributs « guidage » (comme un GPS).
  * - Bips et voix demandent un focus audio transitoire « may duck » : la musique est atténuée
  *   puis rendue juste après.
@@ -53,7 +59,7 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
     /** Nombre de sons / phrases en cours qui ont besoin du focus audio. */
     private var focusHolds = 0
 
-    private var tone: ToneGenerator? = null
+    private val beeps = BeepPlayer()
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private val pendingSpeech = mutableListOf<String>()
@@ -78,8 +84,7 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
         tts = null
         ttsReady = false
         pendingSpeech.clear()
-        safely { tone?.release() }
-        tone = null
+        safely { beeps.releaseAll() }
         handler.removeCallbacksAndMessages(null)
         focusHolds = 0
         safely { audio?.abandonAudioFocusRequest(focusRequest) }
@@ -89,20 +94,29 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
 
     private fun playTone(events: List<PlayerEvent>) {
         // Le dernier événement sonore l'emporte (fin de décompte puis fin de séance → fin de séance).
-        val (type, durationMs) = events.mapNotNull(::toneFor).lastOrNull() ?: return
+        val tones = events.mapNotNull(::tonesFor).lastOrNull() ?: return
+        play(tones, settings().soundProfile)
+    }
+
+    /** Écoute d'une sonorité dans les réglages : jouée même si le son est coupé (`playTone`). */
+    fun preview(profile: SoundProfile) = play(Beeps.PREVIEW, profile)
+
+    private fun play(tones: List<Tone>, profile: SoundProfile) {
         safely {
-            val generator = tone ?: ToneGenerator(AudioManager.STREAM_ALARM, TONE_VOLUME).also { tone = it }
             holdFocus()
-            generator.startTone(type, durationMs)
-            handler.postDelayed({ releaseFocus() }, durationMs + FOCUS_TAIL_MS)
+            val duration = beeps.play(tones, BeepProfile.of(profile))
+            handler.postDelayed({ releaseFocus() }, duration + FOCUS_TAIL_MS)
         }
     }
 
-    private fun toneFor(event: PlayerEvent): Pair<Int, Int>? = when (event) {
-        is PlayerEvent.CountdownBeep -> ToneGenerator.TONE_PROP_PROMPT to 150
-        PlayerEvent.CountdownEnded -> ToneGenerator.TONE_PROP_ACK to 300
-        PlayerEvent.SetCompleted -> ToneGenerator.TONE_PROP_ACK to 250
-        PlayerEvent.SessionFinished -> ToneGenerator.TONE_CDMA_CONFIRM to 700
+    private fun tonesFor(event: PlayerEvent): List<Tone>? = when (event) {
+        is PlayerEvent.CountdownBeep -> Beeps.COUNTDOWN
+        PlayerEvent.CountdownEnded -> Beeps.PHASE_END
+        PlayerEvent.SetCompleted -> Beeps.SET_DONE
+        PlayerEvent.SideSwitch -> Beeps.SIDE_SWITCH
+        is PlayerEvent.SideBreakBeep, is PlayerEvent.ResumeBeep -> Beeps.TICK
+        PlayerEvent.SideBreakEnded -> Beeps.SIDE_RESUME
+        PlayerEvent.SessionFinished -> Beeps.FINISHED
         else -> null
     }
 
@@ -124,7 +138,8 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
 
     private fun patternFor(event: PlayerEvent): LongArray? = when (event) {
         PlayerEvent.CountdownEnded -> longArrayOf(0, 120, 60, 120)
-        PlayerEvent.SetCompleted -> longArrayOf(0, 80)
+        PlayerEvent.SetCompleted, PlayerEvent.SideBreakEnded -> longArrayOf(0, 80)
+        PlayerEvent.SideSwitch -> longArrayOf(0, 50, 40, 50)
         PlayerEvent.SessionFinished -> longArrayOf(0, 100, 50, 100, 50, 150)
         else -> null
     }
@@ -138,12 +153,14 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
 
     // ---------- Voix ----------
 
-    /** « Pompes », « Dernière série », « Repos 45 secondes », « Séance terminée ». */
+    /** « Échauffement », « Pompes », « Dernière série », « Changez de côté », « Repos 45 secondes », « Séance terminée ». */
     private fun phrase(events: List<PlayerEvent>): String? {
         val r = app.resources
         val parts = events.mapNotNull { e ->
             when (e) {
+                is PlayerEvent.FlexStarted -> r.getString(if (e.kind == FlexKind.WARMUP) R.string.tts_warmup else R.string.tts_stretch)
                 is PlayerEvent.ExerciseStarted -> e.name
+                PlayerEvent.SideSwitch -> r.getString(R.string.tts_side_switch)
                 PlayerEvent.LastSet -> r.getString(R.string.tts_last_set)
                 is PlayerEvent.RestStarted -> if (e.seconds > 0) r.getQuantityString(R.plurals.tts_rest, e.seconds, e.seconds) else null
                 PlayerEvent.SessionFinished -> r.getString(R.string.tts_finished)
@@ -229,7 +246,6 @@ class PlayerFeedback(context: Context, private val settings: () -> Settings) : P
 
     private companion object {
         const val TAG = "PlayerFeedback"
-        const val TONE_VOLUME = 90
         const val FOCUS_TAIL_MS = 150L
     }
 }

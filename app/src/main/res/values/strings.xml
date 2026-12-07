@@ -51,6 +51,17 @@
     </plurals>
     <string name="session_minutes">~%d min</string>
     <string name="session_summary">%1$s · %2$s · %3$s</string>
+    <string name="session_minutes_flex">~%1$d min (dont ~%2$d min d’échauffement + étirements)</string>
+    <string name="sessions_warmup_on">🔥 Échauff. + étir. · %1$s</string>
+    <string name="sessions_warmup_off">🔥 Échauff. + étir. · OFF</string>
+    <string name="warmup_mode_short_label">court</string>
+    <string name="warmup_mode_long_label">long</string>
+    <string name="warmup_sheet_title">🔥 Échauffement &amp; étirements</string>
+    <string name="warmup_sheet_desc">Ajoutés automatiquement avant et après chaque séance, choisis selon les muscles travaillés.</string>
+    <string name="warmup_enabled">Échauffement + étirements</string>
+    <string name="warmup_mode_short">🌤️ Court (~3 min)</string>
+    <string name="warmup_mode_long">🔥 Long (~7 min)</string>
+    <string name="warmup_close">Fermer</string>
     <string name="session_muscles">🎯 Muscles travaillés : %1$s</string>
     <string name="session_more_exos">+%d</string>
     <string name="sessions_empty_title">Aucune séance</string>
@@ -156,6 +167,17 @@
     <string name="settings_section_session">Pendant la séance</string>
     <string name="settings_sound">Son</string>
     <string name="settings_sound_desc">Bips de décompte et de fin de série</string>
+    <string name="settings_sound_profile">Sonorité des bips</string>
+    <string name="settings_sound_profile_desc">Une sonorité distincte pour ne pas confondre ton minuteur avec celui d’un voisin</string>
+    <string name="settings_sound_profile_listen">Écouter %1$s</string>
+    <string name="settings_warmup">Échauffement + étirements</string>
+    <string name="settings_warmup_desc">Avant et après chaque séance, selon les muscles travaillés</string>
+    <string name="settings_warmup_mode">Durée</string>
+    <string name="sound_profile_classic">🔔 Classique</string>
+    <string name="sound_profile_low">🥁 Grave</string>
+    <string name="sound_profile_high">✨ Aigu</string>
+    <string name="sound_profile_soft">🎵 Doux</string>
+    <string name="sound_profile_sharp">📟 Net</string>
     <string name="settings_vibrate">Vibration</string>
     <string name="settings_vibrate_desc">Vibre aux changements d’étape</string>
     <string name="settings_tts">Annonces vocales</string>
@@ -170,6 +192,20 @@
     <string name="player_title">Lecteur</string>
     <string name="player_phase_work">EN COURS</string>
     <string name="player_phase_rest">REPOS</string>
+    <string name="player_phase_warmup">ÉCHAUFFEMENT</string>
+    <string name="player_phase_stretch">ÉTIREMENT</string>
+    <string name="player_phase_warmup_text">Échauffement</string>
+    <string name="player_phase_stretch_text">Étirement</string>
+    <string name="player_side_switch">Changez de côté</string>
+    <string name="player_side_resume">Reprendre</string>
+    <string name="player_side_first">1er côté</string>
+    <string name="player_side_second">2e côté</string>
+    <string name="player_rep_max">Rep max</string>
+    <string name="player_rep_max_hint">Répétitions faites sur cette série</string>
+    <string name="player_rep_confirm">Valider</string>
+    <string name="player_rep_cancel">Annuler</string>
+    <string name="player_resume_soon">Reprise dans un instant — remets-toi en place</string>
+    <string name="player_resume_now">Reprendre maintenant</string>
     <string name="player_set_of">Série %1$d / %2$d</string>
     <string name="player_step_of">%1$d/%2$d</string>
     <string name="player_pause">Pause</string>
@@ -227,6 +263,9 @@
     <string name="review_set_reps">Série %1$d</string>
     <string name="review_set_seconds">Série %1$d (s)</string>
     <string name="review_detail_hint">Mets 0 sur une série que tu n’as pas faite.</string>
+    <string name="review_feeling_title">📝 Ton ressenti</string>
+    <string name="review_note_label">Note (optionnel)</string>
+    <string name="review_note_placeholder">Ex : bras fatigués sur les dernières séries, à refaire avec plus de repos…</string>
     <string name="review_save">Enregistrer dans le suivi</string>
     <string name="review_skip">Ne pas enregistrer</string>
     <string name="review_discard_title">Ne pas enregistrer cette séance ?</string>
@@ -271,10 +310,14 @@
     <string name="notif_reps">%1$s · %2$s</string>
     <string name="notif_paused">En pause · %1$s</string>
     <string name="notif_waiting">Prêt · %1$s</string>
+    <string name="notif_side_switch">🔁 Changez de côté</string>
 
     <!-- Annonces vocales -->
     <string name="tts_last_set">Dernière série</string>
     <string name="tts_finished">Séance terminée</string>
+    <string name="tts_warmup">Échauffement</string>
+    <string name="tts_stretch">Étirements</string>
+    <string name="tts_side_switch">Changez de côté</string>
     <plurals name="tts_rest">
         <item quantity="one">Repos %d seconde</item>
         <item quantity="many">Repos %d secondes</item>

@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.karelisio.kalisto.MainActivity
 import com.karelisio.kalisto.R
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.player.engine.PlayerEngine
 import com.karelisio.kalisto.player.engine.PlayerPhase
 import com.karelisio.kalisto.player.engine.PlayerState
@@ -62,11 +63,20 @@ class PlayerNotifications(private val context: Context) {
             b.setContentTitle(context.getString(R.string.notif_title_rest))
             val next = state.nextStep
             b.setContentText(next?.let { context.getString(R.string.notif_next, "${it.exo.icon} ${it.exo.name}") })
+        } else if (state.sideBreak != null || state.awaitingSideSwitch) {
+            b.setContentTitle(context.getString(R.string.notif_side_switch))
+            b.setContentText("${step.exo.icon} ${step.exo.name}")
         } else {
             b.setContentTitle("${step.exo.icon} ${step.exo.name}")
-            val set = context.getString(R.string.player_set_of, step.setIndex + 1, step.exo.sets)
+            val set = when (state.flexKind) {
+                FlexKind.WARMUP -> context.getString(R.string.player_phase_warmup_text)
+                FlexKind.STRETCH -> context.getString(R.string.player_phase_stretch_text)
+                null -> context.getString(R.string.player_set_of, step.setIndex + 1, step.exo.sets)
+            }
+            val side = state.sideHalf?.let { context.getString(if (it == 2) R.string.player_side_second else R.string.player_side_first) }
+            val label = listOfNotNull(set, side).joinToString(" · ")
             b.setContentText(
-                if (step.isTimed) set else context.getString(R.string.notif_reps, set, r.getQuantityString(R.plurals.reps_count, step.exo.value, step.exo.value)),
+                if (step.isTimed) label else context.getString(R.string.notif_reps, label, r.getQuantityString(R.plurals.reps_count, step.exo.value, step.exo.value)),
             )
         }
         if (cd != null && cd.running) {
@@ -77,7 +87,9 @@ class PlayerNotifications(private val context: Context) {
                 .setWhen(System.currentTimeMillis() + cd.remainingAt(now))
         } else {
             b.setShowWhen(false)
-            if (cd != null) {
+            if (state.resumeDelay != null) {
+                b.setContentText(context.getString(R.string.player_resume_soon))
+            } else if (cd != null) {
                 val key = if (state.notStarted) R.string.notif_waiting else R.string.notif_paused
                 b.setContentText(context.getString(key, PlayerEngine.formatTime(cd.secondsAt(now))))
             }
@@ -88,6 +100,9 @@ class PlayerNotifications(private val context: Context) {
         }
         if (state.awaitsSetDone) {
             b.addAction(R.drawable.ic_check, context.getString(R.string.player_set_done), actionIntent(PlayerActionReceiver.ACTION_SET_DONE))
+        }
+        if (state.awaitingSideSwitch) {
+            b.addAction(R.drawable.ic_play, context.getString(R.string.player_side_resume), actionIntent(PlayerActionReceiver.ACTION_SIDE_SWITCH))
         }
         b.addAction(R.drawable.ic_skip_next, context.getString(R.string.player_skip), actionIntent(PlayerActionReceiver.ACTION_SKIP))
         return b.build()

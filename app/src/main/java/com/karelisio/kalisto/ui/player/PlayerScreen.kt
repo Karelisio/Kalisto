@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -44,6 +47,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +70,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,6 +79,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.Exercise
+import com.karelisio.kalisto.domain.FlexKind
 import com.karelisio.kalisto.player.engine.PlayerEngine
 import com.karelisio.kalisto.player.engine.PlayerPhase
 import com.karelisio.kalisto.player.engine.PlayerState
@@ -126,12 +133,20 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
                 state = u.state,
                 viewModel = viewModel,
                 onQuit = { confirmQuit = true },
-                onTips = { tipsFor = u.state.step.exo.libId },
+                onTips = {
+                    // Au repos, les conseils montrent le prochain exercice (pour s'y préparer).
+                    val s = u.state
+                    val exo = if (s.phase == PlayerPhase.REST) s.nextStep?.exo ?: s.step.exo else s.step.exo
+                    viewModel.openTips()
+                    tipsFor = exo.libId
+                },
             )
             is PlayerUi.Review -> ReviewContent(
                 review = u,
                 onAsPlannedChange = viewModel::setAsPlanned,
                 onRepChange = viewModel::setRep,
+                onFeeling = viewModel::toggleFeeling,
+                onNoteChange = viewModel::setNote,
                 onApplyProgression = viewModel::applyProgression,
                 onSave = viewModel::save,
                 onDiscard = viewModel::discard,
@@ -167,6 +182,7 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
         val exo = runningState?.session?.exos?.firstOrNull { it.libId == libId }
         if (exo == null) {
             tipsFor = null
+            viewModel.closeTips()
         } else {
             // Exercice introuvable (perso supprimé) : nom et emoji de la séance, conseils génériques.
             val exercise = library.exercise(libId) ?: Exercise(
@@ -176,8 +192,8 @@ fun PlayerScreen(viewModel: PlayerViewModel, onExit: (saved: Boolean) -> Unit, o
             ExerciseTipsSheet(
                 exercise = exercise,
                 context = library.tipsContext,
-                onDismiss = { tipsFor = null },
-                onManageEquipment = { tipsFor = null; onManageEquipment() },
+                onDismiss = { tipsFor = null; viewModel.closeTips() },
+                onManageEquipment = { tipsFor = null; viewModel.closeTips(); onManageEquipment() },
             )
         }
     }
@@ -253,15 +269,27 @@ private fun RunningContent(state: PlayerState, viewModel: PlayerViewModel, onQui
                     LinearWavyProgressIndicator(progress = { stepProgress }, modifier = Modifier.fillMaxWidth(), color = colors.accent)
                 }
             }
+            val sideSwitch = stringResource(R.string.player_side_switch)
+            val resumeSoon = stringResource(R.string.player_resume_soon)
             val ring: @Composable (Modifier) -> Unit = { m ->
-                TimerRing(
-                    countdown = state.countdown,
-                    repsTarget = if (state.awaitsSetDone) state.step.exo.value else null,
-                    colors = colors,
-                    clock = viewModel::clock,
-                    onFrame = viewModel::tick,
-                    modifier = m.testTag("player-ring"),
-                )
+                if (state.enteringRepCount) {
+                    RepCountField(viewModel, m)
+                } else {
+                    TimerRing(
+                        countdown = state.resumeDelay ?: state.countdown.takeUnless { state.awaitingSideSwitch },
+                        repsTarget = if (state.awaitsSetDone) state.step.exo.value else null,
+                        colors = colors,
+                        clock = viewModel::clock,
+                        onFrame = viewModel::tick,
+                        modifier = m.testTag("player-ring"),
+                        caption = when {
+                            state.resumeDelay != null -> resumeSoon
+                            state.sideBreak != null || state.awaitingSideSwitch -> sideSwitch
+                            else -> null
+                        },
+                        centerEmoji = if (state.awaitingSideSwitch) "🔁" else null,
+                    )
+                }
             }
             if (landscape) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -306,9 +334,17 @@ private fun StepHeader(state: PlayerState, colors: PhaseColors, onTips: () -> Un
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Pill(
-                stringResource(if (rest) R.string.player_phase_rest else R.string.player_phase_work),
+                stringResource(
+                    when {
+                        rest -> R.string.player_phase_rest
+                        state.flexKind == FlexKind.WARMUP -> R.string.player_phase_warmup
+                        state.flexKind == FlexKind.STRETCH -> R.string.player_phase_stretch
+                        else -> R.string.player_phase_work
+                    },
+                ),
                 container = colors.container,
                 content = colors.onContainer,
+                modifier = Modifier.testTag("player-phase"),
             )
             Spacer(Modifier.height(4.dp))
             AnimatedContent(
@@ -320,11 +356,18 @@ private fun StepHeader(state: PlayerState, colors: PhaseColors, onTips: () -> Un
             ) { name ->
                 Text(name, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(
-                stringResource(R.string.player_set_of, step.setIndex + 1, step.exo.sets),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // Échauffement / étirement : pas de compteur de séries (une seule « série » chronométrée).
+            val setLabel = if (state.flexKind == null) stringResource(R.string.player_set_of, step.setIndex + 1, step.exo.sets) else null
+            val half = state.sideHalf
+            val sideLabel = if (half != null && !rest && !state.awaitingSideSwitch) {
+                stringResource(if (half == 2) R.string.player_side_second else R.string.player_side_first)
+            } else {
+                null
+            }
+            val sub = listOfNotNull(setLabel, sideLabel).joinToString(" · ")
+            if (sub.isNotEmpty()) {
+                Text(sub, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         IconButton(onClick = onTips) { ResIcon(R.drawable.ic_lightbulb, stringResource(R.string.player_tips)) }
     }
@@ -336,6 +379,27 @@ private fun StepHeader(state: PlayerState, colors: PhaseColors, onTips: () -> Un
 private fun ColumnScope.Controls(state: PlayerState, viewModel: PlayerViewModel) {
     val haptic = LocalHapticFeedback.current
     val step = PlayerEngine.REST_ADJUST_STEP
+    when {
+        state.resumeDelay != null -> {
+            WideButton(stringResource(R.string.player_resume_now), R.drawable.ic_play, "player-resume-now") {
+                haptic.performHapticFeedback(HapticFeedbackType.ToggleOn); viewModel.resumeNow()
+            }
+            return
+        }
+        state.awaitingSideSwitch -> {
+            WideButton(stringResource(R.string.player_side_resume), R.drawable.ic_skip_next, "player-side-resume") {
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm); viewModel.confirmSideSwitch()
+            }
+            return
+        }
+        state.sideBreak != null -> {
+            WideButton(stringResource(R.string.player_side_resume), R.drawable.ic_skip_next, "player-side-resume") {
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm); viewModel.skipSideBreak()
+            }
+            return
+        }
+        state.enteringRepCount -> return // boutons dans la saisie « Rep max »
+    }
     if (state.awaitsSetDone) {
         val height = ButtonDefaults.ExtraLargeContainerHeight
         Button(
@@ -445,6 +509,57 @@ private fun NextLabel(state: PlayerState) {
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/** Grand bouton pleine largeur (reprise, changement de côté). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WideButton(label: String, icon: Int, tag: String, onClick: () -> Unit) {
+    val height = ButtonDefaults.LargeContainerHeight
+    Button(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapesFor(height),
+        contentPadding = ButtonDefaults.contentPaddingFor(height),
+        modifier = Modifier.fillMaxWidth().heightIn(min = height).testTag(tag),
+    ) {
+        ResIcon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(height)))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = ButtonDefaults.textStyleFor(height), maxLines = 1)
+    }
+}
+
+/**
+ * Saisie « Rep max » d'une série ratée ou passée (`enteringRepCount`) : nombre de répétitions
+ * faites, écrit tout de suite dans le bilan ; « Valider » ou « Annuler » (retour à la série).
+ */
+@Composable
+private fun RepCountField(viewModel: PlayerViewModel, modifier: Modifier) {
+    var text by rememberSaveable { mutableStateOf("") }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { v -> text = v.filter(Char::isDigit).take(MAX_REP_DIGITS) },
+            label = { Text(stringResource(R.string.player_rep_max)) },
+            placeholder = { Text("0") },
+            supportingText = { Text(stringResource(R.string.player_rep_max_hint)) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.displaySmall.copy(textAlign = TextAlign.Center),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { viewModel.confirmRepCount(text) }),
+            modifier = Modifier.widthIn(max = 260.dp).testTag("player-rep-input"),
+        )
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = viewModel::cancelRepCount, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.player_rep_cancel), style = MaterialTheme.typography.titleMedium)
+            }
+            Button(onClick = { viewModel.confirmRepCount(text) }, modifier = Modifier.heightIn(min = 56.dp).testTag("player-rep-confirm")) {
+                Text(stringResource(R.string.player_rep_confirm), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+private const val MAX_REP_DIGITS = 4
 
 /** Libellé lu par TalkBack à la place du texte affiché (« −15 s » → phrase complète). */
 private fun Modifier.semanticsLabel(label: String): Modifier = semantics { contentDescription = label }

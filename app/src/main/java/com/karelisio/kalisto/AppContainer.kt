@@ -111,11 +111,12 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
     /** Réglages courants, lus sans attendre par le retour sonore du lecteur (chargés dès le lancement). */
     private val settings: StateFlow<Settings> = repository.settings.stateIn(scope, SharingStarted.Eagerly, Settings())
 
+    /** Sons, vibrations et voix du lecteur (aussi l'écoute des sonorités dans les réglages). */
+    private val feedback: PlayerFeedback by lazy { PlayerFeedback(appContext) { settings.value } }
+
     /** Séance en cours (unique) : moteur du lecteur, piloté par l'écran et [PlayerService]. */
     val player: SessionPlayer by lazy {
-        SessionPlayer(SystemClock::elapsedRealtime).also { p ->
-            p.effects = PlayerFeedback(appContext) { settings.value }
-        }
+        SessionPlayer(SystemClock::elapsedRealtime).also { p -> p.effects = feedback }
     }
 
     /**
@@ -140,7 +141,7 @@ class AppContainer(context: Context, private val scope: CoroutineScope) {
             initializer { ExercisesViewModel(repository) }
             initializer { CustomExoEditorViewModel(repository, createSavedStateHandle()) }
             initializer { EquipmentViewModel(repository) }
-            initializer { SettingsViewModel(repository, health) }
+            initializer { SettingsViewModel(repository, health, previewSound = feedback::preview) }
             initializer { StatsViewModel(repository) }
             initializer { RemindersViewModel(reminders) }
             initializer { TrackingViewModel(repository) }

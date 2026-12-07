@@ -15,21 +15,21 @@ export ANDROID_HOME=/chemin/vers/android-sdk   # ou sdk.dir dans local.propertie
 ./gradlew assembleDebug assembleRelease lint testDebugUnitTest  # 429 de Maven Central : relancer
 node tools/extract_library.mjs    # bibliothèque de material-design → app/src/main/assets/library.json
 node tools/gen_pwa_fixture.mjs && node tools/gen_md_fixture.mjs  # vrais exports web et MD (Playwright)
-node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_md_golden.mjs  # goldens JS
+node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_md_golden.mjs && node tools/gen_flex_golden.mjs
 ./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
 - `KalistoApp` → `AppContainer` (DI manuelle, UNIQUE détenteur du DataStore `preferences`) :
   `repository`, `library`, `player`, `importInbox`, `updates`, `reminders`, `health`, `viewModelFactory`.
-- `domain/` pur (`stats/` Stats, `progression/` par `sessionName`, `LogDates`) ; `library/` ; `exchange/`
-  format PWA (`Clean` = port exact) ; `data/` `KalistoRepository` (suivi désigné par position + entrée).
+- `domain/` pur (`stats/`, `progression/` par `sessionName`, `flex/` échauffement auto à hasard injecté) ; `library/` ;
+  `exchange/` format PWA (`Clean` = port exact) ; `data/` `KalistoRepository` (suivi : position + entrée).
 - `reminders/` : `ReminderSchedule` pur → `ReminderScheduler` (setAlarmClock / repli) → `ReminderReceiver`
   (+ `ReminderBootReceiver` exporté) ; `health/` : `ExerciseRecordMapper` pur, `HealthConnectManager` ;
   `widget/` : `WidgetData` pur → `KalistoWidget` Glance (rafraîchi par `AppContainer.syncWidgets`).
-- `player/engine/` moteur pur ; `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`.
-- `transfer/` : `ImportIntents.parse` (pur : `kalisto://import` + extra ou `?payload=`, VIEW/SEND
-  fichier ou texte) → `ImportInbox` → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`, `PWA_URL`.
-- `update/` : `ReleaseParser`, `UpdatePolicy`, `Changelog` purs ; `UpdateManager` → PackageInstaller.
+- `player/engine/` moteur pur (côtés, Rep max, étapes `meta` hors bilan) ; `player/sound/` `BeepSynth` pur → `BeepPlayer` ;
+  `player/` `SessionPlayer`, `PlayerService` (FGS specialUse), `PlayerFeedback`. Flex ajouté en copie par `PlayerViewModel`.
+- `transfer/` : `ImportIntents.parse` (pur : `kalisto://import` + extra ou `?payload=`, VIEW/SEND) → `ImportInbox`
+  → `ImportRoute` ; `ImportReader` (20 Mo), `DataExport`. `update/` : purs + `UpdateManager` → PackageInstaller.
 - `permissions/AppPermission` : liste lue par l'onboarding et l'écran Autorisations (relue à ON_RESUME,
   + `refresh`). `ui/<ecran>/` écran + ViewModel (`toRoute`) ; `ui/navigation/` routes typées ; `ui/components/`.
 - Tests JVM purs + Robolectric (`ui/AppSmokeTest`, `ui/TransferFlowTest`, `KalistoMigrationTest`) ; `testTag`.

@@ -21,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -33,6 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karelisio.kalisto.R
+import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.transfer.DataExport
 import com.karelisio.kalisto.ui.components.GroupPosition
 import com.karelisio.kalisto.ui.components.ResIcon
@@ -40,6 +45,7 @@ import com.karelisio.kalisto.ui.components.SectionTitle
 import com.karelisio.kalisto.ui.components.SettingsGroup
 import com.karelisio.kalisto.ui.components.SettingsRow
 import com.karelisio.kalisto.ui.components.SwitchRow
+import com.karelisio.kalisto.ui.sessions.WarmupSheet
 import com.karelisio.kalisto.ui.theme.KalistoTheme
 import com.karelisio.kalisto.ui.transfer.ImportUndoBanner
 import com.karelisio.kalisto.ui.transfer.ImportUndoMessages
@@ -82,6 +88,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, appVersion: AppVersion, actions
         onSound = viewModel::setSound,
         onVibrate = viewModel::setVibrate,
         onTts = viewModel::setTts,
+        onSoundProfile = viewModel::setSoundProfile,
+        onPreviewSound = viewModel::preview,
+        onWarmup = viewModel::setWarmup,
+        onWarmupMode = viewModel::setWarmupMode,
         healthRow = {
             val enabled by viewModel.healthEnabled.collectAsStateWithLifecycle()
             HealthConnectRow(enabled = enabled, onEnabledChange = viewModel::setHealthEnabled)
@@ -120,7 +130,19 @@ private fun SettingsContent(
     onExportFile: () -> Unit,
     onCopyText: () -> Unit,
     actions: SettingsActions,
+    onSoundProfile: (SoundProfile) -> Unit = {},
+    onPreviewSound: (SoundProfile) -> Unit = {},
+    onWarmup: (Boolean) -> Unit = {},
+    onWarmupMode: (WarmupMode) -> Unit = {},
 ) {
+    var soundSheet by rememberSaveable { mutableStateOf(false) }
+    var warmupSheet by rememberSaveable { mutableStateOf(false) }
+    if (soundSheet) {
+        SoundProfileSheet(state.settings.soundProfile, onSoundProfile, onPreviewSound, onDismiss = { soundSheet = false })
+    }
+    if (warmupSheet) {
+        WarmupSheet(state.settings.warmup, state.settings.warmupMode, onWarmup, onWarmupMode, onDismiss = { warmupSheet = false })
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -143,8 +165,18 @@ private fun SettingsContent(
             SectionTitle(stringResource(R.string.settings_section_session))
             SettingsGroup {
                 SwitchRow("🔊", stringResource(R.string.settings_sound), state.settings.sound, onSound, GroupPosition.First, stringResource(R.string.settings_sound_desc))
+                NavRow(
+                    "🔔", stringResource(R.string.settings_sound_profile), stringResource(soundProfileLabel(state.settings.soundProfile)),
+                    GroupPosition.Middle, { soundSheet = true }, "settings-sound-profile",
+                )
                 SwitchRow("📳", stringResource(R.string.settings_vibrate), state.settings.vibrate, onVibrate, GroupPosition.Middle, stringResource(R.string.settings_vibrate_desc))
                 SwitchRow("🗣️", stringResource(R.string.settings_tts), state.settings.tts, onTts, GroupPosition.Middle, stringResource(R.string.settings_tts_desc))
+                SwitchRow("🔥", stringResource(R.string.settings_warmup), state.settings.warmup, onWarmup, GroupPosition.Middle, stringResource(R.string.settings_warmup_desc))
+                NavRow(
+                    "⏱️", stringResource(R.string.settings_warmup_mode),
+                    stringResource(if (state.settings.warmupMode == WarmupMode.LONG) R.string.warmup_mode_long else R.string.warmup_mode_short),
+                    GroupPosition.Middle, { warmupSheet = true }, "settings-warmup-mode",
+                )
                 NavRow("⏰", stringResource(R.string.settings_reminders), stringResource(R.string.settings_reminders_desc), GroupPosition.Last, actions.onOpenReminders, "settings-reminders")
             }
             SectionTitle(stringResource(R.string.settings_section_health))

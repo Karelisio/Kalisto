@@ -6,6 +6,8 @@ import com.karelisio.kalisto.data.KalistoRepository
 import com.karelisio.kalisto.domain.Equipment
 import com.karelisio.kalisto.domain.EquipmentKeys
 import com.karelisio.kalisto.domain.Settings
+import com.karelisio.kalisto.domain.SoundProfile
+import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.domain.owns
 import com.karelisio.kalisto.health.HealthConnectManager
 import com.karelisio.kalisto.ui.transfer.ImportUndoActions
@@ -25,6 +27,8 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val repository: KalistoRepository,
     private val health: HealthConnectManager? = null,
+    /** Fait entendre une sonorité (bips du lecteur), même son coupé. */
+    private val previewSound: (SoundProfile) -> Unit = {},
 ) : ViewModel() {
 
     /** Option « Envoyer vers Health Connect » (l'autorisation est vérifiée à part). */
@@ -49,6 +53,10 @@ class SettingsViewModel(
     fun setSound(on: Boolean) = update { it.copy(sound = on) }
     fun setVibrate(on: Boolean) = update { it.copy(vibrate = on) }
     fun setTts(on: Boolean) = update { it.copy(tts = on) }
+    fun setSoundProfile(profile: SoundProfile) = update { it.copy(soundProfile = profile) }
+    fun preview(profile: SoundProfile) = previewSound(profile)
+    fun setWarmup(on: Boolean) = update { it.copy(warmup = on) }
+    fun setWarmupMode(mode: WarmupMode) = update { it.copy(warmupMode = mode) }
 
     private fun update(transform: (Settings) -> Settings) {
         viewModelScope.launch { repository.updateSettings(transform) }

@@ -51,6 +51,20 @@ class SessionPlayer(private val clock: () -> Long) {
     fun resume() = act { it.resume() }
     fun skip() = act { it.skip() }
     fun completeSet() = act { it.completeSet() }
+    fun askRepCount() = act { it.askRepCount() }
+    fun cancelRepCount() = act { it.cancelRepCount() }
+    fun confirmRepCount(count: Int) = act { it.confirmRepCount(count) }
+    fun confirmSideSwitch() = act { it.confirmSideSwitch() }
+    fun skipSideBreak() = act { it.skipSideBreak() }
+    fun startResumeDelay() = act { it.startResumeDelay() }
+
+    /** Conseils ouverts en pleine séance : vrai si le chrono tournait (à relancer en les fermant). */
+    fun pauseForTips(): Boolean {
+        val e = engine ?: return false
+        val wasRunning = e.pauseForTips()
+        _state.value = e.state
+        return wasRunning
+    }
     fun restart() = act { it.restart() }
     fun adjustRest(deltaSeconds: Int) = act { it.adjustRest(deltaSeconds) }
 

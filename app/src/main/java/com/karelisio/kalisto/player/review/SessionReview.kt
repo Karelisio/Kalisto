@@ -32,7 +32,18 @@ object SessionReview {
 
     const val LOG_ID_PREFIX = "log_"
 
+    /** Une réponse par exercice de la séance jouée, échauffement / étirements compris (`player.review`). */
     fun initialAnswers(session: Session): List<ReviewAnswer> = session.exos.map(ReviewAnswer::initial)
+
+    /**
+     * Séance et réponses sans l'échauffement ni les étirements automatiques (`!e.meta`) : ce que
+     * le bilan affiche et enregistre. Les index retrouvent ceux de la séance enregistrée.
+     */
+    fun withoutFlex(session: Session, answers: List<ReviewAnswer>): Pair<Session, List<ReviewAnswer>> {
+        require(answers.size == session.exos.size) { "une réponse par exercice" }
+        val kept = session.exos.indices.filter { session.exos[it].meta == null }
+        return session.copy(exos = kept.map(session.exos::get)) to kept.map(answers::get)
+    }
 
     /**
      * `Math.max(0, parseInt(v) || 0)`, plafonné à [Clean.MAX_VAL] pour que l'entrée passe
@@ -49,12 +60,14 @@ object SessionReview {
 
     /** Séries réellement faites selon le bilan (compteur animé) : séries non nulles si détaillé. */
     fun setsDone(session: Session, answers: List<ReviewAnswer>): Int =
-        session.exos.zip(answers).sumOf { (e, a) -> if (a.detailed) a.reps.count { readCount(it) > 0 } else e.sets }
+        session.exos.zip(answers).filter { it.first.meta == null }
+            .sumOf { (e, a) -> if (a.detailed) a.reps.count { readCount(it) > 0 } else e.sets }
 
     /**
      * `saveReview` : `{id: 'log_' + Date.now(), sessionName, dateISO: toISOString(), exercises,
      * feeling, note}` ; par exercice, l'objectif, `completed` et `reps` (valeur par série si
      * détaillé, sinon null). [feeling] et [note] : ressenti et note du bilan (facultatifs).
+     * L'échauffement et les étirements automatiques (`meta`) ne sont pas enregistrés.
      */
     fun buildLog(
         session: Session,
@@ -68,7 +81,7 @@ object SessionReview {
             id = LOG_ID_PREFIX + now.toEpochMilli(),
             sessionName = session.name,
             dateISO = ExchangeFormat.isoString(now),
-            exercises = session.exos.zip(answers).map { (e, a) ->
+            exercises = session.exos.zip(answers).filter { it.first.meta == null }.map { (e, a) ->
                 LogExo(
                     name = e.name,
                     icon = e.icon,

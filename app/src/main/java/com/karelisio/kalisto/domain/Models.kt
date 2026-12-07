@@ -27,6 +27,8 @@ data class Session(
  * Exercice d'une séance. [value] = champ `val` (répétitions ou secondes).
  * [sides] (version material-design) : exercice unilatéral, un côté puis l'autre ; null =
  * clé absente (séances de la PWA web et séances par défaut), réexportée telle quelle.
+ * [meta] : mouvement d'échauffement / étirement ajouté automatiquement au démarrage (copie de
+ * séance du lecteur seulement, jamais enregistré ni exporté) ; [libId] = id `w_…` / `s_…`.
  */
 data class SessionExo(
     val libId: String,
@@ -37,7 +39,14 @@ data class SessionExo(
     val value: Int,
     val rest: Int,
     val sides: Boolean? = null,
+    val meta: FlexKind? = null,
 )
+
+/** Échauffement ou étirement automatique (`meta` des exercices ajoutés par `startSession`). */
+enum class FlexKind(val code: String) {
+    WARMUP("warmup"),
+    STRETCH("stretch"),
+}
 
 /**
  * Exercice personnalisé (exporté avec `custom: true`). [equip] : clé de [Equipment].

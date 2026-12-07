@@ -9,11 +9,14 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 - **Séances** : 6 séances par défaut, création et édition (glisser pour réordonner), durée
   estimée et muscles travaillés ; bibliothèque de 43 exercices avec fiches conseils (plus
   30 échauffements et 20 étirements), exercices perso, équipement qui filtre la bibliothèque.
+- **Échauffement et étirements automatiques** (Court ~3 min / Long ~7 min) choisis selon les
+  muscles de la séance et l'équipement, inclus dans la durée estimée.
 - **Lecteur** lisible de loin : anneau qui se vide en continu et pulse sur les 3 dernières
-  secondes, forme et couleur qui basculent entre travail et repos, bips, vibrations, annonces
-  vocales ; continue écran verrouillé (notification de contrôle).
-- **Bilan** avec confettis et compteurs animés, détail série par série, progression suggérée
-  (« +1 rep », « +5 s »).
+  secondes, forme et couleur qui basculent entre travail et repos, pause « Changez de côté »
+  des exercices unilatéraux, « Rep max » sur une série ratée, conseils en pleine séance, bips
+  (5 sonorités), vibrations, annonces vocales ; continue écran verrouillé (notification de contrôle).
+- **Bilan** avec confettis et compteurs animés, détail série par série, ressenti et note,
+  progression suggérée (« +1 rep », « +5 s »).
 - **Suivi** (historique groupé par mois, suppression annulable) et **Stats** (jours d'affilée,
   calendrier, séances par semaine, volume par muscle, records).
 - **Widget** d'écran d'accueil : jours d'affilée et prochaine séance, à démarrer en un tap.
@@ -147,21 +150,39 @@ pousser sur `main`.
   horloge monotone (`elapsedRealtime`) : le temps restant se calcule depuis l'heure de fin, la pause
   garde les millisecondes exactes (aucune dérive) et un changement d'heure n'a pas d'effet. Des
   tests golden rejouent la séance JS réelle (`tools/gen_player_golden.mjs`) sur les 6 séances.
+  Ajouts de la version material-design : pause « Changez de côté » (5 s à mi-temps d'un exercice
+  `sides` chronométré, ou confirmation entre les deux côtés en répétitions), « Rep max » écrit
+  dans le bilan en direct, reprise 3 s après la fermeture des conseils ; étapes d'échauffement /
+  étirement sans compteur de séries, hors bilan et hors suivi.
+- **Échauffement / étirements** (`domain/flex/Flex`) : port fidèle de `buildWarmupExos` /
+  `buildStretchExos` (poids des muscles par séries, 0,45 pour les secondaires, score par
+  préfixe, aléa 0,85–1,15 puis complément au hasard, filtre équipement et fentes, mouvements déjà
+  dans la séance exclus), hasard injecté. Ajoutés à une copie de la séance au démarrage, jamais
+  enregistrés. `tools/gen_flex_golden.mjs` exécute le vrai code avec `Math.random` remplacé par
+  mulberry32 (même générateur en Kotlin) : 168 cas (7 séances × court/long × équipement ×
+  fentes × 3 graines) et les durées estimées (`estimateFlexSeconds`, `sessionSeconds`).
 - **Minuteur en arrière-plan** : la séance vit dans le processus (`SessionPlayer`), menée par un
   service de premier plan `specialUse` (« Minuteur de séance d'entraînement ») qui fait les ticks,
   tient un WakeLock partiel borné à la durée de l'étape (+10 s) et affiche une notification à
   décompte natif avec Pause/Reprendre, Passer, Série faite. Sans permission de notification, le
   minuteur fonctionne quand même. Hors Play Store, le type `specialUse` n'a pas à être justifié.
-- **Sons et voix** : bips `ToneGenerator` sur le flux d'alarme (audibles écran éteint, même avec
-  le volume média à zéro), vibrations aux mêmes moments que la PWA, annonces vocales fr-FR
-  (« Dernière série », « Repos N secondes », « Séance terminée ») qui baissent la musique
-  (focus audio transitoire *may duck*) ; chacun suit son réglage.
+- **Sons et voix** : bips synthétisés (`player/sound/BeepSynth`, PCM 16 bits : fréquences de la
+  PWA transposées par la sonorité choisie, sinus / triangle / carré, attaque de 4 ms anti-clic
+  puis décroissance exponentielle comme `exponentialRampToValueAtTime`, gain du profil) joués
+  par `AudioTrack` sur l'usage alarme (audibles écran éteint, même avec le volume média à zéro),
+  vibrations aux mêmes moments que la PWA, annonces vocales fr-FR (« Échauffement »,
+  « Étirements », « Changez de côté », « Dernière série », « Repos N secondes », « Séance
+  terminée ») qui baissent la musique (focus audio transitoire *may duck*) ; chacun suit son réglage.
 - **Écarts assumés avec la PWA** : ±15 s sur le repos réarment les bips 3-2-1 ; « Recommencer »
   relance l'étape en cours ; les valeurs réelles du bilan sont plafonnées à 9999 ; quitter le bilan
   demande confirmation ; le suivi est trié par date et groupé par mois (date illisible : affichée
   brute, en fin de liste) ; supprimer une entrée ou tout le suivi se fait sans question mais avec
   « Annuler » (l'entrée revient à sa place). Le bilan enregistre au format material-design
-  (`reps` par série si détaillé, sinon null ; `feeling` et `note`).
+  (`reps` par série si détaillé, sinon null ; `feeling` et `note`). Par rapport à la version
+  material-design : pas de bouton « Précédent » dans le lecteur ; « Passer » depuis la
+  notification passe la série sans demander « Rep max » ; l'option « éviter les fentes » (importée)
+  filtre l'échauffement mais pas les exercices de la séance ; le choix de la durée
+  d'échauffement passe par une feuille (pas d'appui long sur la puce 🔥).
 - **Stats** : calculs purs et testés (`domain/stats/`) sur les entrées dont la date est lisible,
   en jours calendaires du fuseau du téléphone. La série en cours tolère un aujourd'hui encore sans
   séance. Le suivi ne porte que le nom des exercices : leurs muscles sont retrouvés via la séance

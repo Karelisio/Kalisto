@@ -64,6 +64,7 @@ import com.karelisio.kalisto.R
 import com.karelisio.kalisto.domain.ExoType
 import com.karelisio.kalisto.domain.Session
 import com.karelisio.kalisto.domain.SessionExo
+import com.karelisio.kalisto.domain.WarmupMode
 import com.karelisio.kalisto.ui.components.CascadeItem
 import com.karelisio.kalisto.ui.components.EmojiBadge
 import com.karelisio.kalisto.ui.components.EmptyState
@@ -112,6 +113,8 @@ fun SessionsScreen(
         onOpen = onOpen,
         onStart = onStart,
         onDelete = viewModel::delete,
+        onWarmupChange = viewModel::setWarmup,
+        onWarmupModeChange = viewModel::setWarmupMode,
     )
 }
 
@@ -125,7 +128,13 @@ private fun SessionsContent(
     onOpen: (String) -> Unit,
     onStart: (String) -> Unit,
     onDelete: (String) -> Unit,
+    onWarmupChange: (Boolean) -> Unit = {},
+    onWarmupModeChange: (WarmupMode) -> Unit = {},
 ) {
+    var warmupSheet by rememberSaveable { mutableStateOf(false) }
+    if (warmupSheet) {
+        WarmupSheet(state.warmup, state.warmupMode, onWarmupChange, onWarmupModeChange, onDismiss = { warmupSheet = false })
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
@@ -178,6 +187,9 @@ private fun SessionsContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (banner != null) item(key = "import-undo", contentType = "banner") { Box(Modifier.animateItem()) { banner() } }
+                item(key = "warmup", contentType = "warmup") {
+                    WarmupChip(state.warmup, state.warmupMode, onClick = { warmupSheet = true }, modifier = Modifier.animateItem())
+                }
                 itemsIndexed(state.cards, key = { _, c -> c.session.id }) { index, card ->
                     CascadeItem(key = card.session.id, index = index, tracker = tracker, modifier = Modifier.animateItem()) {
                         SwipeableSessionCard(
@@ -279,7 +291,11 @@ fun SessionCard(
                             R.string.session_summary,
                             pluralStringResource(R.plurals.session_exercises, s.exos.size, s.exos.size),
                             pluralStringResource(R.plurals.session_sets, card.totalSets, card.totalSets),
-                            stringResource(R.string.session_minutes, card.minutes),
+                            if (card.flexMinutes > 0) {
+                                stringResource(R.string.session_minutes_flex, card.minutes, card.flexMinutes)
+                            } else {
+                                stringResource(R.string.session_minutes, card.minutes)
+                            },
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -508,6 +508,248 @@
     "feeling": "good",
     "note": "Séance du soir"
    }
+  },
+  {
+   "name": "avec_echauffement",
+   "session": "s_full",
+   "played": {
+    "id": "s_full",
+    "name": "Full Body Débutant",
+    "exos": [
+     {
+      "libId": null,
+      "srcId": "w_jacks",
+      "meta": "warmup",
+      "name": "Jumping Jacks",
+      "icon": "✖️",
+      "type": "time",
+      "sets": 1,
+      "val": 30,
+      "rest": 12,
+      "sides": false
+     },
+     {
+      "libId": null,
+      "srcId": "w_ankles",
+      "meta": "warmup",
+      "name": "Rotations de chevilles",
+      "icon": "🦶",
+      "type": "time",
+      "sets": 1,
+      "val": 20,
+      "rest": 12,
+      "sides": true
+     },
+     {
+      "libId": "squat",
+      "name": "Squats",
+      "icon": "🦵",
+      "type": "reps",
+      "sets": 3,
+      "val": 20,
+      "rest": 45
+     },
+     {
+      "libId": "pushup",
+      "name": "Pompes",
+      "icon": "💪",
+      "type": "reps",
+      "sets": 3,
+      "val": 10,
+      "rest": 60
+     },
+     {
+      "libId": "ytw_raise",
+      "name": "Y-T-W (dos & épaules)",
+      "icon": "🦅",
+      "type": "reps",
+      "sets": 3,
+      "val": 10,
+      "rest": 45
+     },
+     {
+      "libId": "glute_bridge",
+      "name": "Pont fessier",
+      "icon": "🌉",
+      "type": "reps",
+      "sets": 3,
+      "val": 15,
+      "rest": 30
+     },
+     {
+      "libId": "plank",
+      "name": "Gainage (Planche)",
+      "icon": "🧘",
+      "type": "time",
+      "sets": 3,
+      "val": 30,
+      "rest": 30
+     },
+     {
+      "libId": "jumping_jack",
+      "name": "Jumping Jacks",
+      "icon": "✖️",
+      "type": "time",
+      "sets": 3,
+      "val": 30,
+      "rest": 20
+     },
+     {
+      "libId": null,
+      "srcId": "s_quads",
+      "meta": "stretch",
+      "name": "Étirement quadriceps",
+      "icon": "🦵",
+      "type": "time",
+      "sets": 1,
+      "val": 30,
+      "rest": 15,
+      "sides": true
+     }
+    ]
+   },
+   "at": 1796634700456,
+   "feeling": "good",
+   "note": " Échauffement utile ",
+   "answers": [
+    {
+     "detailed": false,
+     "reps": [
+      "30"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "20"
+     ]
+    },
+    {
+     "detailed": true,
+     "reps": [
+      "20",
+      "14",
+      "20"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "10",
+      "10",
+      "10"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "10",
+      "10",
+      "10"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "15",
+      "15",
+      "15"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "30",
+      "30",
+      "30"
+     ]
+    },
+    {
+     "detailed": true,
+     "reps": [
+      "30",
+      "30",
+      "12"
+     ]
+    },
+    {
+     "detailed": false,
+     "reps": [
+      "30"
+     ]
+    }
+   ],
+   "log": {
+    "id": "log_1796634700456",
+    "sessionName": "Full Body Débutant",
+    "dateISO": "2026-12-07T09:11:40.456Z",
+    "exercises": [
+     {
+      "name": "Squats",
+      "icon": "🦵",
+      "type": "reps",
+      "plannedSets": 3,
+      "plannedVal": 20,
+      "completed": false,
+      "reps": [
+       20,
+       14,
+       20
+      ]
+     },
+     {
+      "name": "Pompes",
+      "icon": "💪",
+      "type": "reps",
+      "plannedSets": 3,
+      "plannedVal": 10,
+      "completed": true,
+      "reps": null
+     },
+     {
+      "name": "Y-T-W (dos & épaules)",
+      "icon": "🦅",
+      "type": "reps",
+      "plannedSets": 3,
+      "plannedVal": 10,
+      "completed": true,
+      "reps": null
+     },
+     {
+      "name": "Pont fessier",
+      "icon": "🌉",
+      "type": "reps",
+      "plannedSets": 3,
+      "plannedVal": 15,
+      "completed": true,
+      "reps": null
+     },
+     {
+      "name": "Gainage (Planche)",
+      "icon": "🧘",
+      "type": "time",
+      "plannedSets": 3,
+      "plannedVal": 30,
+      "completed": true,
+      "reps": null
+     },
+     {
+      "name": "Jumping Jacks",
+      "icon": "✖️",
+      "type": "time",
+      "plannedSets": 3,
+      "plannedVal": 30,
+      "completed": false,
+      "reps": [
+       30,
+       30,
+       12
+      ]
+     }
+    ],
+    "feeling": "good",
+    "note": "Échauffement utile"
+   }
   }
  ],
  "import": {

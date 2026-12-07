@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sauvegarde Android (API < 31) : tout est inclus par défaut. Les données utilisateur
-     ne doivent jamais être perdues ; affiner au jalon 2 (base Room, DataStore). -->
+<!-- Sauvegarde Android (API < 31) : tout est inclus (base Room, DataStore, sauvegarde
+     d'import) pour que la restauration reste cohérente. Ne rien exclure sans migration. -->
 <full-backup-content />

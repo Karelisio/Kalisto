@@ -1,0 +1,2814 @@
+{
+  "app": "calisthenie-maison",
+  "version": 1,
+  "exportedAt": "2026-11-30T18:46:12.345Z",
+  "sessions": [
+    {
+      "id": "s_full",
+      "name": "Full Body Débutant",
+      "exos": [
+        {
+          "libId": "squat",
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "sets": 3,
+          "val": 20,
+          "rest": 45
+        },
+        {
+          "libId": "pushup",
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "sets": 3,
+          "val": 10,
+          "rest": 60
+        },
+        {
+          "libId": "ytw_raise",
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "sets": 3,
+          "val": 10,
+          "rest": 45
+        },
+        {
+          "libId": "glute_bridge",
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 30
+        },
+        {
+          "libId": "plank",
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 30
+        },
+        {
+          "libId": "jumping_jack",
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 20
+        }
+      ]
+    },
+    {
+      "id": "s_push",
+      "name": "Push (Poussée)",
+      "exos": [
+        {
+          "libId": "pushup",
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 60
+        },
+        {
+          "libId": "pike_pushup",
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "sets": 3,
+          "val": 8,
+          "rest": 60
+        },
+        {
+          "libId": "pushup_diamond",
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "sets": 3,
+          "val": 8,
+          "rest": 60
+        },
+        {
+          "libId": "triceps_dip_air",
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 45
+        },
+        {
+          "libId": "pushup_incline",
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 45
+        }
+      ]
+    },
+    {
+      "id": "s_pull",
+      "name": "Pull (Tirage)",
+      "exos": [
+        {
+          "libId": "table_row",
+          "name": "Tirage sous table (Rowing)",
+          "icon": "🚣",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 60
+        },
+        {
+          "libId": "towel_row_door",
+          "name": "Tirage horizontal (serviette + porte)",
+          "icon": "🚪",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 60
+        },
+        {
+          "libId": "ytw_raise",
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "sets": 3,
+          "val": 10,
+          "rest": 45
+        },
+        {
+          "libId": "towel_pullup_door",
+          "name": "Traction verticale (serviette + porte)",
+          "icon": "🧗",
+          "type": "reps",
+          "sets": 3,
+          "val": 6,
+          "rest": 90
+        }
+      ]
+    },
+    {
+      "id": "s_legs",
+      "name": "Jambes",
+      "exos": [
+        {
+          "libId": "squat",
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "sets": 3,
+          "val": 20,
+          "rest": 45
+        },
+        {
+          "libId": "lunge",
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 45
+        },
+        {
+          "libId": "glute_bridge",
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 30
+        },
+        {
+          "libId": "hip_abduction",
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 30
+        },
+        {
+          "libId": "calf_raise",
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "sets": 3,
+          "val": 20,
+          "rest": 30
+        },
+        {
+          "libId": "wall_sit",
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "sets": 3,
+          "val": 45,
+          "rest": 45
+        }
+      ]
+    },
+    {
+      "id": "s_hiit",
+      "name": "HIIT Cardio",
+      "exos": [
+        {
+          "libId": "jumping_jack",
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 20
+        },
+        {
+          "libId": "mountain_climber",
+          "name": "Mountain Climbers",
+          "icon": "⛰️",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 30
+        },
+        {
+          "libId": "burpee",
+          "name": "Burpees",
+          "icon": "🔄",
+          "type": "reps",
+          "sets": 3,
+          "val": 8,
+          "rest": 60
+        },
+        {
+          "libId": "high_knees",
+          "name": "Montées de genoux",
+          "icon": "🏃",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 20
+        },
+        {
+          "libId": "jump_squat",
+          "name": "Squats sautés",
+          "icon": "🚀",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 60
+        }
+      ]
+    },
+    {
+      "id": "s_abs",
+      "name": "Abdos Express",
+      "exos": [
+        {
+          "libId": "crunch",
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "sets": 3,
+          "val": 20,
+          "rest": 30
+        },
+        {
+          "libId": "leg_raise",
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 30
+        },
+        {
+          "libId": "plank",
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "sets": 3,
+          "val": 40,
+          "rest": 30
+        },
+        {
+          "libId": "side_plank",
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "sets": 2,
+          "val": 30,
+          "rest": 30
+        },
+        {
+          "libId": "superman",
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 30
+        }
+      ]
+    },
+    {
+      "id": "s_legacy01",
+      "name": "Routine du matin (v1)",
+      "restBetween": 30,
+      "exos": [
+        {
+          "libId": "pushup",
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "sets": 3,
+          "val": 10,
+          "rest": 60
+        },
+        {
+          "libId": "plank",
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "sets": 2,
+          "val": 45,
+          "rest": 30
+        },
+        {
+          "libId": "",
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "sets": 1,
+          "val": 120,
+          "rest": 0
+        }
+      ]
+    },
+    {
+      "id": "s_mx26vm6xwa8up0",
+      "name": "Push (version longue)",
+      "exos": [
+        {
+          "libId": "pushup",
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "sets": 4,
+          "val": 12,
+          "rest": 60
+        },
+        {
+          "libId": "pike_pushup",
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "sets": 4,
+          "val": 8,
+          "rest": 60
+        },
+        {
+          "libId": "pushup_diamond",
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "sets": 4,
+          "val": 8,
+          "rest": 60
+        },
+        {
+          "libId": "triceps_dip_air",
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "sets": 4,
+          "val": 12,
+          "rest": 45
+        },
+        {
+          "libId": "pushup_incline",
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "sets": 4,
+          "val": 15,
+          "rest": 45
+        }
+      ]
+    },
+    {
+      "id": "s_maison",
+      "name": "Circuit salon 🛋️",
+      "restBetween": 1.5,
+      "exos": [
+        {
+          "libId": "squat",
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "sets": 4,
+          "val": 15,
+          "rest": 45
+        },
+        {
+          "libId": "custom_1700000000000",
+          "name": "Pompes archer",
+          "icon": "🏹",
+          "type": "reps",
+          "sets": 3,
+          "val": 6,
+          "rest": 90
+        },
+        {
+          "libId": "custom_1700000500000",
+          "name": "Gainage dynamique",
+          "icon": "⭐",
+          "type": "time",
+          "sets": 3,
+          "val": 40,
+          "rest": 20
+        }
+      ]
+    }
+  ],
+  "customExos": [
+    {
+      "id": "custom_1700000000000",
+      "name": "Pompes archer",
+      "cat": "Haut du corps – Push",
+      "type": "reps",
+      "icon": "🏹",
+      "sets": 3,
+      "val": 6,
+      "rest": 90,
+      "custom": true,
+      "equip": "pullupBar",
+      "level": "Avancé",
+      "bandTip": "Passe un élastique sous la poitrine pour t'aider.",
+      "muscles": [
+        "Pectoraux",
+        "Triceps",
+        "Épaules"
+      ],
+      "tips": [
+        "Un bras tendu sur le côté, l'autre fléchi.",
+        "Alterne les côtés à chaque répétition."
+      ]
+    },
+    {
+      "id": "custom_1700000500000",
+      "name": "Gainage dynamique",
+      "cat": "Abdos / Core",
+      "type": "time",
+      "icon": "⭐",
+      "sets": 3,
+      "val": 40,
+      "rest": 20,
+      "custom": true
+    },
+    {
+      "id": "custom_1795977912345",
+      "name": "Chaise murale unijambe",
+      "cat": "Bas du corps",
+      "type": "time",
+      "icon": "⭐",
+      "sets": 3,
+      "val": 30,
+      "rest": 45,
+      "custom": true
+    }
+  ],
+  "settings": {
+    "sound": false,
+    "vibrate": true
+  },
+  "equipment": {
+    "pullupBar": true,
+    "dipBar": false,
+    "chair": false,
+    "bench": false,
+    "bands": true
+  },
+  "logs": [
+    {
+      "id": "log_1787424312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-08-22T18:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 27
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        }
+      ]
+    },
+    {
+      "id": "log_1787643912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-08-25T07:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1787863512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-08-27T20:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-08-30T09:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1788302712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-09-01T22:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1788522312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-09-04T11:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        }
+      ]
+    },
+    {
+      "id": "log_1788741912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-09-07T00:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 5
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1788741912345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-09-09T13:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 42
+        }
+      ]
+    },
+    {
+      "id": "log_1789181112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-09-12T02:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        }
+      ]
+    },
+    {
+      "id": "log_1789400712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-09-14T15:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1789620312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-09-17T04:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        }
+      ]
+    },
+    {
+      "id": "log_1789839912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-09-19T17:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 5
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1790059512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-02-14T07:30:00Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "log_1790279112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-09-24T19:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 1,
+          "actualVal": 27
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1790498712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-09-27T08:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": false,
+          "actualSets": 0,
+          "actualVal": 117
+        }
+      ]
+    },
+    {
+      "id": "log_1790718312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-09-29T21:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 27
+        }
+      ]
+    },
+    {
+      "id": "log_1790937912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-10-02T10:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        }
+      ]
+    },
+    {
+      "id": "log_1791157512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-10-04T23:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "log_1791377112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-10-07T12:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 37
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1791596712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-10-10T01:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": false,
+          "actualSets": 1,
+          "actualVal": 42
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1791816312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-10-12T14:45:12.345Z",
+      "exercises": []
+    },
+    {
+      "id": "log_1792035912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-10-15T03:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1792255512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-10-17T16:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "log_1792475112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-10-20T05:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1792694712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-10-22T18:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1792914312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-10-25T07:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        }
+      ]
+    },
+    {
+      "id": "log_1793133912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-10-27T20:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 5
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1793353512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-10-30T09:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 42
+        }
+      ]
+    },
+    {
+      "id": "log_1793573112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-11-01T22:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        }
+      ]
+    },
+    {
+      "id": "log_1793792712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-11-04T11:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1794012312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-11-07T00:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        }
+      ]
+    },
+    {
+      "id": "log_1794231912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-11-09T13:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 5
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1794451512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-11-12T02:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 17
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "log_1794671112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-11-14T15:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 1,
+          "actualVal": 27
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1794890712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-11-17T04:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": false,
+          "actualSets": 0,
+          "actualVal": 117
+        }
+      ]
+    },
+    {
+      "id": "log_1795110312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-11-19T17:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Y-T-W (dos & épaules)",
+          "icon": "🦅",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 30
+        },
+        {
+          "name": "Jumping Jacks",
+          "icon": "✖️",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 27
+        }
+      ]
+    },
+    {
+      "id": "log_1795329912345",
+      "sessionName": "Push (Poussée)",
+      "dateISO": "2026-11-22T06:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 9
+        },
+        {
+          "name": "Pompes piquées (épaules)",
+          "icon": "🔺",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Pompes diamant",
+          "icon": "💎",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 8,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 8
+        },
+        {
+          "name": "Extensions triceps au sol",
+          "icon": "🦾",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pompes mains surélevées",
+          "icon": "🔼",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        }
+      ]
+    },
+    {
+      "id": "log_1795549512345",
+      "sessionName": "Jambes",
+      "dateISO": "2026-11-24T19:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Fentes avant",
+          "icon": "🦿",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 12,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 12
+        },
+        {
+          "name": "Pont fessier",
+          "icon": "🌉",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Abduction hanche",
+          "icon": "🦩",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 12
+        },
+        {
+          "name": "Montées sur pointes",
+          "icon": "🩰",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Chaise (Wall sit)",
+          "icon": "🪑",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 45
+        }
+      ]
+    },
+    {
+      "id": "log_1795769112345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-11-27T08:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 37
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1795988712345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-11-29T21:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 10
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": false,
+          "actualSets": 1,
+          "actualVal": 42
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    },
+    {
+      "id": "log_1796060712345",
+      "sessionName": "Abdos Express",
+      "dateISO": "2026-11-30T17:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Crunchs",
+          "icon": "🔥",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 20,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 20
+        },
+        {
+          "name": "Relevés de jambes",
+          "icon": "📐",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 40,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 40
+        },
+        {
+          "name": "Gainage latéral",
+          "icon": "↔️",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 30,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 30
+        },
+        {
+          "name": "Superman",
+          "icon": "🦸",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        }
+      ]
+    },
+    {
+      "id": "log_1796064312345",
+      "sessionName": "Routine du matin (v1)",
+      "dateISO": "2026-11-30T18:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 10,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 7
+        },
+        {
+          "name": "Gainage",
+          "icon": "🧱",
+          "type": "time",
+          "plannedSets": 2,
+          "plannedVal": 45,
+          "completed": true,
+          "actualSets": 2,
+          "actualVal": 45
+        },
+        {
+          "name": "Étirements",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 1,
+          "plannedVal": 120,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 120
+        }
+      ]
+    }
+  ]
+}

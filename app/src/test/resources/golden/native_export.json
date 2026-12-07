@@ -1,0 +1,243 @@
+{
+  "app": "calisthenie-maison",
+  "version": 1,
+  "exportedAt": "2026-12-01T08:30:00.000Z",
+  "sessions": [
+    {
+      "id": "s_full",
+      "name": "Full Body Débutant",
+      "exos": [
+        {
+          "libId": "squat",
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "sets": 3,
+          "val": 15,
+          "rest": 45
+        },
+        {
+          "libId": "plank",
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "sets": 3,
+          "val": 30,
+          "rest": 30
+        }
+      ]
+    },
+    {
+      "id": "s_legacy",
+      "name": "Routine v1",
+      "restBetween": 30,
+      "exos": [
+        {
+          "libId": "pushup",
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "sets": 1,
+          "val": 1,
+          "rest": 0
+        }
+      ]
+    },
+    {
+      "id": "s_frac",
+      "name": "Repos fractionnaire",
+      "restBetween": 1.5,
+      "exos": [
+        {
+          "libId": "",
+          "name": "Étirements libres",
+          "icon": "⭐",
+          "type": "time",
+          "sets": 99,
+          "val": 9999,
+          "rest": 3600
+        }
+      ]
+    },
+    {
+      "id": "s_mq5x2ab3cdef",
+      "name": "Circuit 🛋️ « salon »",
+      "restBetween": 0,
+      "exos": [
+        {
+          "libId": "custom_1700000000000",
+          "name": "Pompes archer",
+          "icon": "🏹",
+          "type": "reps",
+          "sets": 4,
+          "val": 6,
+          "rest": 90
+        },
+        {
+          "libId": "jump_squat",
+          "name": "Squats sautés",
+          "icon": "👨‍👩‍👧‍👦",
+          "type": "reps",
+          "sets": 3,
+          "val": 12,
+          "rest": 60
+        }
+      ]
+    }
+  ],
+  "customExos": [
+    {
+      "id": "custom_1700000000000",
+      "name": "Pompes archer",
+      "cat": "Haut du corps – Push",
+      "type": "reps",
+      "icon": "🏹",
+      "sets": 3,
+      "val": 6,
+      "rest": 90,
+      "custom": true,
+      "equip": "pullupBar",
+      "level": "Avancé",
+      "bandTip": "Élastique sous la poitrine.",
+      "muscles": [
+        "Muscle 1",
+        "Muscle 2",
+        "Muscle 3",
+        "Muscle 4",
+        "Muscle 5",
+        "Muscle 6",
+        "Muscle 7",
+        "Muscle 8",
+        "Muscle 9",
+        "Muscle 10",
+        "Muscle 11",
+        "Muscle 12"
+      ],
+      "tips": [
+        "Un bras tendu sur le côté.",
+        "Alterne les côtés."
+      ]
+    },
+    {
+      "id": "custom_1700000500000",
+      "name": "Gainage dynamique",
+      "cat": "Abdos / Core",
+      "type": "time",
+      "icon": "⭐",
+      "sets": 3,
+      "val": 40,
+      "rest": 20,
+      "custom": true
+    },
+    {
+      "id": "custom_bands",
+      "name": "Pont fessier élastique",
+      "cat": "Bas du corps",
+      "type": "reps",
+      "icon": "🍑",
+      "sets": 3,
+      "val": 15,
+      "rest": 45,
+      "custom": true,
+      "equip": "bands",
+      "bandTip": "Élastique au-dessus des genoux."
+    }
+  ],
+  "settings": {
+    "sound": false,
+    "vibrate": true
+  },
+  "equipment": {
+    "pullupBar": true,
+    "dipBar": false,
+    "chair": false,
+    "bench": false,
+    "bands": true
+  },
+  "logs": [
+    {
+      "id": "log_1796064312345",
+      "sessionName": "Full Body Débutant",
+      "dateISO": "2026-11-30T18:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Squats",
+          "icon": "🦵",
+          "type": "reps",
+          "plannedSets": 3,
+          "plannedVal": 15,
+          "completed": true,
+          "actualSets": 3,
+          "actualVal": 15
+        },
+        {
+          "name": "Gainage (Planche)",
+          "icon": "🧘",
+          "type": "time",
+          "plannedSets": 3,
+          "plannedVal": 30,
+          "completed": false,
+          "actualSets": 2,
+          "actualVal": 0
+        }
+      ]
+    },
+    {
+      "id": "",
+      "sessionName": "Séance",
+      "dateISO": "2026-02-14T07:30:00Z",
+      "exercises": []
+    },
+    {
+      "id": "log_1796064312345",
+      "sessionName": "Routine v1",
+      "dateISO": "2026-11-30T18:45:12.345Z",
+      "exercises": [
+        {
+          "name": "Pompes",
+          "icon": "💪",
+          "type": "reps",
+          "plannedSets": 1,
+          "plannedVal": 1,
+          "completed": true,
+          "actualSets": 1,
+          "actualVal": 1
+        }
+      ]
+    },
+    {
+      "id": "log_old",
+      "sessionName": "Repos fractionnaire",
+      "dateISO": "2025-01-05",
+      "exercises": [
+        {
+          "name": "Étirements libres",
+          "icon": "⭐",
+          "type": "time",
+          "plannedSets": 99,
+          "plannedVal": 9999,
+          "completed": true,
+          "actualSets": 99,
+          "actualVal": 9999
+        }
+      ]
+    },
+    {
+      "id": "log_nodate",
+      "sessionName": "Circuit 🛋️ « salon »",
+      "dateISO": "",
+      "exercises": [
+        {
+          "name": "Pompes archer",
+          "icon": "🏹",
+          "type": "reps",
+          "plannedSets": 0,
+          "plannedVal": 0,
+          "completed": false,
+          "actualSets": 0,
+          "actualVal": 0
+        }
+      ]
+    }
+  ]
+}

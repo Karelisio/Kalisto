@@ -1,51 +1,51 @@
 # Kalisto — consignes pour Claude
 
-Appli Android native de calisthénie (package `com.karelisio.kalisto`), refonte de la PWA
-« Calisthénie Maison ». Locale, sans compte, interface en français.
+Appli Android native de calisthénie (`com.karelisio.kalisto`), refonte de la PWA « Calisthénie
+Maison » (dépôt voisin `../Calisthenie-Maison`, lecture seule). Locale, sans compte, en français.
 
 ## Standards
-- Kotlin + Jetpack Compose, Material 3 Expressive (`MaterialExpressiveTheme`, `MotionScheme`,
-  `MaterialShapes`) ; couleurs dynamiques avec repli sur le schéma orange/corail (`ui/theme`).
-- Tous les textes visibles en français, dans `res/values/strings.xml` (jamais en dur).
-- Dépendances et plugins UNIQUEMENT via `gradle/libs.versions.toml` ; versions stables
-  (pré-version seulement si une API M3 Expressive l'exige, à justifier en commentaire).
-- Respecter « Supprimer les animations » : lire `LocalReduceMotion` (ui/theme/ReduceMotion.kt).
-- Edge-to-edge : gérer les insets (Scaffold racine = bas/côtés, LargeTopAppBar = haut).
-- Pas de Play Store : APK signé distribué par GitHub Releases.
-- Ne JAMAIS perdre de données utilisateur : migrations Room testées, import non destructif
-  (sauvegarde/annulation possibles), pas de `fallbackToDestructiveMigration`.
-- Toujours le MÊME keystore de signature (sinon les mises à jour ne s'installent plus).
-- Rien de sensible commité (keystore, mots de passe, local.properties).
+- Kotlin + Compose, Material 3 Expressive ; couleurs dynamiques, repli orange/corail (`ui/theme`).
+- Textes visibles en français dans `res/values/strings.xml` ; respecter `LocalReduceMotion`.
+- Dépendances UNIQUEMENT via `gradle/libs.versions.toml`, versions stables (exception justifiée).
+- Edge-to-edge : Scaffold racine = bas/côtés, LargeTopAppBar = haut. APK via GitHub Releases.
+- Ne JAMAIS perdre de données : migrations Room testées (schémas `app/schemas` commités), pas de
+  `fallbackToDestructiveMigration`, import sauvegardé puis annulable. Même keystore toujours ;
+  rien de sensible commité (keystore, mots de passe, local.properties).
 
 ## Commandes
 ```bash
 export ANDROID_HOME=/chemin/vers/android-sdk   # ou sdk.dir dans local.properties
 ./gradlew assembleDebug assembleRelease lint testDebugUnitTest
+node tools/extract_library.mjs   # EXO_LIB… de la PWA → app/src/main/assets/library.json
+node tools/gen_pwa_fixture.mjs   # export réel de la PWA (Playwright) → test/resources/fixtures
+node tools/gen_golden.mjs        # sorties du cleanData JS → test/resources/golden
+./gradlew testDebugUnitTest -Pkalisto.updateGolden=true  # réécrit golden/native_export.json
 ```
-Release signée en local : variables `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
-`KEY_PASSWORD` ; sans elles, `assembleRelease` produit un APK non signé.
+Release signée en local : `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## Architecture (`app/src/main/java/com/karelisio/kalisto/`)
-- `KalistoApp` (Application) instancie `AppContainer` (DI manuelle, pas de Hilt).
-- `ui/<ecran>/` (sessions, tracking, stats, settings), `ui/navigation/` (routes typées
-  `@Serializable`), `ui/components/`, `ui/theme/`.
-- `update/` : version de l'appli (`AppVersion`), futur contrôle des GitHub Releases.
-- À créer quand ils serviront : `data/` (Room, DataStore — jalon 2), `library/` (exercices
-  intégrés), `exchange/` (format JSON PWA), `transfer/` (import/export), `player/` (séance en cours).
+- `KalistoApp` crée `AppContainer` (DI manuelle) qui expose `repository` et `library`.
+- `domain/` modèle pur ; `library/` exercices intégrés ; `exchange/` format PWA (`Clean` = port
+  exact du bloc VALIDATION, `ExchangeFormat`, `ImportMerge`) ; `data/` `KalistoRepository`,
+  Room 3 (`db/`), DataStore (`prefs/`), sauvegarde d'import `filesDir/import_backup.json`.
+- `ui/<ecran>/`, `ui/navigation/`, `update/` ; à venir `transfer/` (écrans d'import), `player/`.
 
 ## Format d'échange avec la PWA
-JSON produit par `gatherAllData()` de la PWA :
-`{ app: 'calisthenie-maison', version: 1, exportedAt, sessions, customExos, settings, equipment, logs }`.
-Import tolérant (sections absentes ignorées, comme `applyData`). Schéma détaillé au jalon 2.
+- Export = `gatherAllData()` : `{app:'calisthenie-maison', version:1, exportedAt (ISO UTC ms),
+  sessions, customExos, settings:{sound,vibrate}, equipment, logs}`, clés dans cet ordre.
+- Import : JSON brut ou base64url(gzip(JSON)), puis `cleanData` strict (refus en bloc, message
+  « séance n°2 : aucun exercice ») ; relecture/annulation en non strict. Sections absentes ignorées.
+- Séance `{id,name,restBetween?,exos:[{libId,name,icon,type,sets,val,rest}]}` ; perso
+  `{id,name,cat,type,icon,sets,val,rest,custom:true,equip?,level?,bandTip?,muscles?,tips?}` ;
+  suivi `{id,sessionName,dateISO,exercises:[{name,icon,type,plannedSets,plannedVal,completed,
+  actualSets,actualVal}]}` : id de suivi vide ou dupliqué possible, `dateISO` gardé brut.
+- PWA modifiée : relancer les scripts `tools/` ; tout écart JS/Kotlin casse `GoldenCleanTest`.
 
 ## Versions et release
-- `VERSION` (racine) = source unique de `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`.
-- Release : incrémenter `VERSION`, ajouter `## X.Y.Z` dans `CHANGELOG.md`, pousser sur `main`.
-  Le workflow `.github/workflows/android.yml` voit que le tag `vX.Y.Z` manque, signe l'APK
-  (secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), crée le tag
-  et la GitHub Release avec `kalisto-vX.Y.Z.apk`. Sinon : build de vérification non signé.
-- Outils : AGP 9 (Kotlin intégré, ne pas appliquer `org.jetbrains.kotlin.android`), Gradle 9,
-  compileSdk 37.2 (exigé par les AndroidX récentes), targetSdk 36, minSdk 26.
+- `VERSION` = `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`. Release : incrémenter `VERSION`,
+  ajouter `## X.Y.Z` au `CHANGELOG.md`, pousser sur `main` (le workflow signe, tague et publie).
+- AGP 9 (Kotlin intégré : ne pas appliquer `org.jetbrains.kotlin.android`), KSP 2.3, Gradle 9,
+  compileSdk 37.2, targetSdk 36, minSdk 26.
 
 ## graphify
 

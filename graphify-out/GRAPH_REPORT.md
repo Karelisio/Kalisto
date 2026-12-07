@@ -1,114 +1,135 @@
 # Graph Report - Kalisto  (2026-12-07)
 
 ## Corpus Check
-- 26 files · ~5,243 words
+- 64 files · ~31,738 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: .xml 22, (none) 2, .properties 2)
-- WARNING: 30 of 56 files seen (54%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 30 of 95 files seen (32%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 217 nodes · 295 edges · 18 communities (8 shown, 10 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.9)
+- 647 nodes · 1495 edges · 28 communities (12 shown, 16 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f5a87e57`
+- Built from commit: `4188e9f4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - AppVersion
-- android.yml
 - env
+- .parse
 - Theme.kt
 - PlaceholderScreen
-- ReduceMotion.kt
+- AppData
 - TopLevelDestination
-- Kalisto — consignes pour Claude
+- KalistoDao
 - Kalisto
 - Changelog
 - .claude/CLAUDE.md
+- gen_golden.mjs
+- Clean
+- ExchangeMapper
+- ExchangeFormat.kt
+- SettingsScreen.kt
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppVersion` - 17 edges
-2. `PlaceholderScreen()` - 12 edges
-3. `env` - 9 edges
-4. `KalistoRoot()` - 9 edges
-5. `TopLevelDestination` - 9 edges
-6. `steps` - 8 edges
-7. `with` - 7 edges
-8. `SettingsScreen()` - 7 edges
-9. `Kalisto — consignes pour Claude` - 7 edges
-10. `AppContainer` - 6 edges
+1. `AppData` - 41 edges
+2. `Clean` - 29 edges
+3. `KalistoRepository` - 27 edges
+4. `Session` - 25 edges
+5. `Settings` - 25 edges
+6. `ExchangeMapper` - 24 edges
+7. `Equipment` - 23 edges
+8. `Log` - 23 edges
+9. `CustomExo` - 22 edges
+10. `KalistoDao` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `AppContainer`  [INFERRED]
-  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/AppContainer.kt
-- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `KalistoApp`  [INFERRED]
-  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/KalistoApp.kt
-- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `AppVersion`  [INFERRED]
-  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/update/AppVersion.kt
-- `KalistoTheme()` --calls--> `rememberReduceMotion()`  [INFERRED]
-  app/src/main/java/com/karelisio/kalisto/ui/theme/Theme.kt → app/src/main/java/com/karelisio/kalisto/ui/theme/ReduceMotion.kt
-- `KalistoRoot()` --references--> `AppVersion`  [EXTRACTED]
-  app/src/main/java/com/karelisio/kalisto/ui/KalistoRoot.kt → app/src/main/java/com/karelisio/kalisto/update/AppVersion.kt
+- `Format d'échange avec la PWA` --references--> `GoldenCleanTest`  [INFERRED]
+  CLAUDE.md → app/src/test/java/com/karelisio/kalisto/exchange/GoldenCleanTest.kt
+- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `Clean`  [INFERRED]
+  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/exchange/Clean.kt
+- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `ExchangeFormat`  [INFERRED]
+  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/exchange/ExchangeFormat.kt
+- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `KalistoRepository`  [INFERRED]
+  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/data/KalistoRepository.kt
+- `Architecture (`app/src/main/java/com/karelisio/kalisto/`)` --references--> `ImportMerge`  [INFERRED]
+  CLAUDE.md → app/src/main/java/com/karelisio/kalisto/exchange/ImportMerge.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 10 thin omitted)
+## Communities (28 total, 16 thin omitted)
 
 ### Community 1 - "AppVersion"
-Cohesion: 0.14
-Nodes (5): AppContainer, KalistoApp, AppVersion, AppVersionTest, Architecture (`app/src/main/java/com/karelisio/kalisto/`)
+Cohesion: 0.06
+Nodes (13): AppContainer, BackupStore, FileBackupStore, KalistoApp, AppVersion, AppVersionTest, Architecture (`app/src/main/java/com/karelisio/kalisto/`), Commandes (+5 more)
 
-### Community 3 - "android.yml"
-Cohesion: 0.10
-Nodes (17): name, runs-on, timeout-minutes, concurrency, cancel-in-progress, group, jobs, build (+9 more)
+### Community 3 - "env"
+Cohesion: 0.05
+Nodes (39): name, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, APK (+31 more)
 
-### Community 4 - "env"
-Cohesion: 0.09
-Nodes (22): steps, APK, GH_TOKEN, KEY_ALIAS, KEY_PASSWORD, KEYSTORE_BASE64, KEYSTORE_PASSWORD, TAG (+14 more)
+### Community 4 - ".parse"
+Cohesion: 0.06
+Nodes (9): ExerciseLibrary, LibraryExo, LibraryFile, CleanRulesTest, GoldenCleanTest, NativeExportRoundTripTest, PwaFixtureTest, TestSupport (+1 more)
+
+### Community 5 - "Theme.kt"
+Cohesion: 0.07
+Nodes (5): MainActivity, ReduceMotion, rememberReduceMotion(), ContentObserver, KalistoTheme()
 
 ### Community 6 - "PlaceholderScreen"
-Cohesion: 0.17
-Nodes (6): PlaceholderScreen(), KalistoRoot(), SessionsScreen(), SettingsScreen(), StatsScreen(), TrackingScreen()
+Cohesion: 0.21
+Nodes (5): PlaceholderScreen(), KalistoRoot(), SessionsScreen(), StatsScreen(), TrackingScreen()
 
-### Community 7 - "ReduceMotion.kt"
-Cohesion: 0.16
-Nodes (3): ReduceMotion, rememberReduceMotion(), ContentObserver
+### Community 7 - "AppData"
+Cohesion: 0.05
+Nodes (23): DataStorage, KalistoRepository, PreferencesStore, RoomDataStorage, AppData, CustomExo, Equipment, ExoType (+15 more)
 
 ### Community 8 - "TopLevelDestination"
-Cohesion: 0.27
+Cohesion: 0.31
 Nodes (5): TopLevelDestination, Sessions, Settings, Stats, Tracking
 
-### Community 9 - "Kalisto — consignes pour Claude"
-Cohesion: 0.29
-Nodes (6): Commandes, Format d'échange avec la PWA, graphify, Kalisto — consignes pour Claude, Standards, Versions et release
+### Community 9 - "KalistoDao"
+Cohesion: 0.08
+Nodes (11): CustomExoEntity, LogEntity, LogExoEntity, LogWithExos, SessionEntity, SessionExoEntity, SessionWithExos, EntityMapper (+3 more)
 
 ### Community 10 - "Kalisto"
 Cohesion: 0.40
 Nodes (4): Choix d'implémentation, Installation (proches), Kalisto, Étapes manuelles
 
+### Community 18 - "gen_golden.mjs"
+Cohesion: 0.06
+Nodes (36): block, ids, lib, out, target, cases, cleanCases, code (+28 more)
+
+### Community 19 - "Clean"
+Cohesion: 0.16
+Nodes (3): Clean, Js, JsonText
+
+### Community 21 - "ExchangeFormat.kt"
+Cohesion: 0.14
+Nodes (3): ExchangeFormat, ImportPreview, ImportException
+
 ## Knowledge Gaps
-- **4 isolated node(s):** `Sessions`, `Tracking`, `Stats`, `Settings`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 121 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 isolated node(s):** `REPS`, `TIME`, `MERGE`, `REPLACE`, `Sessions` (+3 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 198 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppVersion` connect `AppVersion` to `PlaceholderScreen.kt`, `KalistoRoot.kt`, `PlaceholderScreen`?**
-  _High betweenness centrality (0.169) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `AppVersion` (e.g. with `.`accepte le prefixe v, un suffixe et des espaces`()` and `.`lit une version simple et la formate`()`) actually correct?**
-  _`AppVersion` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Sessions`, `Tracking`, `Stats` to the rest of the system?**
-  _4 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `AppVersion` connect `AppVersion` to `KalistoRoot.kt`, `PlaceholderScreen`, `SettingsScreen.kt`?**
+  _High betweenness centrality (0.173) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `Clean` (e.g. with `.`uid au format de la PWA`()` and `.clean()`) actually correct?**
+  _`Clean` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `REPS`, `TIME`, `MERGE` to the rest of the system?**
+  _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PlaceholderScreen.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.07586206896551724 - nodes in this community are weakly interconnected._
-- **Why does `KalistoRoot()` connect `PlaceholderScreen` to `AppVersion`, `KalistoRoot.kt`, `Theme.kt`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
+- **Why does `AppContainer` connect `AppVersion` to `KalistoDao`, `.parse`, `AppData`?**
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Should `AppVersion` be split into smaller, more focused modules?**
-  _Cohesion score 0.14130434782608695 - nodes in this community are weakly interconnected._
-- **Why does `KalistoTheme()` connect `Theme.kt` to `ReduceMotion.kt`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _Cohesion score 0.06105457909343201 - nodes in this community are weakly interconnected._
+- **Why does `KalistoRepository` connect `AppData` to `AppVersion`, `Clean`, `.parse`, `ExchangeFormat.kt`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._

@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room3)
 }
 
 // Source unique de la version : fichier VERSION à la racine (ex. 0.1.0).
@@ -91,6 +93,21 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    testOptions {
+        unitTests.all { test ->
+            // Régénère les goldens écrits par Kotlin : -Pkalisto.updateGolden=true
+            test.systemProperty(
+                "kalisto.updateGolden",
+                providers.gradleProperty("kalisto.updateGolden").getOrElse("false"),
+            )
+        }
+    }
+}
+
+// Schémas Room exportés (commités) : base des futures migrations testées.
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 kotlin {
@@ -112,6 +129,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+    implementation(libs.androidx.datastore.preferences)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

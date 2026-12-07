@@ -1,13 +1,20 @@
 package com.karelisio.kalisto
 
 import android.content.Context
+import com.karelisio.kalisto.data.FileBackupStore
+import com.karelisio.kalisto.data.KalistoRepository
+import com.karelisio.kalisto.data.RoomDataStorage
+import com.karelisio.kalisto.data.db.KalistoDatabase
+import com.karelisio.kalisto.data.prefs.PreferencesStore
+import com.karelisio.kalisto.library.ExerciseLibrary
 import com.karelisio.kalisto.update.AppVersion
+import java.io.File
 
 /**
  * Conteneur de dépendances manuel, unique pour toute l'application.
  *
- * Les dépôts (data/), l'import/export (exchange/, transfer/) et la vérification
- * de mise à jour (update/) y seront ajoutés au fil des jalons.
+ * L'import/export (transfer/) et la vérification de mise à jour (update/) y seront
+ * ajoutés au fil des jalons.
  */
 class AppContainer(context: Context) {
 
@@ -15,4 +22,18 @@ class AppContainer(context: Context) {
 
     /** Version installée, issue du fichier VERSION à la racine du dépôt. */
     val appVersion: AppVersion = AppVersion.parse(BuildConfig.VERSION_NAME)
+
+    /** Exercices intégrés et séances par défaut (assets/library.json). */
+    val library: ExerciseLibrary by lazy { ExerciseLibrary.fromAssets(appContext) }
+
+    private val database: KalistoDatabase by lazy { KalistoDatabase.build(appContext) }
+
+    /** Données de l'appli : séances, exercices perso, suivi, réglages, import/export. */
+    val repository: KalistoRepository by lazy {
+        KalistoRepository(
+            storage = RoomDataStorage(database, PreferencesStore(appContext)),
+            backup = FileBackupStore(File(appContext.filesDir, FileBackupStore.FILE_NAME)),
+            library = library,
+        )
+    }
 }

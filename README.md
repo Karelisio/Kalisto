@@ -34,7 +34,7 @@ Refonte native (Kotlin, Jetpack Compose, Material 3 Expressive) de la PWA
 ## Installation (proches)
 
 1. Sur le téléphone, ouvrir la page **Releases** du dépôt (github.com/Karelisio/Kalisto/releases)
-   et télécharger le fichier `kalisto-vX.Y.Z.apk` de la dernière version.
+   et télécharger le fichier `Kalisto-vX.Y.Z.apk` de la dernière version.
 2. À l'ouverture, Android demande d'**autoriser l'installation d'applis inconnues** pour le
    navigateur (ou le gestionnaire de fichiers) : accepter, puis ouvrir l'APK et confirmer.
 3. Au premier lancement, une courte présentation propose de récupérer les données de la version
@@ -143,7 +143,7 @@ pousser sur `main`.
   besoin de `BROWSABLE` ; la charge est lue dans l'URI, sans limite de taille propre à Kalisto. Kalisto reçoit aussi les fichiers `.json` partagés ou ouverts (taille max 20 Mo) et le
   texte partagé ; le presse-papiers n'est lu qu'au toucher de « Coller » (pas d'alerte système).
 - **Mise à jour in-app** : `GET api.github.com/repos/Karelisio/Kalisto/releases/latest`, comparaison
-  semver du tag `vX.Y.Z` avec la version installée, APK `kalisto-v*.apk` téléchargé dans le cache
+  semver du tag `vX.Y.Z` avec la version installée, APK `Kalisto-v*.apk` téléchargé dans le cache
   (taille vérifiée, même identifiant d'appli), installé par une session PackageInstaller. « Plus
   tard » ignore cette version jusqu'à la suivante. Pas de vérification automatique en debug.
 - **Stockage** : Room 3 (listes, une transaction par import, schémas exportés pour des

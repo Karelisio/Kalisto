@@ -45,7 +45,8 @@ node tools/gen_golden.mjs && node tools/gen_player_golden.mjs && node tools/gen_
 - PWA modifiée : relancer les scripts `tools/` ; tout écart JS/Kotlin casse les tests golden.
 ## Versions et release
 - `VERSION` = `versionName` ; `versionCode` = `GITHUB_RUN_NUMBER`. Release : incrémenter `VERSION`,
-  ajouter `## X.Y.Z` au `CHANGELOG.md`, pousser sur `main`. Signature locale : `KEYSTORE_*`, `KEY_*`.
+  ajouter `## X.Y.Z` au `CHANGELOG.md` dans une PR ; à la fusion, la CI
+  ([Karelisio/ci-android](https://github.com/Karelisio/ci-android), check requis `android / valide`) publie l'APK. Signature locale : `KEYSTORE_*`, `KEY_*`.
 - AGP 9 (Kotlin intégré, pas de plugin kotlin.android), KSP 2.3, compileSdk 37.2, targetSdk 36, minSdk 26.
 ## graphify
 
